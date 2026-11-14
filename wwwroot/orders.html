@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <script>window.location.replace('profile.html?tab=orders');</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lịch Sử Đơn Hàng - NutriBite | Theo Dõi & Dinh Dưỡng</title>
+
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700;1,800&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Shared Stylesheets -->
+    <link rel="stylesheet" href="css/style.css?v=4.0">
+    <link rel="stylesheet" href="css/nutribite-home.css?v=4.0">
+
+    <style>
+        :root {
+            --nb-emerald: #059669;
+            --nb-emerald-dark: #047857;
+            --nb-emerald-light: #10B981;
+        }
+
+        body {
+            background-color: #F8FAFC;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #0F172A;
+            line-height: 1.6;
+        }
+
+        /* Hero Banner */
+        .nb-orders-hero {
+            background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+            color: #FFFFFF;
+            padding: 3.5rem 1.5rem 3rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nb-orders-hero::after {
+            content: '📦';
+            position: absolute;
+            right: 5%;
+            top: 20%;
+            font-size: 8rem;
+            opacity: 0.1;
+            pointer-events: none;
+        }
+
+        .nb-orders-hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            border-radius: 999px;
+            color: #34D399;
+            font-size: 0.82rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .nb-orders-hero-title {
+            font-size: 2.3rem;
+            font-weight: 800;
+            letter-spacing: -0.6px;
+            margin-bottom: 0.75rem;
+        }
+
+        .nb-orders-hero-desc {
+            font-size: 1.05rem;
+            color: #94A3B8;
+            max-width: 650px;
+            margin: 0 auto;
+        }
+
+        /* Container Layout */
+        .nb-orders-container {
+            max-width: 1040px;
+            margin: 2.5rem auto 5rem;
+            padding: 0 1.5rem;
+        }
+
+        /* Status Filter Tabs (Pills) */
+        .nb-filter-tabs {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 0.75rem;
+            margin-bottom: 2rem;
+            scrollbar-width: thin;
+        }
+
+        .nb-filter-pill {
+            padding: 9px 20px;
+            border-radius: 999px;
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            color: #475569;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nb-filter-pill:hover {
+            border-color: #A7F3D0;
+            background: #F0FDF4;
+            color: #047857;
+        }
+
+        .nb-filter-pill.active {
+            background: #047857;
+            color: #FFFFFF;
+            border-color: #047857;
+            box-shadow: 0 4px 14px rgba(4, 120, 87, 0.25);
+        }
+
+        .nb-filter-pill .badge-count {
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.08);
+            font-size: 0.75rem;
+        }
+
+        .nb-filter-pill.active .badge-count {
+            background: rgba(255, 255, 255, 0.25);
+            color: #FFFFFF;
+        }
+
+        /* Orders List */
+        .nb-orders-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Redesigned Order Card */
+        .nb-order-card {
+            background: #FFFFFF;
+            border-radius: 22px;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 8px 25px -5px rgba(15, 23, 42, 0.04);
+            overflow: hidden;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .nb-order-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px -8px rgba(15, 23, 42, 0.08);
+            border-color: #CBD5E1;
+        }
+
+        /* Order Card Header */
+        .nb-order-card-header {
+            padding: 1.25rem 1.75rem;
+            background: #F8FAFC;
+            border-bottom: 1px solid #F1F5F9;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .nb-order-meta-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .nb-order-code {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #0F172A;
+            letter-spacing: -0.3px;
+        }
+
+        .nb-order-date {
+            font-size: 0.85rem;
+            color: #64748B;
+        }
+
+        .nb-order-meta-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Order Type Badge */
+        .nb-order-type-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            background: #F1F5F9;
+            color: #334155;
+            border: 1px solid #E2E8F0;
+        }
+
+        /* Status Badges */
+        .nb-status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: -0.2px;
+        }
+
+        .nb-status-badge.pending {
+            background: #FFFBEB;
+            color: #B45309;
+            border: 1px solid #FDE68A;
+        }
+
+        .nb-status-badge.processing {
+            background: #EEF2FF;
+            color: #4338CA;
+            border: 1px solid #C7D2FE;
+        }
+
+        .nb-status-badge.delivering {
+            background: #EFF6FF;
+            color: #1D4ED8;
+            border: 1px solid #BFDBFE;
+        }
+
+        .nb-status-badge.completed {
+            background: #ECFDF5;
+            color: #047857;
+            border: 1px solid #A7F3D0;
+        }
+
+        .nb-status-badge.cancelled {
+            background: #FEF2F2;
+            color: #DC2626;
+            border: 1px solid #FECACA;
+        }
+
+        /* Order Card Body: Food Items */
+        .nb-order-items-list {
+            padding: 1.25rem 1.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .nb-order-item-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .nb-order-item-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .nb-order-item-img {
+            width: 58px;
+            height: 58px;
+            border-radius: 14px;
+            object-fit: cover;
+            border: 1px solid #E2E8F0;
+            background: #F1F5F9;
+            flex-shrink: 0;
+        }
+
+        .nb-order-item-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #0F172A;
+            margin-bottom: 2px;
+        }
+
+        .nb-order-item-meta {
+            font-size: 0.82rem;
+            color: #64748B;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nb-item-qty-badge {
+            background: #F1F5F9;
+            color: #334155;
+            padding: 1px 7px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.78rem;
+        }
+
+        .nb-item-calo-pill {
+            color: #D97706;
+            font-weight: 600;
+        }
+
+        .nb-order-item-price {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #334155;
+            white-space: nowrap;
+        }
+
+        /* Order Card Footer */
+        .nb-order-card-footer {
+            padding: 1.25rem 1.75rem;
+            background: #FAFAFA;
+            border-top: 1px solid #F1F5F9;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .nb-order-energy-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            background: #FEF3C7;
+            border: 1px solid #FDE68A;
+            border-radius: 999px;
+            color: #92400E;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .nb-order-summary-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nb-order-total-amount {
+            font-size: 1.45rem;
+            font-weight: 900;
+            color: #047857;
+            letter-spacing: -0.5px;
+        }
+
+        .nb-order-actions-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nb-btn-detail {
+            padding: 9px 18px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            background: #FFFFFF;
+            border: 1px solid #CBD5E1;
+            color: #334155;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nb-btn-detail:hover {
+            background: #F1F5F9;
+            border-color: #94A3B8;
+            color: #0F172A;
+        }
+
+        .nb-btn-reorder {
+            padding: 9px 20px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            font-weight: 800;
+            background: #10B981;
+            color: #FFFFFF;
+            border: 1px solid #10B981;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nb-btn-reorder:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(4, 120, 87, 0.35);
+        }
+
+        /* Empty State */
+        .nb-empty-orders {
+            text-align: center;
+            background: #FFFFFF;
+            border-radius: 24px;
+            padding: 4rem 2rem;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.04);
+        }
+
+        .nb-empty-icon {
+            font-size: 4rem;
+            margin-bottom: 1.25rem;
+            display: block;
+        }
+
+        .nb-empty-orders h3 {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: #0F172A;
+            margin-bottom: 0.5rem;
+        }
+
+        .nb-empty-orders p {
+            font-size: 0.95rem;
+            color: #64748B;
+            max-width: 480px;
+            margin: 0 auto 1.75rem;
+        }
+
+        /* Order Detail Modal */
+        .nb-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            z-index: 99999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.25s ease;
+        }
+
+        .nb-modal-backdrop.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .nb-modal-box {
+            background: #FFFFFF;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 620px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.3);
+            transform: scale(0.95);
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+        }
+
+        .nb-modal-backdrop.open .nb-modal-box {
+            transform: scale(1);
+        }
+
+        .nb-modal-header {
+            padding: 1.5rem 1.75rem 1.25rem;
+            border-bottom: 1px solid #F1F5F9;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nb-modal-header h3 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #0F172A;
+            margin: 0;
+        }
+
+        .nb-modal-close-btn {
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            color: #94A3B8;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .nb-modal-close-btn:hover {
+            color: #0F172A;
+        }
+
+        .nb-modal-content {
+            padding: 1.5rem 1.75rem;
+        }
+
+        .nb-modal-info-block {
+            background: #F8FAFC;
+            border-radius: 16px;
+            padding: 1.25rem;
+            margin-bottom: 1.25rem;
+            border: 1px solid #E2E8F0;
+        }
+
+        .nb-modal-info-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .nb-modal-info-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .nb-modal-info-row span:first-child {
+            color: #64748B;
+            font-weight: 600;
+        }
+
+        .nb-modal-info-row span:last-child {
+            color: #0F172A;
+            font-weight: 700;
+            text-align: right;
+            max-width: 60%;
+        }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 768px) {
+            .nb-orders-hero-title {
+                font-size: 1.8rem;
+            }
+            .nb-order-card-header,
+            .nb-order-card-footer {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+            .nb-order-summary-right {
+                width: 100%;
+                justify-content: space-between;
+            }
+            .nb-order-actions-group {
+                width: 100%;
+            }
+            .nb-btn-detail,
+            .nb-btn-reorder {
+                flex: 1;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ======================================================================
+         SECTION 1: HEADER & NAVIGATION (Chuẩn NutriBite Floating Bar)
+         ====================================================================== -->
+    <header class="nb-navbar" id="nb-navbar">
+        <div class="nb-navbar-container">
+            <!-- Cụm 1: Logo "NutriBite." -->
+            <a href="index.html" class="nb-logo" aria-label="NutriBite Home">
+                <div class="nb-logo-badge">
+                    <i class="fa-solid fa-utensils"></i>
+                </div>
+                <div class="nb-logo-text">
+                    <span class="nutri">Nutri</span><span class="bite">Bite</span><span class="dot">.</span>
+                </div>
+            </a>
+
+            <!-- Cụm 2: Menu điều hướng -->
+            <nav class="nb-nav-center">
+                <ul class="nb-nav-menu">
+                    <li><a href="index.html" class="nb-nav-link">Trang chủ</a></li>
+                    <li><a href="menu.html" class="nb-nav-link">Thực đơn</a></li>
+                    <li><a href="meal-plans.html" class="nb-nav-link">Gói ăn</a></li>
+                    <li><a href="index.html#nutrition-news" class="nb-nav-link">Góc dinh dưỡng</a></li>
+                </ul>
+            </nav>
+
+            <!-- Cụm 3: Search Pill + Auth Cluster -->
+            <div class="nb-nav-actions">
+                <form class="nb-search-pill search-box" id="nb-header-search-form" onsubmit="event.preventDefault(); window.location.href='menu.html?q=' + encodeURIComponent(document.getElementById('quick-search-input').value);">
+                    <i class="fa-solid fa-magnifying-glass fa fa-search"></i>
+                    <input type="text" id="quick-search-input" placeholder="Tìm món ăn, Kcal..." aria-label="Tìm kiếm">
+                    <kbd>Ctrl + K</kbd>
+                </form>
+
+                <div class="nb-auth-group" id="auth-buttons"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ======================================================================
+         SECTION 2: HERO BANNER
+         ====================================================================== -->
+    <section class="nb-orders-hero">
+        <div class="nb-orders-hero-badge">
+            <i class="fa-solid fa-clock-rotate-left"></i> LỊCH SỬ GIAO MÓN CHUẨN MACRO
+        </div>
+        <h1 class="nb-orders-hero-title">Lịch Sử Đơn Hàng Của Bạn 📦</h1>
+        <p class="nb-orders-hero-desc">
+            Theo dõi trạng thái giao món nóng hổi và lịch sử dinh dưỡng đã nạp qua từng bữa ăn.
+        </p>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 3: ORDERS CONTENT & FILTER TABS
+         ====================================================================== -->
+    <div class="nb-orders-container">
+        <!-- Bộ lọc trạng thái đơn -->
+        <div class="nb-filter-tabs">
+            <button class="nb-filter-pill active" data-filter="all" onclick="filterOrders('all')">
+                <span>Tất cả</span>
+                <span class="badge-count" id="count-all">0</span>
+            </button>
+            <button class="nb-filter-pill" data-filter="pending" onclick="filterOrders('pending')">
+                <span>⏳ Chờ xác nhận</span>
+                <span class="badge-count" id="count-pending">0</span>
+            </button>
+            <button class="nb-filter-pill" data-filter="processing" onclick="filterOrders('processing')">
+                <span>🍳 Đang chế biến</span>
+                <span class="badge-count" id="count-processing">0</span>
+            </button>
+            <button class="nb-filter-pill" data-filter="delivering" onclick="filterOrders('delivering')">
+                <span>🛵 Đang giao</span>
+                <span class="badge-count" id="count-delivering">0</span>
+            </button>
+            <button class="nb-filter-pill" data-filter="completed" onclick="filterOrders('completed')">
+                <span>✅ Hoàn tất</span>
+                <span class="badge-count" id="count-completed">0</span>
+            </button>
+            <button class="nb-filter-pill" data-filter="cancelled" onclick="filterOrders('cancelled')">
+                <span>✕ Đã hủy</span>
+                <span class="badge-count" id="count-cancelled">0</span>
+            </button>
+        </div>
+
+        <!-- Danh sách thẻ đơn hàng -->
+        <div class="nb-orders-list" id="orders-list-container">
+            <!-- Loading Skeleton -->
+            <div style="text-align: center; padding: 4rem 1rem; color: #64748B;">
+                <i class="fa-solid fa-spinner fa-spin" style="font-size: 2.2rem; color: #10B981; margin-bottom: 1rem;"></i>
+                <p style="font-weight: 600;">Đang kết nối CSDL và tải lịch sử đơn hàng của bạn...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         MODAL CHI TIẾT ĐƠN HÀNG
+         ====================================================================== -->
+    <div class="nb-modal-backdrop" id="order-detail-modal" onclick="if(event.target === this) closeOrderDetailModal()">
+        <div class="nb-modal-box">
+            <div class="nb-modal-header">
+                <div>
+                    <h3 id="modal-order-code">Chi Tiết Đơn Hàng #DH00000</h3>
+                    <span id="modal-order-date" style="font-size: 0.85rem; color: #64748B;">--/--/----</span>
+                </div>
+                <button type="button" class="nb-modal-close-btn" onclick="closeOrderDetailModal()">✕</button>
+            </div>
+
+            <div class="nb-modal-content">
+                <!-- Thông tin giao hàng -->
+                <div class="nb-modal-info-block">
+                    <h4 style="font-size: 0.95rem; font-weight: 800; color: #0F172A; margin-bottom: 0.75rem;">
+                        📍 Thông Tin Giao Nhận & Thanh Toán
+                    </h4>
+                    <div class="nb-modal-info-row">
+                        <span>Hình thức nhận món:</span>
+                        <span id="modal-order-type">--</span>
+                    </div>
+                    <div class="nb-modal-info-row">
+                        <span>Địa chỉ nhận hàng:</span>
+                        <span id="modal-order-address">--</span>
+                    </div>
+                    <div class="nb-modal-info-row">
+                        <span>Ghi chú đơn:</span>
+                        <span id="modal-order-note">Không có ghi chú</span>
+                    </div>
+                    <div class="nb-modal-info-row">
+                        <span>Phương thức thanh toán:</span>
+                        <span id="modal-order-payment">--</span>
+                    </div>
+                    <div class="nb-modal-info-row">
+                        <span>Trạng thái đơn:</span>
+                        <span id="modal-order-status-badge">--</span>
+                    </div>
+                </div>
+
+                <!-- Danh sách món chi tiết -->
+                <div style="margin-bottom: 1.25rem;">
+                    <h4 style="font-size: 0.95rem; font-weight: 800; color: #0F172A; margin-bottom: 0.75rem;">
+                        🍱 Khẩu Phần & Dinh Dưỡng Chi Tiết
+                    </h4>
+                    <div id="modal-items-list" style="display: flex; flex-direction: column; gap: 10px;">
+                        <!-- Injected via JS -->
+                    </div>
+                </div>
+
+                <!-- Tổng kết tài chính & năng lượng -->
+                <div class="nb-modal-info-block" style="background: #F0FDF4; border-color: #A7F3D0;">
+                    <div class="nb-modal-info-row">
+                        <span>⚡ Tổng năng lượng nạp:</span>
+                        <strong style="color: #047857;" id="modal-total-calories">0 Kcal</strong>
+                    </div>
+                    <div class="nb-modal-info-row" style="font-size: 1.05rem; margin-top: 8px;">
+                        <span>💰 Tổng thanh toán:</span>
+                        <strong style="color: #047857; font-size: 1.25rem;" id="modal-total-amount">0 đ</strong>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 12px; margin-top: 1.5rem;">
+                    <button type="button" class="nb-btn-detail" style="flex: 1; justify-content: center;" onclick="closeOrderDetailModal()">
+                        Đóng
+                    </button>
+                    <button type="button" class="nb-btn-reorder" style="flex: 1; justify-content: center;" id="modal-btn-reorder">
+                        <i class="fa-solid fa-rotate-right"></i> Đặt lại đơn này
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         SECTION 4: MEGA FOOTER (Đồng bộ NutriBite Nền Tối)
+         ====================================================================== -->
+    <footer class="nb-mega-footer">
+        <div class="nb-container">
+            <div class="nb-footer-grid">
+                <!-- Col 1: Brand & Philosophy -->
+                <div class="nb-footer-col">
+                    <div class="nb-logo-text" style="font-size: 2.1rem; color: #fff;">
+                        <span>Nutri</span><span class="bite" style="color: var(--nb-primary, #10B981);">Bite</span><span class="dot" style="color: var(--nb-accent, #F59E0B);">.</span>
+                    </div>
+                    <p class="nb-footer-brand-desc">
+                        Nền tảng ẩm thực cá nhân hóa theo Macro & Calo số 1 tại Việt Nam. Đồng hành cùng vóc dáng, sức khỏe và sự nghiệp của bạn mỗi ngày.
+                    </p>
+
+                    <!-- Certification Badges -->
+                    <div class="nb-cert-badges">
+                        <span class="nb-cert-badge"><i class="fa-solid fa-shield-halved"></i> GlobalGAP Certified</span>
+                        <span class="nb-cert-badge"><i class="fa-solid fa-check"></i> ISO 22000</span>
+                        <span class="nb-cert-badge"><i class="fa-solid fa-leaf"></i> 100% Eco Packaging</span>
+                    </div>
+
+                    <!-- Social Media Links -->
+                    <div class="nb-social-links">
+                        <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="nb-social-btn" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="nb-social-btn" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" class="nb-social-btn" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+                        <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="nb-social-btn" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                    </div>
+                </div>
+
+                <!-- Col 2: Thực đơn chuyên sâu -->
+                <div class="nb-footer-col">
+                    <h4>Thực đơn Dinh dưỡng</h4>
+                    <ul>
+                        <li><a href="meal-plans.html?goal=giam-can">Gói ăn Giảm mỡ (Deficit)</a></li>
+                        <li><a href="meal-plans.html?goal=tang-co">Gói ăn Tăng cơ (High Protein)</a></li>
+                        <li><a href="menu.html?category=eat-clean">Thực đơn Eat Clean & Vegan</a></li>
+                        <li><a href="meal-plans.html?goal=can-bang">Dinh dưỡng Cân bằng chuyển hóa</a></li>
+                        <li><a href="menu.html">Tất cả món ăn chuẩn Macro</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 3: Về NutriBite & Hỗ trợ -->
+                <div class="nb-footer-col">
+                    <h4>Về NutriBite & Hỗ trợ</h4>
+                    <ul>
+                        <li><a href="policy.html?tab=macro">Quy chuẩn định lượng Macro</a></li>
+                        <li><a href="index.html#our-chefs">Đội ngũ Chuyên gia & Đầu bếp</a></li>
+                        <li><a href="profile.html?tab=tdee">Công cụ tính TDEE / BMI</a></li>
+                        <li><a href="policy.html?tab=safety">Quy chuẩn An toàn Thực phẩm</a></li>
+                        <li><a href="policy.html?tab=faq">Câu hỏi thường gặp (FAQ)</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 4: Newsletter -->
+                <div class="nb-footer-col">
+                    <h4>Đăng ký Nhận Cẩm nang</h4>
+                    <p style="font-size: 0.92rem; margin: 0 0 1rem; color: #94A3B8;">
+                        Nhận ngay cẩm nang dinh dưỡng 7 ngày chuẩn Macro và mã ưu đãi 20% cho đơn đầu tiên.
+                    </p>
+
+                    <form class="nb-newsletter-form" onsubmit="event.preventDefault(); showToast('Cảm ơn bạn đã đăng ký! Thực đơn đã được gửi vào email.', 'success'); this.reset();">
+                        <div class="nb-newsletter-input-wrap">
+                            <input type="email" placeholder="Nhập địa chỉ email..." required aria-label="Email nhận cẩm nang">
+                            <button type="submit" class="nb-newsletter-btn">Đăng ký</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Footer Bottom -->
+            <div class="nb-footer-bottom">
+                <div class="nb-footer-copy">
+                    &copy; 2026 <strong>NutriBite.</strong> Nền tảng Ẩm thực Dinh dưỡng Khoa học. Ăn đúng nhu cầu - Sống đúng nhịp.
+                </div>
+                <div class="nb-footer-links">
+                    <a href="policy.html?tab=terms">Điều khoản sử dụng</a>
+                    <a href="policy.html?tab=privacy">Chính sách bảo mật</a>
+                    <a href="policy.html?tab=safety">An toàn vệ sinh</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/app.js?v=4.0"></script>
+    <script>
+        const DEFAULT_FOOD_IMG = 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=300&q=80';
+        let rawOrders = [];
+        let currentFilter = 'all';
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            checkAuth();
+            const token = getToken();
+            if (!token) {
+                window.location.href = 'login.html?redirect=orders.html';
+                return;
+            }
+
+            // Keyboard shortcut Ctrl + K
+            window.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                    e.preventDefault();
+                    const s = document.getElementById('quick-search-input');
+                    if (s) { s.focus(); s.select(); }
+                }
+            });
+
+            await fetchOrders();
+        });
+
+        async function fetchOrders() {
+            const container = document.getElementById('orders-list-container');
+            try {
+                // Call API backend /api/Orders/my-orders
+                const res = await apiFetch('/Orders/my-orders');
+                rawOrders = Array.isArray(res) ? res : [];
+
+                updateFilterCounts();
+                renderOrders();
+            } catch (err) {
+                console.error("Lỗi lấy danh sách đơn:", err);
+                container.innerHTML = `
+                    <div class="nb-empty-orders">
+                        <span class="nb-empty-icon">⚠️</span>
+                        <h3>Không thể tải danh sách đơn hàng</h3>
+                        <p>${escapeHtml(err.message || 'Vui lòng kiểm tra lại kết nối mạng hoặc thử lại sau.')}</p>
+                        <button class="nb-btn-reorder" onclick="fetchOrders()">
+                            <i class="fa-solid fa-rotate-right"></i> Thử lại
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        function updateFilterCounts() {
+            const counts = {
+                all: rawOrders.length,
+                pending: 0,
+                processing: 0,
+                delivering: 0,
+                completed: 0,
+                cancelled: 0
+            };
+
+            rawOrders.forEach(o => {
+                const s = mapStatusKey(o.orderStatus);
+                if (counts[s] !== undefined) counts[s]++;
+            });
+
+            document.getElementById('count-all').innerText = counts.all;
+            document.getElementById('count-pending').innerText = counts.pending;
+            document.getElementById('count-processing').innerText = counts.processing;
+            document.getElementById('count-delivering').innerText = counts.delivering;
+            document.getElementById('count-completed').innerText = counts.completed;
+            document.getElementById('count-cancelled').innerText = counts.cancelled;
+        }
+
+        function mapStatusKey(status) {
+            const s = (status || '').toLowerCase();
+            if (s.includes('pending') || s.includes('chờ')) return 'pending';
+            if (s.includes('processing') || s.includes('chế biến') || s.includes('nấu')) return 'processing';
+            if (s.includes('delivering') || s.includes('giao')) return 'delivering';
+            if (s.includes('completed') || s.includes('confirmed') || s.includes('hoàn tất') || s.includes('xong')) return 'completed';
+            if (s.includes('cancel') || s.includes('hủy')) return 'cancelled';
+            return 'completed';
+        }
+
+        function filterOrders(filterKey) {
+            currentFilter = filterKey;
+            document.querySelectorAll('.nb-filter-pill').forEach(btn => {
+                if (btn.getAttribute('data-filter') === filterKey) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            renderOrders();
+        }
+
+        function renderOrders() {
+            const container = document.getElementById('orders-list-container');
+            const filtered = rawOrders.filter(o => {
+                if (currentFilter === 'all') return true;
+                return mapStatusKey(o.orderStatus) === currentFilter;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="nb-empty-orders">
+                        <span class="nb-empty-icon">🍱</span>
+                        <h3>Không tìm thấy đơn hàng nào</h3>
+                        <p>Bạn chưa có đơn hàng nào trong mục này. Hãy nạp năng lượng bằng các món ngon chuẩn Macro ngay nhé!</p>
+                        <a href="menu.html" class="nb-btn-reorder" style="display:inline-flex; width:auto; text-decoration:none;">
+                            <i class="fa-solid fa-utensils"></i> Khám phá thực đơn
+                        </a>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(order => {
+                const orderCode = order.orderCode || `#DH${String(order.id).padStart(5, '0')}`;
+                const orderDate = new Date(order.orderDate || order.createdAt).toLocaleString('vi-VN', {
+                    day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+                });
+
+                const isTakeaway = (order.orderType || '').toLowerCase() === 'takeaway';
+                const typeBadge = isTakeaway
+                    ? `<span class="nb-order-type-badge">🛍️ Lấy tại quán</span>`
+                    : `<span class="nb-order-type-badge">🛵 Giao tận nơi</span>`;
+
+                const statusKey = mapStatusKey(order.orderStatus);
+                let statusLabel = 'Hoàn tất';
+                if (statusKey === 'pending') statusLabel = '⏳ Chờ xác nhận';
+                else if (statusKey === 'processing') statusLabel = '🍳 Đang chế biến';
+                else if (statusKey === 'delivering') statusLabel = '🛵 Đang giao hàng';
+                else if (statusKey === 'completed') statusLabel = '✅ Hoàn tất';
+                else if (statusKey === 'cancelled') statusLabel = '✕ Đã hủy';
+
+                const items = order.items || [];
+                const totalCalories = order.totalCalories || items.reduce((acc, it) => acc + (it.calories || 350) * (it.quantity || 1), 0);
+                const totalAmount = Number(order.totalAmount || 0).toLocaleString('vi-VN') + ' đ';
+
+                const itemsHtml = items.map(it => {
+                    const img = it.imageUrl || DEFAULT_FOOD_IMG;
+                    const itemCalo = (it.calories || 350) * (it.quantity || 1);
+                    const itemPrice = Number(it.unitPrice || 0).toLocaleString('vi-VN') + ' đ';
+
+                    return `
+                        <div class="nb-order-item-row">
+                            <div class="nb-order-item-left">
+                                <img src="${escapeHtml(img)}" alt="${escapeHtml(it.foodName)}" class="nb-order-item-img" onerror="this.src='${DEFAULT_FOOD_IMG}'">
+                                <div>
+                                    <div class="nb-order-item-title">${escapeHtml(it.foodName)}</div>
+                                    <div class="nb-order-item-meta">
+                                        <span class="nb-item-qty-badge">x${it.quantity}</span>
+                                        <span class="nb-item-calo-pill">🔥 ${itemCalo} Kcal</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="nb-order-item-price">${itemPrice}</div>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="nb-order-card">
+                        <!-- Header -->
+                        <div class="nb-order-card-header">
+                            <div class="nb-order-meta-left">
+                                <span class="nb-order-code">${escapeHtml(orderCode)}</span>
+                                <span class="nb-order-date">• ${orderDate}</span>
+                            </div>
+                            <div class="nb-order-meta-right">
+                                ${typeBadge}
+                                <span class="nb-status-badge ${statusKey}">${statusLabel}</span>
+                            </div>
+                        </div>
+
+                        <!-- Body (Items List) -->
+                        <div class="nb-order-items-list">
+                            ${itemsHtml}
+                        </div>
+
+                        <!-- Footer -->
+                        <div class="nb-order-card-footer">
+                            <div class="nb-order-energy-box">
+                                ⚡ Tổng nạp: ${totalCalories.toLocaleString('vi-VN')} Kcal
+                            </div>
+
+                            <div class="nb-order-summary-right">
+                                <div class="nb-order-total-amount">${totalAmount}</div>
+                                <div class="nb-order-actions-group">
+                                    <button type="button" class="nb-btn-detail" onclick="openOrderDetailModal(${order.id})">
+                                        <i class="fa-solid fa-eye"></i> Xem chi tiết đơn
+                                    </button>
+                                    <button type="button" class="nb-btn-reorder" onclick="reorderItems(${order.id})">
+                                        <i class="fa-solid fa-rotate-right"></i> Đặt lại đơn này
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Open Order Detail Modal
+        function openOrderDetailModal(orderId) {
+            const order = rawOrders.find(o => o.id === orderId);
+            if (!order) return;
+
+            const orderCode = order.orderCode || `#DH${String(order.id).padStart(5, '0')}`;
+            const orderDate = new Date(order.orderDate || order.createdAt).toLocaleString('vi-VN');
+
+            document.getElementById('modal-order-code').innerText = `Chi Tiết Đơn Hàng ${orderCode}`;
+            document.getElementById('modal-order-date').innerText = `Đặt vào: ${orderDate}`;
+
+            const isTakeaway = (order.orderType || '').toLowerCase() === 'takeaway';
+            document.getElementById('modal-order-type').innerHTML = isTakeaway
+                ? `<span class="nb-order-type-badge">🛍️ Tự đến lấy tại quán</span>`
+                : `<span class="nb-order-type-badge">🛵 Giao hàng tận nơi</span>`;
+
+            document.getElementById('modal-order-address').innerText = isTakeaway
+                ? 'Nhận món tại: 123 Nguyễn Văn Linh, Quận Hải Châu, TP. Đà Nẵng'
+                : (order.deliveryAddress || 'Địa chỉ mặc định của người dùng');
+
+            document.getElementById('modal-order-note').innerText = order.note || 'Không có ghi chú thêm.';
+
+            const isPaid = (order.paymentStatus || '').toLowerCase() === 'paid';
+            document.getElementById('modal-order-payment').innerHTML = isPaid
+                ? `<span style="color:#059669; font-weight:800;">✓ Đã thanh toán chuyển khoản</span>`
+                : `<span>Chờ thanh toán khi nhận hàng (COD)</span>`;
+
+            const statusKey = mapStatusKey(order.orderStatus);
+            let statusLabel = 'Hoàn tất';
+            if (statusKey === 'pending') statusLabel = '⏳ Chờ xác nhận';
+            else if (statusKey === 'processing') statusLabel = '🍳 Đang chế biến';
+            else if (statusKey === 'delivering') statusLabel = '🛵 Đang giao hàng';
+            else if (statusKey === 'completed') statusLabel = '✅ Hoàn tất';
+            else if (statusKey === 'cancelled') statusLabel = '✕ Đã hủy';
+
+            document.getElementById('modal-order-status-badge').innerHTML = `<span class="nb-status-badge ${statusKey}">${statusLabel}</span>`;
+
+            const items = order.items || [];
+            const totalCalories = order.totalCalories || items.reduce((acc, it) => acc + (it.calories || 350) * (it.quantity || 1), 0);
+
+            document.getElementById('modal-total-calories').innerText = `${totalCalories.toLocaleString('vi-VN')} Kcal`;
+            document.getElementById('modal-total-amount').innerText = Number(order.totalAmount || 0).toLocaleString('vi-VN') + ' đ';
+
+            const itemsList = document.getElementById('modal-items-list');
+            itemsList.innerHTML = items.map(it => {
+                const img = it.imageUrl || DEFAULT_FOOD_IMG;
+                const cal = (it.calories || 350) * (it.quantity || 1);
+                const subTotal = Number(it.subTotal || (it.unitPrice * it.quantity)).toLocaleString('vi-VN') + ' đ';
+                return `
+                    <div style="display:flex; justify-content:space-between; align-items:center; background:#F8FAFC; padding:10px 14px; border-radius:12px; border:1px solid #E2E8F0;">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <img src="${escapeHtml(img)}" style="width:44px; height:44px; border-radius:10px; object-fit:cover;" onerror="this.src='${DEFAULT_FOOD_IMG}'">
+                            <div>
+                                <div style="font-weight:700; font-size:0.92rem; color:#0F172A;">${escapeHtml(it.foodName)}</div>
+                                <div style="font-size:0.8rem; color:#64748B;">Số lượng: <strong>x${it.quantity}</strong> • 🔥 ${cal} Kcal</div>
+                            </div>
+                        </div>
+                        <div style="font-weight:700; color:#047857;">${subTotal}</div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('modal-btn-reorder').onclick = () => {
+                closeOrderDetailModal();
+                reorderItems(order.id);
+            };
+
+            document.getElementById('order-detail-modal').classList.add('open');
+        }
+
+        function closeOrderDetailModal() {
+            document.getElementById('order-detail-modal').classList.remove('open');
+        }
+
+        // Reorder: Automatically re-add all items into cart and redirect
+        function reorderItems(orderId) {
+            const order = rawOrders.find(o => o.id === orderId);
+            if (!order || !order.items || order.items.length === 0) {
+                showToast('Không tìm thấy thông tin món ăn để đặt lại!', 'error');
+                return;
+            }
+
+            let cart = [];
+            try {
+                cart = JSON.parse(localStorage.getItem('nutribite_cart')) || [];
+            } catch (e) {
+                cart = [];
+            }
+
+            order.items.forEach(it => {
+                const foodId = Number(it.foodId || it.id);
+                const existing = cart.find(c => Number(c.id) === foodId);
+                const qtyToAdd = Number(it.quantity || 1);
+
+                if (existing) {
+                    existing.quantity = (existing.quantity || 1) + qtyToAdd;
+                } else {
+                    cart.push({
+                        id: foodId,
+                        name: it.foodName || `Món ăn #${foodId}`,
+                        price: Number(it.unitPrice || 0),
+                        imageUrl: it.imageUrl || DEFAULT_FOOD_IMG,
+                        calories: Number(it.calories || 350),
+                        protein: Number(it.protein || 25),
+                        carbs: Number(it.carbs || 35),
+                        fat: Number(it.fat || 10),
+                        quantity: qtyToAdd
+                    });
+                }
+            });
+
+            localStorage.setItem('nutribite_cart', JSON.stringify(cart));
+            updateCartCount();
+
+            showToast(`Đã thêm ${order.items.length} món từ đơn ${order.orderCode || ''} vào giỏ hàng! Đang mở giỏ hàng...`, 'success');
+
+            setTimeout(() => {
+                window.location.href = 'cart.html';
+            }, 650);
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,649 @@
+/* ==========================================================================
+   NutriBite - Cart Page Dedicated Stylesheet
+   Modern Health-Tech UI Design System
+   ========================================================================== */
+
+/* 1. HERO BANNER (Fit height, no overlapping margin) */
+.nb-cart-hero {
+    position: relative;
+    padding: 7rem 1.5rem 2.5rem;
+    background: linear-gradient(135deg, rgba(6, 78, 59, 0.94) 0%, rgba(15, 23, 42, 0.96) 100%),
+                url('https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+    color: #FFFFFF;
+    text-align: center;
+    overflow: hidden;
+}
+
+.nb-cart-hero-content {
+    max-width: 780px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+}
+
+.nb-cart-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 14px;
+    background: rgba(16, 185, 129, 0.22);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    border-radius: 999px;
+    color: #A7F3D0;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+    backdrop-filter: blur(8px);
+}
+
+.nb-cart-hero-title {
+    font-size: 2.3rem;
+    font-weight: 850;
+    letter-spacing: -0.6px;
+    line-height: 1.25;
+    margin-bottom: 0.5rem;
+    color: #FFFFFF;
+    text-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+}
+
+.nb-cart-hero-desc {
+    font-size: 0.98rem;
+    color: #E2E8F0;
+    line-height: 1.55;
+    opacity: 0.92;
+    margin: 0 auto;
+}
+
+/* 2. MAIN CART SECTION (Clean Margin, No Overlap) */
+.nb-cart-section {
+    max-width: 1280px;
+    margin: 2rem auto 5rem;
+    padding: 0 24px;
+}
+
+.nb-cart-grid {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: 32px;
+    align-items: start;
+}
+
+/* 3. LEFT COLUMN: CART ITEMS LIST */
+.nb-cart-main-card {
+    background: #FFFFFF;
+    border-radius: 24px;
+    border: 1.5px solid #E2E8F0;
+    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.05);
+    padding: 2rem 2.25rem;
+}
+
+.nb-cart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 1.25rem;
+    border-bottom: 1.5px solid #EDF2F7;
+    margin-bottom: 1.25rem;
+}
+
+.nb-cart-title {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #0F172A;
+    margin: 0;
+}
+
+.nb-btn-clear-cart {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF;
+    color: #64748B;
+    font-size: 0.84rem;
+    font-weight: 650;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.nb-btn-clear-cart:hover {
+    background: #FEF2F2;
+    color: #EF4444;
+    border-color: #FCA5A5;
+}
+
+/* Cart Item Row */
+.nb-cart-items-wrap {
+    display: flex;
+    flex-direction: column;
+}
+
+.nb-cart-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid #F1F5F9;
+    transition: background 0.2s ease;
+}
+
+.nb-cart-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.nb-cart-item-img {
+    width: 80px;
+    height: 80px;
+    border-radius: 14px;
+    object-fit: cover;
+    background: #F1F5F9;
+    flex-shrink: 0;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06);
+}
+
+.nb-cart-item-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.nb-cart-item-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+}
+
+.nb-cart-item-name {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #0F172A;
+    margin: 0;
+}
+
+.nb-cart-item-calo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #FFF7ED;
+    border: 1px solid #FFEDD5;
+    color: #EA580C;
+    font-size: 0.74rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.nb-cart-item-macro {
+    font-size: 0.8rem;
+    color: #64748B;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.nb-cart-item-unit-price {
+    font-size: 0.84rem;
+    color: #94A3B8;
+    font-weight: 600;
+}
+
+/* Quantity Control Buttons */
+.nb-qty-group {
+    display: flex;
+    align-items: center;
+    background: #F8FAFC;
+    border: 1.5px solid #E2E8F0;
+    border-radius: 999px;
+    padding: 3px;
+    flex-shrink: 0;
+}
+
+.nb-qty-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    color: #334155;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.nb-qty-btn:hover {
+    background: var(--nb-primary);
+    color: #FFFFFF;
+    border-color: var(--nb-primary);
+}
+
+.nb-qty-btn:active {
+    transform: scale(0.9);
+}
+
+.nb-qty-num {
+    min-width: 34px;
+    text-align: center;
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: #0F172A;
+}
+
+/* Subtotal Price & Remove */
+.nb-cart-item-price-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    min-width: 120px;
+    flex-shrink: 0;
+}
+
+.nb-cart-item-subtotal {
+    font-size: 1.15rem;
+    font-weight: 850;
+    color: var(--nb-primary-dark);
+}
+
+.nb-btn-item-del {
+    background: none;
+    border: none;
+    color: #94A3B8;
+    font-size: 0.85rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    transition: color 0.2s ease;
+}
+
+.nb-btn-item-del:hover {
+    color: #EF4444;
+}
+
+/* 4. EMPTY CART STATE */
+.nb-cart-empty-state {
+    text-align: center;
+    padding: 4rem 1.5rem;
+}
+
+.nb-empty-dish-icon {
+    width: 100px;
+    height: 100px;
+    margin: 0 auto 1.5rem;
+    background: #F0FDF4;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    border: 2px dashed #A7F3D0;
+    box-shadow: 0 10px 25px rgba(16, 185, 129, 0.1);
+}
+
+.nb-cart-empty-title {
+    font-size: 1.4rem;
+    font-weight: 850;
+    color: #0F172A;
+    margin-bottom: 0.5rem;
+}
+
+.nb-cart-empty-desc {
+    font-size: 0.95rem;
+    color: #64748B;
+    max-width: 440px;
+    margin: 0 auto 1.75rem;
+    line-height: 1.55;
+}
+
+.nb-btn-explore-menu {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 28px;
+    border-radius: 999px;
+    background: var(--nb-gradient-primary);
+    color: #FFFFFF;
+    font-weight: 750;
+    font-size: 0.95rem;
+    text-decoration: none;
+    box-shadow: var(--nb-shadow-emerald);
+    transition: all 0.25s ease;
+}
+
+.nb-btn-explore-menu:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(16, 185, 129, 0.45);
+}
+
+/* 5. RIGHT COLUMN: STICKY SUMMARY CARD */
+.nb-cart-summary-card {
+    background: #FFFFFF;
+    border-radius: 24px;
+    border: 1.5px solid #E2E8F0;
+    box-shadow: 0 12px 35px rgba(15, 23, 42, 0.08);
+    padding: 1.75rem;
+    position: sticky;
+    top: 92px;
+}
+
+.nb-summary-title {
+    font-size: 1.3rem;
+    font-weight: 850;
+    color: #0F172A;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* EXCLUSIVE NUTRIBITE NUTRITION WIDGET */
+.nb-nutrition-summary-widget {
+    background: #F8FAFC;
+    border: 1px solid #EDF2F7;
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 1.5rem;
+}
+
+.nb-widget-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.nb-widget-label {
+    font-size: 0.82rem;
+    font-weight: 750;
+    color: #334155;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.nb-widget-total-cal {
+    font-size: 0.95rem;
+    font-weight: 850;
+    color: #EA580C;
+}
+
+/* Macro Multi-color progress bar */
+.nb-widget-progress {
+    height: 7px;
+    border-radius: 999px;
+    background: #E2E8F0;
+    display: flex;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+.nb-widget-bar-p { background: #3B82F6; height: 100%; }
+.nb-widget-bar-c { background: #F59E0B; height: 100%; }
+.nb-widget-bar-f { background: #10B981; height: 100%; }
+
+.nb-widget-breakdown {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #64748B;
+}
+
+.nb-widget-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.nb-dot-p { width: 6px; height: 6px; border-radius: 50%; background: #3B82F6; }
+.nb-dot-c { width: 6px; height: 6px; border-radius: 50%; background: #F59E0B; }
+.nb-dot-f { width: 6px; height: 6px; border-radius: 50%; background: #10B981; }
+
+/* Delivery Method Toggle */
+.nb-delivery-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    background: #F1F5F9;
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 1.25rem;
+}
+
+.nb-delivery-btn {
+    padding: 8px;
+    border-radius: 9px;
+    background: transparent;
+    border: none;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 750;
+    color: #64748B;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+}
+
+.nb-delivery-btn.active {
+    background: #FFFFFF;
+    color: #0F172A;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* Cost Breakdown */
+.nb-cost-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.85rem;
+    font-size: 0.92rem;
+    color: #475569;
+}
+
+.nb-cost-val {
+    font-weight: 700;
+    color: #0F172A;
+}
+
+/* Coupon Box */
+.nb-coupon-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 1.15rem 0 0.5rem;
+}
+
+.nb-coupon-field {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.nb-coupon-icon {
+    position: absolute;
+    left: 12px;
+    color: #94A3B8;
+    font-size: 0.9rem;
+    pointer-events: none;
+    transition: color 0.2s ease;
+}
+
+.nb-coupon-input {
+    width: 100%;
+    padding: 9px 12px 9px 36px;
+    border-radius: 10px;
+    border: 1px solid #CBD5E1;
+    background: #F8FAFC;
+    font-family: inherit;
+    font-size: 0.86rem;
+    outline: none;
+    color: #0F172A;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    transition: all 0.2s ease;
+}
+
+.nb-coupon-input::placeholder {
+    color: #94A3B8;
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
+    opacity: 1;
+}
+
+.nb-coupon-field:focus-within .nb-coupon-icon {
+    color: #10B981;
+}
+
+.nb-coupon-input:focus {
+    border-color: #10B981;
+    background: #FFFFFF;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+}
+
+.nb-btn-apply-coupon {
+    padding: 9px 16px;
+    border-radius: 10px;
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF;
+    color: #0F172A;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+.nb-btn-apply-coupon:hover {
+    background: #047857;
+    color: #FFFFFF;
+    border-color: #047857;
+}
+
+.nb-coupon-msg {
+    display: none;
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-top: -6px;
+    margin-bottom: 10px;
+}
+.nb-coupon-msg.success { display: block; color: #059669; }
+.nb-coupon-msg.error { display: block; color: #EF4444; }
+
+/* Total Divider & Amount */
+.nb-cost-divider {
+    border-top: 1.5px dashed #E2E8F0;
+    margin: 1.15rem 0;
+}
+
+.nb-total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 1.5rem;
+}
+
+.nb-total-label {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #0F172A;
+}
+
+.nb-total-price {
+    font-size: 1.55rem;
+    font-weight: 900;
+    color: var(--nb-primary-dark);
+    letter-spacing: -0.5px;
+}
+
+/* Main Checkout Button */
+.nb-btn-checkout {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 14px;
+    border-radius: 14px;
+    background: var(--nb-gradient-primary);
+    border: none;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 1.05rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);
+    text-decoration: none;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nb-btn-checkout:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(16, 185, 129, 0.45);
+}
+
+/* Security & Assurance */
+.nb-trust-list {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid #F1F5F9;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.nb-trust-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: #64748B;
+    font-weight: 600;
+}
+
+.nb-trust-item i {
+    color: var(--nb-primary);
+    font-size: 0.9rem;
+}
+
+/* 6. RESPONSIVE */
+@media (max-width: 992px) {
+    .nb-cart-grid {
+        grid-template-columns: 1fr;
+    }
+    .nb-cart-summary-card {
+        position: static;
+    }
+}
+
+@media (max-width: 576px) {
+    .nb-cart-hero {
+        padding: 5.5rem 1rem 2rem;
+    }
+    .nb-cart-hero-title {
+        font-size: 1.75rem;
+    }
+    .nb-cart-main-card {
+        padding: 1.25rem;
+    }
+    .nb-cart-item {
+        flex-wrap: wrap;
+    }
+    .nb-cart-item-price-col {
+        margin-left: auto;
+    }
+}

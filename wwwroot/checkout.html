@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanh Toán An Toàn - NutriBite | Dinh Dưỡng Khoa Học</title>
+    <meta name="description" content="Hoàn tất đơn hàng thực đơn dinh dưỡng chuẩn Macro tại NutriBite. Giao hàng nóng hổi, bảo mật thanh toán 100%.">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Stylesheets (Đồng bộ thứ tự và phiên bản với trang chủ) -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/nutribite-home.css?v=3.5">
+    <link rel="stylesheet" href="css/nutribite-checkout.css?v=2.1">
+</head>
+
+<body>
+    <!-- ======================================================================
+         SECTION 1: HEADER & NAVIGATION (Đồng bộ 100% Navbar chuẩn từ index.html)
+         ====================================================================== -->
+    <header class="nb-navbar" id="nb-navbar">
+        <div class="nb-navbar-container">
+            <!-- Cụm 1 (Bên trái): Cụm Logo "NutriBite." -->
+            <a href="index.html" class="nb-logo" aria-label="NutriBite Home">
+                <div class="nb-logo-badge">
+                    <i class="fa-solid fa-utensils"></i>
+                </div>
+                <div class="nb-logo-text">
+                    <span class="nutri">Nutri</span><span class="bite">Bite</span><span class="dot">.</span>
+                </div>
+            </a>
+
+            <!-- Cụm 2 (Ở giữa): Menu điều hướng -->
+            <nav class="nb-nav-center">
+                <ul class="nb-nav-menu">
+                    <li><a href="index.html" class="nb-nav-link">Trang chủ</a></li>
+                    <li><a href="menu.html" class="nb-nav-link">Thực đơn</a></li>
+                    <li><a href="meal-plans.html" class="nb-nav-link">Gói ăn</a></li>
+                    <li><a href="index.html#nutrition-news" class="nb-nav-link">Góc dinh dưỡng</a></li>
+                </ul>
+            </nav>
+
+            <!-- Cụm 3 (Bên phải): Thanh tìm kiếm trực tiếp + Nút Đăng nhập + Nút Đăng ký -->
+            <div class="nb-nav-actions">
+                <!-- Quick Search Pill (Tìm kiếm trực tiếp trên Navbar) -->
+                <form class="nb-search-pill search-box" id="nb-header-search-form" onsubmit="event.preventDefault(); handleHeaderSearch();" title="Nhấn Enter để tìm trên thực đơn (Ctrl + K)">
+                    <i class="fa-solid fa-magnifying-glass fa fa-search"></i>
+                    <input type="text" id="quick-search-input" placeholder="Tìm món ăn, Kcal..." aria-label="Tìm kiếm món ăn">
+                    <kbd>Ctrl + K</kbd>
+                </form>
+
+                <!-- Auth Buttons (chưa đăng nhập: chỉ hiện Đăng nhập / Đăng ký; đã đăng nhập: Avatar tròn + Giỏ hàng) -->
+                <div class="nb-auth-group" id="auth-buttons">
+                    <a href="login.html" class="nb-btn-ghost">Đăng nhập</a>
+                    <a href="register.html" class="nb-btn-pill-primary">Đăng ký</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ======================================================================
+         SECTION 2: CHECKOUT HERO BANNER & PROGRESS STEPS
+         ====================================================================== -->
+    <section class="nb-checkout-hero">
+        <div class="nb-checkout-hero-content">
+            <div class="nb-checkout-hero-badge">
+                <i class="fa-solid fa-shield-halved"></i> THANH TOÁN BẢO MẬT 100%
+            </div>
+            <h1 class="nb-checkout-hero-title">Xác Nhận & Hoàn Tất Đơn Hàng 🥗</h1>
+            <p class="nb-checkout-hero-desc">
+                Kiểm tra thông tin người nhận, hình thức nhận hàng và chọn phương thức thanh toán phù hợp.
+            </p>
+
+            <!-- Progress Step Indicator -->
+            <div class="nb-checkout-steps">
+                <div class="nb-step-item">
+                    <span class="nb-step-num"><i class="fa-solid fa-check" style="font-size:0.7rem;"></i></span>
+                    <span>1. Chọn món</span>
+                </div>
+                <div class="nb-step-divider"></div>
+                <div class="nb-step-item active">
+                    <span class="nb-step-num">2</span>
+                    <span>2. Thanh toán</span>
+                </div>
+                <div class="nb-step-divider"></div>
+                <div class="nb-step-item">
+                    <span class="nb-step-num">3</span>
+                    <span>3. Hoàn tất</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 3: CHECKOUT 2-COLUMN LAYOUT
+         ====================================================================== -->
+    <main class="nb-checkout-section">
+        <form id="nb-checkout-form" onsubmit="handleCheckoutSubmit(event)">
+            <div class="nb-checkout-grid">
+                <!-- ================= CỘT TRÁI: THÔNG TIN GIAO HÀNG & THANH TOÁN ================= -->
+                <div class="nb-checkout-left-col">
+                    <!-- KHỐI 1: HÌNH THỨC NHẬN HÀNG (PILL TABS) -->
+                    <div class="nb-checkout-card">
+                        <div class="nb-card-header">
+                            <div class="nb-card-header-icon">
+                                <i class="fa-solid fa-truck-fast"></i>
+                            </div>
+                            <h2 class="nb-card-title">1. Hình Thức Nhận Hàng</h2>
+                        </div>
+
+                        <div class="nb-delivery-pill-tabs">
+                            <div class="nb-delivery-pill-btn active" id="pill-mode-delivery" onclick="switchDeliveryMode('Delivery')">
+                                <i class="fa-solid fa-motorcycle"></i>
+                                <span class="title">🛵 Giao Hàng Tận Nơi</span>
+                                <span class="sub">Giao nhanh nóng hổi đến địa chỉ của bạn</span>
+                            </div>
+                            <div class="nb-delivery-pill-btn" id="pill-mode-takeaway" onclick="switchDeliveryMode('Takeaway')">
+                                <i class="fa-solid fa-bag-shopping"></i>
+                                <span class="title">🛍️ Tự Đến Lấy Tại Quán</span>
+                                <span class="sub">Nhận món trực tiếp tại trạm NutriBite</span>
+                            </div>
+                        </div>
+
+                        <!-- Hộp thông báo khi chọn Tự đến lấy -->
+                        <div class="nb-takeaway-info-box" id="takeaway-info-panel" style="display: none;">
+                            <i class="fa-solid fa-store"></i>
+                            <div>
+                                <h5>Trạm Bếp Trung Tâm NutriBite Central:</h5>
+                                <p>Số 123 Nguyễn Thị Minh Khai, Phường Bến Thành, Quận 1, TP. Hồ Chí Minh.<br>
+                                <strong>Giờ mở cửa phục vụ:</strong> 07:00 - 21:00 hàng ngày (Hotline: 1900 6868).</p>
+                            </div>
+                        </div>
+
+                        <!-- Khung chọn giờ đến lấy (chỉ hiện khi Takeaway) -->
+                        <div class="nb-form-group" id="takeaway-time-group" style="display: none;">
+                            <label class="nb-form-label" for="takeaway-time">Thời gian dự kiến đến lấy <span class="req">*</span></label>
+                            <div class="nb-input-icon-wrap">
+                                <i class="fa-regular fa-clock nb-input-icon"></i>
+                                <select class="nb-form-input" id="takeaway-time">
+                                    <option value="30_mins">Sau 20 - 30 phút nữa (Nấu ngay)</option>
+                                    <option value="11_30">Trưa nay (11:30 - 12:00)</option>
+                                    <option value="12_30">Trưa nay (12:30 - 13:00)</option>
+                                    <option value="18_00">Chiều nay (18:00 - 18:30)</option>
+                                    <option value="19_00">Tối nay (19:00 - 19:30)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KHỐI 2: THÔNG TIN NGƯỜI NHẬN & ĐỊA CHỈ -->
+                    <div class="nb-checkout-card">
+                        <div class="nb-card-header">
+                            <div class="nb-card-header-icon">
+                                <i class="fa-solid fa-user-check"></i>
+                            </div>
+                            <h2 class="nb-card-title">2. Thông Tin Người Nhận</h2>
+                        </div>
+
+                        <div class="nb-form-row two-cols">
+                            <div class="nb-form-group">
+                                <label class="nb-form-label" for="customer-name">Họ và tên người nhận <span class="req">*</span></label>
+                                <div class="nb-input-icon-wrap">
+                                    <i class="fa-regular fa-user nb-input-icon"></i>
+                                    <input type="text" class="nb-form-input" id="customer-name" placeholder="Ví dụ: Nguyễn Minh Anh" required>
+                                </div>
+                            </div>
+
+                            <div class="nb-form-group">
+                                <label class="nb-form-label" for="customer-phone">Số điện thoại liên hệ <span class="req">*</span></label>
+                                <div class="nb-input-icon-wrap">
+                                    <i class="fa-solid fa-phone nb-input-icon"></i>
+                                    <input type="tel" class="nb-form-input" id="customer-phone" placeholder="Ví dụ: 0912 345 678" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cụm địa chỉ giao hàng linh hoạt (Chỉ hiển thị khi chọn Delivery) -->
+                        <div id="delivery-address-section">
+                            <div class="nb-form-group" style="background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 16px; padding: 1.25rem; margin-bottom: 1.25rem;">
+                                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; flex-wrap: wrap; gap: 6px;">
+                                    <label class="nb-form-label" style="margin-bottom: 0; display: flex; align-items: center; gap: 8px;">
+                                        <i class="fa-solid fa-location-dot" style="color: var(--nb-primary, #10B981);"></i>
+                                        <span>Địa chỉ nhận hàng chi tiết <span class="req">*</span></span>
+                                    </label>
+                                    <span style="font-size: 0.75rem; font-weight: 700; color: #059669; background: #ECFDF5; padding: 3px 10px; border-radius: 999px; border: 1px solid #A7F3D0;">
+                                        <i class="fa-solid fa-bolt"></i> Đà Nẵng Express
+                                    </span>
+                                </div>
+
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 12px;">
+                                    <div>
+                                        <label class="nb-form-label" for="checkout-city" style="font-size: 0.82rem; margin-bottom: 4px;">Tỉnh / Thành phố *</label>
+                                        <select class="nb-form-input" id="checkout-city" style="background-color: #FFFFFF;" onchange="updateCheckoutAddressPreview()">
+                                            <option value="Đà Nẵng" selected>Đà Nẵng</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="nb-form-label" for="checkout-district" style="font-size: 0.82rem; margin-bottom: 4px;">Quận / Huyện *</label>
+                                        <select class="nb-form-input" id="checkout-district" style="background-color: #FFFFFF;" onchange="onCheckoutDistrictChange()">
+                                            <option value="">-- Chọn Quận/Huyện --</option>
+                                            <option value="Hải Châu">Quận Hải Châu</option>
+                                            <option value="Thanh Khê">Quận Thanh Khê</option>
+                                            <option value="Sơn Trà">Quận Sơn Trà</option>
+                                            <option value="Ngũ Hành Sơn">Quận Ngũ Hành Sơn</option>
+                                            <option value="Liên Chiểu">Quận Liên Chiểu</option>
+                                            <option value="Cẩm Lệ">Quận Cẩm Lệ</option>
+                                            <option value="Hòa Vang">Huyện Hòa Vang</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="nb-form-label" for="checkout-ward" style="font-size: 0.82rem; margin-bottom: 4px;">Phường / Xã *</label>
+                                        <select class="nb-form-input" id="checkout-ward" style="background-color: #FFFFFF;" onchange="updateCheckoutAddressPreview()">
+                                            <option value="">-- Chọn Phường/Xã --</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div style="margin-bottom: 10px;">
+                                    <label class="nb-form-label" for="checkout-street" style="font-size: 0.82rem; margin-bottom: 4px;">Số nhà, Tên đường *</label>
+                                    <div class="nb-input-icon-wrap">
+                                        <i class="fa-solid fa-house nb-input-icon"></i>
+                                        <input type="text" class="nb-form-input" id="checkout-street" style="background-color: #FFFFFF;" placeholder="Ví dụ: 814 Trần Cao Vân (Không nhập lại Phường/Quận/Đà Nẵng)" oninput="updateCheckoutAddressPreview(); this.style.borderColor=''">
+                                    </div>
+                                </div>
+
+                                <!-- Live Address Preview -->
+                                <div id="checkout-address-preview-box" style="background: #FFFFFF; border: 1.5px dashed var(--nb-primary, #10B981); border-radius: 10px; padding: 8px 12px; font-size: 0.84rem; color: #065F46; display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+                                    <i class="fa-solid fa-map-location-dot" style="color: var(--nb-primary, #10B981); font-size: 1rem; flex-shrink: 0;"></i>
+                                    <span><strong>Xem trước địa chỉ:</strong> <span id="checkout-address-preview-text" style="color: #1F2937; font-weight: 600;">Chưa hoàn thiện địa chỉ</span></span>
+                                </div>
+
+                                <!-- Input ẩn duy trì #shipping-address để tương thích toàn bộ script -->
+                                <input type="hidden" id="shipping-address">
+
+                                <label class="nb-checkbox-label" style="display: flex; align-items: center; gap: 8px; font-size: 0.86rem; color: #4b5563; cursor: pointer; user-select: none;">
+                                    <input type="checkbox" id="save-default-address" checked style="width: 16px; height: 16px; accent-color: var(--nb-primary); cursor: pointer;">
+                                    <span>Lưu địa chỉ này làm địa chỉ mặc định của tôi</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Ghi chú đơn hàng -->
+                        <div class="nb-form-group" style="margin-bottom: 0;">
+                            <label class="nb-form-label" for="order-note">Ghi chú giao hàng hoặc dặn bếp (Không bắt buộc)</label>
+                            <textarea class="nb-form-textarea" id="order-note" placeholder="Ví dụ: Giao giờ hành chính, gọi trước khi đến 5 phút, không hành ngò, xin thêm sốt mè rang..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- KHỐI 3: PHƯƠNG THỨC THANH TOÁN -->
+                    <div class="nb-checkout-card">
+                        <div class="nb-card-header">
+                            <div class="nb-card-header-icon">
+                                <i class="fa-solid fa-credit-card"></i>
+                            </div>
+                            <h2 class="nb-card-title">3. Phương Thức Thanh Toán</h2>
+                        </div>
+
+                        <div class="nb-payment-options">
+                            <!-- Tiền mặt COD -->
+                            <label class="nb-payment-option active" id="pay-opt-cod" onclick="selectPaymentMethod('COD')">
+                                <input type="radio" name="paymentMethod" value="COD" class="nb-payment-radio" checked>
+                                <div class="nb-payment-icon-badge">
+                                    <i class="fa-solid fa-money-bill-wave"></i>
+                                </div>
+                                <div class="nb-payment-text">
+                                    <div class="nb-payment-name">💵 Tiền mặt khi nhận hàng (COD / Tại quầy)</div>
+                                    <div class="nb-payment-sub">Thanh toán trực tiếp cho shipper hoặc nhân viên khi nhận suất ăn</div>
+                                </div>
+                            </label>
+
+                            <!-- Chuyển khoản VietQR -->
+                            <label class="nb-payment-option" id="pay-opt-vietqr" onclick="selectPaymentMethod('VietQR')">
+                                <input type="radio" name="paymentMethod" value="VietQR" class="nb-payment-radio">
+                                <div class="nb-payment-icon-badge">
+                                    <i class="fa-solid fa-qrcode"></i>
+                                </div>
+                                <div class="nb-payment-text">
+                                    <div class="nb-payment-name">💳 Chuyển khoản ngân hàng qua mã QR (VietQR / Momo)</div>
+                                    <div class="nb-payment-sub">Quét mã tiện lợi, xác nhận đơn tự động trong 30 giây</div>
+                                </div>
+                            </label>
+
+                            <!-- VietQR Details Panel (Hiện khi chọn VietQR) -->
+                            <div class="nb-qr-preview-box" id="vietqr-info-panel">
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=NUTRIBITE_PAYMENT_ORDER" alt="VietQR Mockup" class="nb-mock-qr-img" id="mock-qr-code-img">
+                                <div class="nb-qr-bank-details">
+                                    <span class="nb-qr-bank-tag"><i class="fa-solid fa-circle-check"></i> VIETCOMBANK 24/7</span>
+                                    <div><strong>Ngân hàng:</strong> TMCP Ngoại Thương Việt Nam (VCB)</div>
+                                    <div><strong>Số tài khoản:</strong> <span style="font-family: monospace; font-size: 1rem; font-weight: 750; color: #047857;">9988 7766 5544</span></div>
+                                    <div><strong>Chủ tài khoản:</strong> CTY CP DINH DUONG NUTRIBITE</div>
+                                    <div><strong>Nội dung:</strong> <span id="qr-transfer-memo" style="color: #EA580C; font-weight: 700;">NUTRIBITE [SĐT CỦA BẠN]</span></div>
+                                    <div style="font-size: 0.74rem; color: #64748B; margin-top: 4px;">* Đơn hàng sẽ được chuyển vào bếp ngay khi hệ thống ghi nhận giao dịch thành công.</div>
+                                </div>
+                            </div>
+
+                            <!-- Thẻ Quốc tế / Ví VNPay -->
+                            <label class="nb-payment-option" id="pay-opt-vnpay" onclick="selectPaymentMethod('VNPay')">
+                                <input type="radio" name="paymentMethod" value="VNPay" class="nb-payment-radio">
+                                <div class="nb-payment-icon-badge">
+                                    <i class="fa-brands fa-cc-visa"></i>
+                                </div>
+                                <div class="nb-payment-text">
+                                    <div class="nb-payment-name">💳 Thẻ ngân hàng / Thẻ quốc tế (VNPay / Visa / Master)</div>
+                                    <div class="nb-payment-sub">Cổng thanh toán bảo mật tiêu chuẩn ngân hàng nhà nước</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= CỘT PHẢI: TÓM TẮT ĐƠN HÀNG & DINH DƯỠNG (STICKY) ================= -->
+                <aside class="nb-checkout-right-col">
+                    <div class="nb-checkout-summary-wrap">
+                        <div class="nb-checkout-summary-card">
+                            <div class="nb-summary-heading">
+                                <h3>Đơn hàng của bạn (<span id="chk-total-items-badge">0</span> món)</h3>
+                                <a href="cart.html" title="Quay lại giỏ hàng để sửa số lượng">
+                                    <i class="fa-solid fa-pen-to-square"></i> Chỉnh sửa
+                                </a>
+                            </div>
+
+                            <!-- Mini Items Scrollable List (Cuộn mỏng đẹp, không tràn trang, không vệt đen) -->
+                            <div class="nb-mini-items-list" id="chk-mini-items-container">
+                                <!-- Rendered dynamically -->
+                            </div>
+
+                            <!-- Widget Dinh Dưỡng Năng Lượng Độc Quyền NutriBite -->
+                            <div class="nb-checkout-nutrition-widget">
+                                <div class="nb-cn-header">
+                                    <span class="nb-cn-label">
+                                        <i class="fa-solid fa-bolt" style="color: #EA580C;"></i> Tổng năng lượng nạp:
+                                    </span>
+                                    <span class="nb-cn-total-cal" id="chk-widget-calories">0 Kcal</span>
+                                </div>
+
+                                <div class="nb-cn-progress" id="chk-widget-macro-bar" title="Tỷ lệ phân bổ Macro">
+                                    <div class="nb-cn-bar-p" id="chk-bar-p" style="width: 33%;"></div>
+                                    <div class="nb-cn-bar-c" id="chk-bar-c" style="width: 33%;"></div>
+                                    <div class="nb-cn-bar-f" id="chk-bar-f" style="width: 34%;"></div>
+                                </div>
+
+                                <div class="nb-cn-breakdown">
+                                    <span><span class="dot dot-p"></span><strong id="chk-text-p">P: 0g</strong></span>
+                                    <span><span class="dot dot-c"></span><strong id="chk-text-c">C: 0g</strong></span>
+                                    <span><span class="dot dot-f"></span><strong id="chk-text-f">F: 0g</strong></span>
+                                </div>
+                            </div>
+
+                            <!-- Chi Tiết Chi Phí -->
+                            <div class="nb-cost-table">
+                                <div class="nb-cost-line">
+                                    <span>Tạm tính món ăn:</span>
+                                    <strong id="chk-cost-subtotal">0 đ</strong>
+                                </div>
+
+                                <div class="nb-cost-line">
+                                    <span>Phí giao hàng:</span>
+                                    <strong id="chk-cost-shipping" style="color: #059669;">Miễn phí</strong>
+                                </div>
+
+                                <div class="nb-cost-line discount" id="chk-cost-discount-row" style="display: none;">
+                                    <span>- Giảm giá (<span id="chk-voucher-label">Voucher</span>):</span>
+                                    <strong id="chk-cost-discount">-0 đ</strong>
+                                </div>
+                            </div>
+
+                            <div class="nb-checkout-divider"></div>
+
+                            <!-- Hàng Tổng Thanh Toán -->
+                            <div class="nb-grand-total-row">
+                                <span class="nb-grand-total-label">TỔNG THANH TOÁN:</span>
+                                <span class="nb-grand-total-val" id="chk-grand-total">0 đ</span>
+                            </div>
+
+                            <!-- Nút Xác Nhận & Đặt Hàng -->
+                            <button type="submit" class="nb-btn-place-order" id="btn-submit-order">
+                                <span>Xác Nhận & Đặt Hàng Ngay</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+
+                            <!-- Cam kết bảo mật & tiêu chuẩn -->
+                            <div class="nb-checkout-trust-box">
+                                <div class="nb-ct-badge">
+                                    <i class="fa-solid fa-shield-halved"></i>
+                                    <span>Bảo mật 100% dữ liệu thanh toán & thông tin khách hàng</span>
+                                </div>
+                                <div class="nb-ct-badge">
+                                    <i class="fa-solid fa-box-open"></i>
+                                    <span>Thực phẩm được đóng hộp giữ nhiệt chuẩn vệ sinh an toàn thực phẩm</span>
+                                </div>
+                                <div class="nb-ct-badge">
+                                    <i class="fa-solid fa-clock-rotate-left"></i>
+                                    <span>Giao nhanh nóng sốt trong 30-45 phút kể từ lúc chốt đơn</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </form>
+    </main>
+
+    <!-- ======================================================================
+         SECTION 4: ORDER SUCCESS MODAL
+         ====================================================================== -->
+    <div class="nb-modal-backdrop" id="order-success-modal">
+        <div class="nb-success-modal">
+            <div class="nb-success-icon-wrap">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <h3 class="nb-success-title">Đặt Hàng Thành Công! 🎉</h3>
+            <p class="nb-success-desc">
+                Cảm ơn bạn đã lựa chọn NutriBite! Đơn hàng đã được chuyển thẳng tới đội ngũ bếp để chuẩn bị nóng hổi cho bạn.
+            </p>
+
+            <div class="nb-success-detail-box">
+                <div class="nb-sdb-row">
+                    <span>Mã đơn hàng:</span>
+                    <strong id="modal-order-id" style="color: #059669; font-size: 1.05rem;">#0000</strong>
+                </div>
+                <div class="nb-sdb-row">
+                    <span>Người nhận:</span>
+                    <strong id="modal-customer-name">---</strong>
+                </div>
+                <div class="nb-sdb-row">
+                    <span>Hình thức:</span>
+                    <strong id="modal-order-type">Giao hàng tận nơi</strong>
+                </div>
+                <div class="nb-sdb-row">
+                    <span>Phương thức:</span>
+                    <strong id="modal-payment-method">Tiền mặt khi nhận hàng</strong>
+                </div>
+                <div class="nb-sdb-row">
+                    <span>Tổng thanh toán:</span>
+                    <strong id="modal-total-amount" style="color: #047857; font-size: 1.1rem;">0 đ</strong>
+                </div>
+            </div>
+
+            <div class="nb-success-actions">
+                <a href="orders.html" class="nb-btn-success-orders">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>Theo dõi đơn hàng</span>
+                </a>
+                <a href="index.html" class="nb-btn-success-home">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Về trang chủ</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         SECTION 5: MEGA FOOTER (Đồng bộ toàn diện)
+         ====================================================================== -->
+    <footer class="nb-mega-footer">
+        <div class="nb-container">
+            <div class="nb-footer-grid">
+                <!-- Col 1: Brand & Philosophy -->
+                <div class="nb-footer-col">
+                    <div class="nb-logo-text" style="font-size: 2.1rem; color: #fff;">
+                        <span>Nutri</span><span class="bite" style="color: var(--nb-primary);">Bite</span><span class="dot" style="color: var(--nb-accent);">.</span>
+                    </div>
+                    <p class="nb-footer-brand-desc">
+                        Nền tảng ẩm thực cá nhân hóa theo Macro & Calo số 1 tại Việt Nam. Đồng hành cùng vóc dáng, sức khỏe và sự nghiệp của bạn mỗi ngày.
+                    </p>
+
+                    <!-- Certification Badges -->
+                    <div class="nb-cert-badges">
+                        <span class="nb-cert-badge"><i class="fa-solid fa-shield-halved"></i> GlobalGAP Certified</span>
+                        <span class="nb-cert-badge"><i class="fa-solid fa-check"></i> ISO 22000</span>
+                        <span class="nb-cert-badge"><i class="fa-solid fa-leaf"></i> 100% Eco Packaging</span>
+                    </div>
+
+                    <!-- Social Media Links -->
+                    <div class="nb-social-links">
+                        <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="nb-social-btn" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="nb-social-btn" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" class="nb-social-btn" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+                        <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="nb-social-btn" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                    </div>
+                </div>
+
+                <!-- Col 2: Thực đơn chuyên sâu -->
+                <div class="nb-footer-col">
+                    <h4>Thực đơn Dinh dưỡng</h4>
+                    <ul>
+                        <li><a href="meal-plans.html?goal=giam-can">Gói ăn Giảm mỡ (Deficit)</a></li>
+                        <li><a href="meal-plans.html?goal=tang-co">Gói ăn Tăng cơ (High Protein)</a></li>
+                        <li><a href="menu.html?category=eat-clean">Thực đơn Eat Clean & Vegan</a></li>
+                        <li><a href="meal-plans.html?goal=can-bang">Dinh dưỡng Cân bằng chuyển hóa</a></li>
+                        <li><a href="menu.html">Tất cả món ăn chuẩn Macro</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 3: Về NutriBite & Hỗ trợ -->
+                <div class="nb-footer-col">
+                    <h4>Về NutriBite & Hỗ trợ</h4>
+                    <ul>
+                        <li><a href="policy.html?tab=macro">Quy chuẩn định lượng Macro</a></li>
+                        <li><a href="index.html#our-chefs">Đội ngũ Chuyên gia & Đầu bếp</a></li>
+                        <li><a href="profile.html?tab=tdee">Công cụ tính TDEE / BMI</a></li>
+                        <li><a href="policy.html?tab=safety">Quy chuẩn An toàn Thực phẩm</a></li>
+                        <li><a href="policy.html?tab=faq">Câu hỏi thường gặp (FAQ)</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 4: Newsletter -->
+                <div class="nb-footer-col">
+                    <h4>Đăng ký Nhận Cẩm nang</h4>
+                    <p style="font-size: 0.92rem; margin: 0 0 1rem; color: #94A3B8;">
+                        Nhận ngay cẩm nang dinh dưỡng 7 ngày chuẩn Macro và mã ưu đãi 20% cho đơn đầu tiên.
+                    </p>
+
+                    <form class="nb-newsletter-form" onsubmit="event.preventDefault(); showToast('Cảm ơn bạn đã đăng ký! Thực đơn đã được gửi vào email.', 'success'); this.reset();">
+                        <div class="nb-newsletter-input-wrap">
+                            <input type="email" class="nb-newsletter-input" placeholder="Nhập email của bạn..." required>
+                        </div>
+                        <button type="submit" class="nb-newsletter-btn">
+                            Nhận thực đơn miễn phí <i class="fa-solid fa-paper-plane" style="margin-left: 6px;"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Bottom Copyright Bar -->
+            <div class="nb-footer-bottom">
+                <p>&copy; 2026 NutriBite Platform. Tất cả quyền được bảo lưu.</p>
+                <div style="display: flex; gap: 1.5rem;">
+                    <a href="policy.html?tab=terms">Điều khoản sử dụng</a>
+                    <a href="policy.html?tab=privacy">Chính sách bảo mật</a>
+                    <a href="policy.html?tab=safety">Quy chuẩn an toàn thực phẩm</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/app.js?v=2.4"></script>
+    <script>
+        // Default Food Image
+        const DEFAULT_FOOD_IMG = 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80';
+
+        // State variables
+        let currentDeliveryMode = 'Delivery'; // 'Delivery' or 'Takeaway'
+        let currentPaymentMethod = 'COD';    // 'COD', 'VietQR', or 'VNPay'
+        let appliedVoucherCode = '';
+        let appliedVoucherRate = 0;
+        let cachedCartItems = [];
+        let allFoodsCache = [];
+
+        // Safe cart access via CART_STORAGE_KEY nutribite_cart
+        function getSafeCart() {
+            return typeof getCart === 'function' ? getCart() : (JSON.parse(localStorage.getItem('nutribite_cart') || '[]'));
+        }
+
+        function saveSafeCart(items) {
+            if (typeof saveCart === 'function') {
+                saveCart(items);
+            } else {
+                localStorage.setItem('nutribite_cart', JSON.stringify(items));
+                if (typeof updateCartCount === 'function') updateCartCount();
+            }
+        }
+
+        // Initialize Checkout Page
+        document.addEventListener('DOMContentLoaded', async () => {
+            // 1. Check login
+            const token = getToken();
+            if (!token) {
+                alert('Vui lòng đăng nhập trước khi tiến hành thanh toán!');
+                window.location.href = 'login.html?redirect=checkout.html';
+                return;
+            }
+
+            // 2. Check cart
+            cachedCartItems = getSafeCart();
+            if (!cachedCartItems || cachedCartItems.length === 0) {
+                alert('Giỏ hàng của bạn đang trống! Vui lòng chọn món ăn trước khi thanh toán.');
+                window.location.href = 'cart.html';
+                return;
+            }
+
+            // 3. Restore delivery mode from cart if saved
+            const savedDelivery = localStorage.getItem('nb_delivery_method');
+            if (savedDelivery === 'takeaway') {
+                switchDeliveryMode('Takeaway');
+            } else {
+                switchDeliveryMode('Delivery');
+            }
+
+            // 4. Restore voucher applied in cart
+            try {
+                const savedVoucher = JSON.parse(localStorage.getItem('nb_applied_voucher') || 'null');
+                if (savedVoucher && savedVoucher.code && savedVoucher.rate) {
+                    appliedVoucherCode = savedVoucher.code;
+                    appliedVoucherRate = savedVoucher.rate;
+                }
+            } catch (e) {}
+
+            // 5. Fetch foods cache for images & macro if missing
+            try {
+                const foods = await apiFetch('/Foods');
+                if (Array.isArray(foods)) allFoodsCache = foods;
+            } catch (e) {}
+
+            // 6. Auto-fill recipient profile
+            await loadUserProfile();
+
+            // 7. Render mini order summary
+            renderCheckoutSummary();
+        });
+
+        // ======================================================================
+        // HẰNG SỐ & HÀM XỬ LÝ ĐỊA CHỈ ĐÀ NẴNG (CSDL dbo.Addresses)
+        // ======================================================================
+        const DA_NANG_DISTRICTS = ["Hải Châu", "Thanh Khê", "Sơn Trà", "Ngũ Hành Sơn", "Liên Chiểu", "Cẩm Lệ", "Hòa Vang"];
+        const DA_NANG_WARDS = {
+            "Hải Châu": ["Hải Châu 1", "Hải Châu 2", "Thạch Thang", "Thanh Bình", "Thuận Phước", "Hòa Thuận Tây", "Hòa Thuận Đông", "Nam Dương", "Bình Hiên", "Bình Thuận", "Phước Ninh", "Hòa Cường Bắc", "Hòa Cường Nam"],
+            "Thanh Khê": ["Chính Gián", "Thạc Gián", "Tân Chính", "Tam Thuận", "Xuân Hà", "An Khê", "Hòa Khê", "Thanh Khê Đông", "Thanh Khê Tây", "Vĩnh Trung"],
+            "Sơn Trà": ["An Hải Bắc", "An Hải Đông", "An Hải Tây", "Phước Mỹ", "Mân Thái", "Nại Hiên Đông", "Thọ Quang"],
+            "Ngũ Hành Sơn": ["Mỹ An", "Khuê Mỹ", "Hòa Quý", "Hòa Hải"],
+            "Liên Chiểu": ["Hòa Minh", "Hòa Khánh Bắc", "Hòa Khánh Nam", "Hòa Hiệp Bắc", "Hòa Hiệp Nam"],
+            "Cẩm Lệ": ["Khuê Trung", "Hòa Thọ Đông", "Hòa Thọ Tây", "Hòa An", "Hòa Phát", "Hòa Xuân"],
+            "Hòa Vang": ["Hòa Châu", "Hòa Tiến", "Hòa Phước", "Hòa Khương", "Hòa Nhơn", "Hòa Phong", "Hòa Phú", "Hòa Ninh", "Hòa Sơn", "Hòa Liên", "Hòa Bắc"]
+        };
+
+        function sanitizeStreet(street) {
+            if (!street) return '';
+            let s = String(street).trim().replace(/\s+/g, ' ');
+            let changed = true;
+            while (changed) {
+                const prev = s;
+                s = s.replace(/(?:,\s*(?:TP\s*|Thành phố\s*)?Đà Nẵng\s*)+$/i, '');
+                for (const dist of DA_NANG_DISTRICTS) {
+                    const regex = new RegExp(`(?:,\\s*(?:Quận\\s*|Huyện\\s*)?${dist}\\s*)+$`, 'i');
+                    s = s.replace(regex, '');
+                }
+                s = s.replace(/^[\s,]+|[\s,]+$/g, '').trim();
+                changed = (s !== prev);
+            }
+            return s;
+        }
+
+        function formatCleanAddressParts(street, ward, district, city) {
+            const cleanStreet = sanitizeStreet(street);
+            const cleanWard = (ward || '').replace(/^[\s,]+|[\s,]+$/g, '').trim();
+            const cleanDistrict = (district || '').replace(/^[\s,]+|[\s,]+$/g, '').trim();
+            const cleanCity = (city || 'Đà Nẵng').replace(/^[\s,]+|[\s,]+$/g, '').trim() || 'Đà Nẵng';
+
+            const parts = [cleanStreet, cleanWard, cleanDistrict, cleanCity].filter(p => p && p.length > 0);
+            const uniqueParts = [];
+            const seen = new Set();
+            for (const p of parts) {
+                const lower = p.toLowerCase();
+                if (!seen.has(lower)) {
+                    seen.add(lower);
+                    uniqueParts.push(p);
+                }
+            }
+            return uniqueParts.join(', ');
+        }
+
+        function parseAddressIntoParts(rawAddr) {
+            let res = { street: '', ward: '', district: '', city: 'Đà Nẵng' };
+            if (!rawAddr || typeof rawAddr !== 'string') return res;
+            let tokens = rawAddr.split(',').map(t => t.trim()).filter(t => t.length > 0);
+            if (tokens.length === 0) return res;
+
+            if (tokens.length > 1 && /đà nẵng/i.test(tokens[tokens.length - 1])) {
+                res.city = 'Đà Nẵng';
+                tokens.pop();
+            }
+
+            if (tokens.length > 1) {
+                const last = tokens[tokens.length - 1];
+                const matchedDist = DA_NANG_DISTRICTS.find(d => new RegExp(d, 'i').test(last));
+                if (matchedDist) {
+                    res.district = matchedDist;
+                    tokens.pop();
+                }
+            }
+
+            if (tokens.length > 1 && res.district && DA_NANG_WARDS[res.district]) {
+                const last = tokens[tokens.length - 1];
+                const matchedWard = DA_NANG_WARDS[res.district].find(w => new RegExp(w, 'i').test(last));
+                if (matchedWard) {
+                    res.ward = matchedWard;
+                    tokens.pop();
+                }
+            } else if (tokens.length > 1) {
+                const last = tokens[tokens.length - 1];
+                if (/^(phường|xã|p\.)/i.test(last)) {
+                    res.ward = last.replace(/^(phường|xã|p\.)\s*/i, '').trim();
+                    tokens.pop();
+                }
+            }
+
+            res.street = sanitizeStreet(tokens.join(', '));
+            return res;
+        }
+
+        function populateCheckoutWardSelect(selectedWard) {
+            const distSelect = document.getElementById('checkout-district');
+            const wardSelect = document.getElementById('checkout-ward');
+            if (!distSelect || !wardSelect) return;
+
+            const selectedDist = distSelect.value;
+            wardSelect.innerHTML = '<option value="">-- Chọn Phường/Xã --</option>';
+
+            if (selectedDist && DA_NANG_WARDS[selectedDist]) {
+                DA_NANG_WARDS[selectedDist].forEach(w => {
+                    const opt = document.createElement('option');
+                    opt.value = w;
+                    opt.textContent = 'Phường ' + w;
+                    if (selectedWard && (selectedWard.toLowerCase() === w.toLowerCase() || selectedWard.toLowerCase().includes(w.toLowerCase()))) {
+                        opt.selected = true;
+                    }
+                    wardSelect.appendChild(opt);
+                });
+            }
+
+            if (selectedWard && !Array.from(wardSelect.options).some(o => o.value.toLowerCase() === selectedWard.toLowerCase())) {
+                const customOpt = document.createElement('option');
+                customOpt.value = selectedWard;
+                customOpt.textContent = selectedWard.startsWith('Phường') || selectedWard.startsWith('Xã') ? selectedWard : 'Phường ' + selectedWard;
+                customOpt.selected = true;
+                wardSelect.appendChild(customOpt);
+            }
+        }
+
+        function onCheckoutDistrictChange() {
+            populateCheckoutWardSelect();
+            updateCheckoutAddressPreview();
+        }
+
+        function updateCheckoutAddressPreview() {
+            const street = document.getElementById('checkout-street')?.value || '';
+            const ward = document.getElementById('checkout-ward')?.value || '';
+            const district = document.getElementById('checkout-district')?.value || '';
+            const city = document.getElementById('checkout-city')?.value || 'Đà Nẵng';
+
+            const full = formatCleanAddressParts(street, ward, district, city);
+            const previewEl = document.getElementById('checkout-address-preview-text');
+            if (previewEl) {
+                previewEl.innerText = full || 'Chưa hoàn thiện địa chỉ';
+            }
+            const hiddenInput = document.getElementById('shipping-address');
+            if (hiddenInput) {
+                hiddenInput.value = full;
+            }
+        }
+
+        // Load logged in user profile & autofill default address
+        async function loadUserProfile() {
+            try {
+                let profile = null;
+                try {
+                    profile = await apiFetch('/Profile/me');
+                } catch (err) {
+                    try { profile = await apiFetch('/Users/profile'); } catch (e) {}
+                }
+
+                if (profile) {
+                    const nameInput = document.getElementById('customer-name');
+                    const phoneInput = document.getElementById('customer-phone');
+
+                    if (nameInput && !nameInput.value && profile.fullName) nameInput.value = profile.fullName;
+                    if (phoneInput && !phoneInput.value && profile.phone) {
+                        phoneInput.value = profile.phone;
+                        updateQrTransferMemo(profile.phone);
+                    }
+
+                    // Tự động điền địa chỉ mặc định vào 4 ô chuẩn hóa
+                    const defAddr = profile.defaultAddress;
+                    let streetVal = '', wardVal = '', districtVal = '', cityVal = 'Đà Nẵng';
+                    if (defAddr && (defAddr.street || defAddr.district || defAddr.city)) {
+                        streetVal = sanitizeStreet(defAddr.street || '');
+                        wardVal = (defAddr.ward || '').trim();
+                        districtVal = (defAddr.district || '').trim();
+                        cityVal = (defAddr.city || 'Đà Nẵng').trim();
+                    } else {
+                        const rawShipping = profile.shippingAddress || profile.address || (defAddr ? defAddr.formattedAddress : '');
+                        const parsed = parseAddressIntoParts(rawShipping);
+                        streetVal = parsed.street;
+                        wardVal = parsed.ward;
+                        districtVal = parsed.district;
+                        cityVal = parsed.city;
+                    }
+
+                    if (document.getElementById('checkout-city')) document.getElementById('checkout-city').value = cityVal || 'Đà Nẵng';
+                    if (document.getElementById('checkout-district')) document.getElementById('checkout-district').value = districtVal;
+                    populateCheckoutWardSelect(wardVal);
+                    if (document.getElementById('checkout-street')) document.getElementById('checkout-street').value = streetVal;
+                    updateCheckoutAddressPreview();
+
+                    if (profile.fullName) {
+                        const avatarImg = document.querySelector('.user-dropdown img');
+                        if (avatarImg) {
+                            avatarImg.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(profile.fullName)}&background=10b981&color=fff&bold=true`;
+                        }
+                    }
+                }
+            } catch (e) {
+                // Try decoding token payload
+                try {
+                    const token = getToken();
+                    if (token) {
+                        const parts = token.split('.');
+                        if (parts.length === 3) {
+                            const p = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+                            const name = p.name || p.FullName || p['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'];
+                            const nameInput = document.getElementById('customer-name');
+                            if (nameInput && !nameInput.value && name) nameInput.value = name;
+                        }
+                    }
+                } catch (err) {}
+            }
+        }
+
+        // Switch Delivery Mode: Delivery or Takeaway
+        function switchDeliveryMode(mode) {
+            currentDeliveryMode = mode;
+            const btnDelivery = document.getElementById('pill-mode-delivery');
+            const btnTakeaway = document.getElementById('pill-mode-takeaway');
+            const addressSec = document.getElementById('delivery-address-section');
+            const takeawayPanel = document.getElementById('takeaway-info-panel');
+            const takeawayTime = document.getElementById('takeaway-time-group');
+            const shippingInput = document.getElementById('shipping-address');
+            const shippingCostEl = document.getElementById('chk-cost-shipping');
+
+            if (mode === 'Takeaway') {
+                btnTakeaway?.classList.add('active');
+                btnDelivery?.classList.remove('active');
+                if (addressSec) addressSec.style.display = 'none';
+                if (takeawayPanel) takeawayPanel.style.display = 'flex';
+                if (takeawayTime) takeawayTime.style.display = 'block';
+
+                if (shippingInput) {
+                    shippingInput.required = false;
+                    shippingInput.style.borderColor = '';
+                }
+
+                if (shippingCostEl) shippingCostEl.innerText = 'Tự nhận tại trạm';
+            } else {
+                btnDelivery?.classList.add('active');
+                btnTakeaway?.classList.remove('active');
+                if (addressSec) addressSec.style.display = 'block';
+                if (takeawayPanel) takeawayPanel.style.display = 'none';
+                if (takeawayTime) takeawayTime.style.display = 'none';
+
+                if (shippingInput) {
+                    shippingInput.required = true;
+                }
+
+                if (shippingCostEl) shippingCostEl.innerText = 'Miễn phí';
+            }
+            renderCheckoutSummary();
+        }
+
+        // Select Payment Method
+        function selectPaymentMethod(method) {
+            currentPaymentMethod = method;
+            ['COD', 'VietQR', 'VNPay'].forEach(m => {
+                const opt = document.getElementById(`pay-opt-${m.toLowerCase()}`);
+                if (opt) {
+                    const isSelected = (m === method);
+                    opt.classList.toggle('active', isSelected);
+                    const radio = opt.querySelector('input[type="radio"]');
+                    if (radio) radio.checked = isSelected;
+                }
+            });
+
+            // Toggle VietQR Preview Box
+            const qrPanel = document.getElementById('vietqr-info-panel');
+            if (qrPanel) {
+                qrPanel.classList.toggle('show', method === 'VietQR');
+            }
+        }
+
+        // Listen for phone input change to update VietQR memo
+        document.getElementById('customer-phone')?.addEventListener('input', (e) => {
+            updateQrTransferMemo(e.target.value.trim());
+        });
+
+        function updateQrTransferMemo(phone) {
+            const memoEl = document.getElementById('qr-transfer-memo');
+            if (memoEl) {
+                const cleanPhone = (phone || '').replace(/\s+/g, '');
+                memoEl.innerText = cleanPhone ? `NUTRIBITE ${cleanPhone}` : 'NUTRIBITE [SĐT CỦA BẠN]';
+            }
+        }
+
+        // Render Checkout Summary
+        function renderCheckoutSummary() {
+            cachedCartItems = getSafeCart();
+            const container = document.getElementById('chk-mini-items-container');
+            const totalItemsBadge = document.getElementById('chk-total-items-badge');
+            const subtotalEl = document.getElementById('chk-cost-subtotal');
+            const discountRow = document.getElementById('chk-cost-discount-row');
+            const discountEl = document.getElementById('chk-cost-discount');
+            const voucherLabel = document.getElementById('chk-voucher-label');
+            const grandTotalEl = document.getElementById('chk-grand-total');
+
+            if (!container) return;
+
+            let totalQty = 0;
+            let subtotal = 0;
+            let totalCal = 0;
+            let totalP = 0;
+            let totalC = 0;
+            let totalF = 0;
+
+            container.innerHTML = cachedCartItems.map(item => {
+                const qty = item.quantity || 1;
+                const price = item.price || 0;
+                const itemSubtotal = price * qty;
+                totalQty += qty;
+                subtotal += itemSubtotal;
+
+                // Enrich missing macro/img
+                const match = allFoodsCache.find(f => f.id === item.foodId);
+                const cal = Math.round((item.calories || match?.calories || 360) * qty);
+                const p = Math.round((item.protein || match?.protein || 28) * qty);
+                const c = Math.round((item.carbs || match?.carbs || 35) * qty);
+                const f = Math.round((item.fat || match?.fat || 10) * qty);
+                const img = item.imageUrl || match?.imageUrl || getMockImgByName(item.name);
+
+                totalCal += cal;
+                totalP += p;
+                totalC += c;
+                totalF += f;
+
+                return `
+                    <div class="nb-mini-item">
+                        <img src="${img}" alt="${escapeHtml(item.name)}" class="nb-mini-item-img" onerror="this.src='${DEFAULT_FOOD_IMG}'">
+                        <div class="nb-mini-item-info">
+                            <div class="nb-mini-item-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</div>
+                            <div class="nb-mini-item-meta">
+                                <span>x${qty}</span>
+                                <span>•</span>
+                                <span class="nb-mini-item-cal">${cal} Kcal</span>
+                            </div>
+                        </div>
+                        <div class="nb-mini-item-price">${itemSubtotal.toLocaleString('vi-VN')} đ</div>
+                    </div>
+                `;
+            }).join('');
+
+            if (totalItemsBadge) totalItemsBadge.innerText = totalQty;
+            if (subtotalEl) subtotalEl.innerText = subtotal.toLocaleString('vi-VN') + ' đ';
+
+            // Discount calculation from voucher
+            let discountAmount = 0;
+            if (appliedVoucherRate > 0 && subtotal > 0) {
+                discountAmount = Math.round(subtotal * appliedVoucherRate);
+                if (discountRow) discountRow.style.display = 'flex';
+                if (discountEl) discountEl.innerText = `-${discountAmount.toLocaleString('vi-VN')} đ`;
+                if (voucherLabel) voucherLabel.innerText = appliedVoucherCode ? `Voucher ${appliedVoucherCode}` : 'Voucher';
+            } else {
+                if (discountRow) discountRow.style.display = 'none';
+            }
+
+            const grandTotal = Math.max(0, subtotal - discountAmount);
+            if (grandTotalEl) grandTotalEl.innerText = grandTotal.toLocaleString('vi-VN') + ' đ';
+
+            // Update Nutrition Widget
+            updateNutritionWidget(totalCal, totalP, totalC, totalF);
+        }
+
+        // Update Nutrition Widget
+        function updateNutritionWidget(cal, p, c, f) {
+            const calEl = document.getElementById('chk-widget-calories');
+            const textPEl = document.getElementById('chk-text-p');
+            const textCEl = document.getElementById('chk-text-c');
+            const textFEl = document.getElementById('chk-text-f');
+            const barPEl = document.getElementById('chk-bar-p');
+            const barCEl = document.getElementById('chk-bar-c');
+            const barFEl = document.getElementById('chk-bar-f');
+
+            if (calEl) calEl.innerText = `${cal} Kcal`;
+            if (textPEl) textPEl.innerText = `P: ${p}g`;
+            if (textCEl) textCEl.innerText = `C: ${c}g`;
+            if (textFEl) textFEl.innerText = `F: ${f}g`;
+
+            const sumGrams = p + c + f;
+            if (sumGrams > 0) {
+                const pctP = Math.round((p / sumGrams) * 100);
+                const pctC = Math.round((c / sumGrams) * 100);
+                const pctF = Math.max(0, 100 - pctP - pctC);
+
+                if (barPEl) barPEl.style.width = pctP + '%';
+                if (barCEl) barCEl.style.width = pctC + '%';
+                if (barFEl) barFEl.style.width = pctF + '%';
+            } else {
+                if (barPEl) barPEl.style.width = '33%';
+                if (barCEl) barCEl.style.width = '33%';
+                if (barFEl) barFEl.style.width = '34%';
+            }
+        }
+
+        // Submit Order Handler
+        async function handleCheckoutSubmit(e) {
+            e.preventDefault();
+
+            const submitBtn = document.getElementById('btn-submit-order');
+            cachedCartItems = getSafeCart();
+
+            if (!cachedCartItems || cachedCartItems.length === 0) {
+                alert('Giỏ hàng trống! Hãy chọn món trước khi đặt hàng.');
+                window.location.href = 'menu.html';
+                return;
+            }
+
+            const name = document.getElementById('customer-name')?.value.trim();
+            const phone = document.getElementById('customer-phone')?.value.trim();
+
+            if (!name) {
+                alert('Vui lòng nhập Họ và tên người nhận!');
+                document.getElementById('customer-name')?.focus();
+                return;
+            }
+
+            if (!phone || phone.length < 9) {
+                alert('Vui lòng nhập Số điện thoại hợp lệ để shipper liên hệ!');
+                document.getElementById('customer-phone')?.focus();
+                return;
+            }
+
+            let fullAddress = 'Tự nhận tại trạm NutriBite Central (123 Nguyễn Thị Minh Khai, Q1)';
+            let pickupTime = '';
+            const shippingAddressInput = document.getElementById('shipping-address');
+            const saveAsDefaultCheckbox = document.getElementById('save-default-address');
+            const saveAsDefault = saveAsDefaultCheckbox ? saveAsDefaultCheckbox.checked : true;
+
+            let finalStreet = '', finalWard = '', finalDistrict = '', finalCity = 'Đà Nẵng';
+
+            if (currentDeliveryMode === 'Delivery') {
+                const streetInput = document.getElementById('checkout-street');
+                const districtSelect = document.getElementById('checkout-district');
+                const wardSelect = document.getElementById('checkout-ward');
+                const citySelect = document.getElementById('checkout-city');
+
+                finalStreet = streetInput ? sanitizeStreet(streetInput.value) : '';
+                finalWard = wardSelect ? wardSelect.value.trim() : '';
+                finalDistrict = districtSelect ? districtSelect.value.trim() : '';
+                finalCity = citySelect ? citySelect.value.trim() : 'Đà Nẵng';
+
+                if (!finalStreet) {
+                    if (streetInput) {
+                        streetInput.style.borderColor = '#ef4444';
+                        streetInput.focus();
+                        streetInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                    if (typeof showToast === 'function') {
+                        showToast('Vui lòng nhập số nhà, tên đường nhận hàng!', 'error');
+                    } else {
+                        alert('Vui lòng nhập số nhà, tên đường nhận hàng!');
+                    }
+                    return;
+                } else if (streetInput) {
+                    streetInput.style.borderColor = '';
+                }
+
+                if (!finalDistrict) {
+                    if (districtSelect) {
+                        districtSelect.style.borderColor = '#ef4444';
+                        districtSelect.focus();
+                    }
+                    if (typeof showToast === 'function') {
+                        showToast('Vui lòng chọn Quận / Huyện nhận hàng!', 'error');
+                    } else {
+                        alert('Vui lòng chọn Quận / Huyện nhận hàng!');
+                    }
+                    return;
+                } else if (districtSelect) {
+                    districtSelect.style.borderColor = '';
+                }
+
+                fullAddress = formatCleanAddressParts(finalStreet, finalWard, finalDistrict, finalCity);
+                if (shippingAddressInput) shippingAddressInput.value = fullAddress;
+            } else {
+                pickupTime = document.getElementById('takeaway-time')?.value || '30_mins';
+            }
+
+            const userNote = document.getElementById('order-note')?.value.trim();
+            const reservationId = localStorage.getItem('activeReservationId');
+
+            // Format comprehensive note for kitchen and delivery staff
+            const noteSegments = [];
+            if (currentDeliveryMode === 'Delivery') {
+                noteSegments.push(`[GIAO HÀNG: ${fullAddress} | Người nhận: ${name} | SĐT: ${phone} | PT: ${currentPaymentMethod}]`);
+            } else {
+                noteSegments.push(`[TỰ ĐẾN LẤY | Giờ hẹn: ${pickupTime} | Người nhận: ${name} | SĐT: ${phone} | PT: ${currentPaymentMethod}]`);
+            }
+            if (appliedVoucherCode) {
+                noteSegments.push(`[VOUCHER: ${appliedVoucherCode} (-${Math.round(appliedVoucherRate * 100)}%)]`);
+            }
+            if (userNote) {
+                noteSegments.push(`Dặn bếp / Shipper: ${userNote}`);
+            }
+
+            const payload = {
+                receiverName: name,
+                receiverPhone: phone,
+                shippingAddress: currentDeliveryMode === 'Delivery' ? fullAddress : '',
+                street: finalStreet,
+                ward: finalWard,
+                district: finalDistrict,
+                city: finalCity,
+                saveAsDefault: saveAsDefault,
+                orderType: currentDeliveryMode === 'Takeaway' ? 'Takeaway' : 'Delivery',
+                paymentMethod: currentPaymentMethod,
+                note: noteSegments.join(' - '),
+                details: cachedCartItems.map(c => ({
+                    foodId: Number(c.id || c.foodId),
+                    quantity: c.quantity || 1
+                })),
+                items: cachedCartItems.map(c => ({
+                    foodId: Number(c.id || c.foodId),
+                    quantity: c.quantity || 1
+                }))
+            };
+
+            if (reservationId) {
+                payload.orderType = 'DineIn';
+                payload.tableReservationId = parseInt(reservationId);
+            }
+
+            // Disable submit button during request
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang xử lý đơn hàng...';
+            }
+
+            try {
+                const res = await apiFetch('/Orders', 'POST', payload);
+
+                // Clear cart & clear session tokens
+                if (typeof clearCart === 'function') {
+                    clearCart();
+                } else {
+                    saveSafeCart([]);
+                }
+                localStorage.removeItem('nutribite_cart');
+                localStorage.removeItem('gw_cart');
+                localStorage.removeItem('nb_applied_voucher');
+                localStorage.removeItem('activeReservationId');
+                if (typeof updateCartCount === 'function') updateCartCount();
+
+                // Open Success Modal
+                showOrderSuccessModal(res.orderId, name, payload.orderType, currentPaymentMethod, res.totalAmount);
+            } catch (err) {
+                alert('Có lỗi xảy ra khi tạo đơn hàng: ' + (err.message || 'Vui lòng thử lại sau!'));
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<span>Xác Nhận & Đặt Hàng Ngay</span> <i class="fa-solid fa-arrow-right"></i>';
+                }
+            }
+        }
+
+        // Show Success Modal
+        function showOrderSuccessModal(orderId, customerName, orderType, paymentMethod, totalAmount) {
+            const modal = document.getElementById('order-success-modal');
+            if (!modal) return;
+
+            document.getElementById('modal-order-id').innerText = `#${orderId}`;
+            document.getElementById('modal-customer-name').innerText = customerName;
+            document.getElementById('modal-order-type').innerText = orderType === 'Takeaway' ? 'Tự đến lấy tại quán' : 'Giao hàng tận nơi';
+
+            let payText = 'Tiền mặt khi nhận hàng (COD)';
+            if (paymentMethod === 'VietQR') payText = 'Chuyển khoản VietQR';
+            if (paymentMethod === 'VNPay') payText = 'Thẻ ngân hàng / VNPay';
+            document.getElementById('modal-payment-method').innerText = payText;
+
+            const finalAmt = totalAmount ? `${Number(totalAmount).toLocaleString('vi-VN')} đ` : document.getElementById('chk-grand-total')?.innerText || '0 đ';
+            document.getElementById('modal-total-amount').innerText = finalAmt;
+
+            modal.classList.add('show');
+        }
+
+        // Quick search from header
+        function handleHeaderSearch() {
+            const input = document.getElementById('quick-search-input');
+            if (input && input.value.trim()) {
+                window.location.href = `menu.html?search=${encodeURIComponent(input.value.trim())}`;
+            }
+        }
+
+        // Helper: Mock image by food name
+        function getMockImgByName(name) {
+            const n = (name || '').toLowerCase();
+            if (n.includes('hồi') || n.includes('cá')) return 'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=400&q=60';
+            if (n.includes('gà') || n.includes('ức')) return 'https://images.unsplash.com/photo-1432139555190-58524dae6a55?auto=format&fit=crop&w=400&q=60';
+            if (n.includes('bò') || n.includes('beef')) return 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=400&q=60';
+            if (n.includes('salad') || n.includes('rau')) return 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=400&q=60';
+            return DEFAULT_FOOD_IMG;
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+
+</html>

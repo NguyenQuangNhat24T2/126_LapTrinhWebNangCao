@@ -1,0 +1,45 @@
+﻿:root {
+    --primary: #2E7D32;
+    --dark: #1a1a1a;
+    --gray: #f5f6fa;
+    --white: #ffffff;
+    --text: #333;
+    --warning: #f57c00;
+    --info: #0288d1;
+    --success: #388e3c;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+body { display: flex; background: var(--gray); color: var(--text); min-height: 100vh; }
+
+.sidebar { width: 250px; background: var(--white); box-shadow: 2px 0 10px rgba(0,0,0,0.05); padding: 2rem 1rem; }
+.sidebar h2 { color: var(--primary-color); text-align: center; margin-bottom: 2rem; font-weight: 800; }
+.nav-links { list-style: none; }
+.nav-links li { margin-bottom: 0.5rem; }
+.nav-links a { display: block; padding: 1rem; border-radius: 8px; color: var(--text); text-decoration: none; font-weight: 500; transition: 0.3s; cursor: pointer; }
+.nav-links a:hover, .nav-links a.active { background: #e8f5e9; color: var(--primary-color); }
+
+.main-content { flex: 1; padding: 2rem; overflow-y: auto; }
+.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+.header h1 { font-size: 1.8rem; }
+.header-right button { padding: 0.5rem 1rem; border: none; background: #ffebee; color: #c62828; border-radius: 8px; cursor: pointer; font-weight: bold; }
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+.card { background: #fff; padding: 1.5rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+.card h3 { margin-bottom: 1rem; color: var(--primary-color); display: flex; justify-content: space-between; align-items: center; }
+.card .time { font-size: 0.9rem; color: #666; font-weight: normal; }
+.card ul { list-style: none; margin-bottom: 1rem; padding-left: 0; }
+.card ul li { padding: 0.5rem 0; border-bottom: 1px dashed #eee; display: flex; justify-content: space-between; }
+.card .actions { display: flex; gap: 0.5rem; }
+.card .actions select { flex: 1; padding: 0.5rem; border: 1px solid #ddd; border-radius: 6px; }
+
+.btn { padding: 0.5rem 1rem; border: none; border-radius: 6px; cursor: pointer; font-weight: 500; color: #fff; }
+.btn-primary { background: var(--primary-color); }
+
+.profile-form { background: #fff; padding: 2rem; border-radius: 12px; max-width: 500px; margin: 0 auto; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+.form-group { margin-bottom: 1rem; }
+.form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; }
+.form-group input { width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 6px; }
+

@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thực Đơn Dinh Dưỡng Khoa Học - NutriBite | Ăn Đúng Nhu Cầu</title>
+
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700;1,800&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Base & Shared Stylesheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/nutribite-home.css?v=3.6">
+    <link rel="stylesheet" href="css/nutribite-menu.css?v=1.0">
+    <link rel="stylesheet" href="css/chat-widget.css?v=2">
+
+    <style>
+        /* Quick View Modal Styles */
+        .nb-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(8px);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            padding: 16px;
+        }
+
+        .nb-modal-backdrop.show {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .nb-modal-box {
+            background: #FFFFFF;
+            border-radius: 24px;
+            max-width: 650px;
+            width: 100%;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            transform: scale(0.92);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .nb-modal-backdrop.show .nb-modal-box {
+            transform: scale(1);
+        }
+
+        .nb-modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(15, 23, 42, 0.6);
+            color: #FFFFFF;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            z-index: 10;
+            transition: background 0.2s;
+        }
+
+        .nb-modal-close:hover {
+            background: rgba(15, 23, 42, 0.9);
+        }
+
+        .nb-modal-media {
+            height: 240px;
+            width: 100%;
+            position: relative;
+            background: #F1F5F9;
+        }
+
+        .nb-modal-media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .nb-modal-body {
+            padding: 1.5rem 1.75rem 1.75rem;
+            overflow-y: auto;
+        }
+
+        .nb-modal-title {
+            font-size: 1.5rem;
+            font-weight: 850;
+            color: #0F172A;
+            margin-bottom: 0.5rem;
+        }
+
+        .nb-modal-meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.25rem;
+        }
+
+        .nb-modal-price {
+            font-size: 1.5rem;
+            font-weight: 850;
+            color: #059669;
+        }
+
+        .nb-modal-desc {
+            font-size: 0.92rem;
+            color: #475569;
+            line-height: 1.6;
+            margin-bottom: 1.25rem;
+        }
+
+        .nb-modal-macro-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            background: #F8FAFC;
+            padding: 12px;
+            border-radius: 14px;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .nb-modal-macro-col {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .nb-modal-macro-col span {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #64748B;
+        }
+
+        .nb-modal-macro-col strong {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #0F172A;
+        }
+
+        .nb-modal-footer-btns {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ======================================================================
+         SECTION 1: HEADER & NAVIGATION (Sticky Floating Bar đồng bộ NutriBite)
+         ====================================================================== -->
+    <header class="nb-navbar" id="nb-navbar">
+        <div class="nb-navbar-container">
+            <!-- Cụm 1: Logo "NutriBite." -->
+            <a href="index.html" class="nb-logo" aria-label="NutriBite Home">
+                <div class="nb-logo-badge">
+                    <i class="fa-solid fa-utensils"></i>
+                </div>
+                <div class="nb-logo-text">
+                    <span class="nutri">Nutri</span><span class="bite">Bite</span><span class="dot">.</span>
+                </div>
+            </a>
+
+            <!-- Cụm 2: Menu điều hướng (Active Thực đơn) -->
+            <nav class="nb-nav-center">
+                <ul class="nb-nav-menu">
+                    <li><a href="index.html" class="nb-nav-link">Trang chủ</a></li>
+                    <li><a href="menu.html" class="nb-nav-link active">Thực đơn</a></li>
+                    <li><a href="meal-plans.html" class="nb-nav-link">Gói ăn</a></li>
+                    <li><a href="index.html#nutrition-news" class="nb-nav-link">Góc dinh dưỡng</a></li>
+                </ul>
+            </nav>
+
+            <!-- Cụm 3: Search Pill + Auth Cluster -->
+            <div class="nb-nav-actions">
+                <!-- Header Direct Search -->
+                <form class="nb-search-pill search-box" id="nb-header-search-form" onsubmit="event.preventDefault(); handleHeaderSearch();" title="Nhấn Enter để tìm trên thực đơn (Ctrl + K)">
+                    <i class="fa-solid fa-magnifying-glass fa fa-search"></i>
+                    <input type="text" id="quick-search-input" placeholder="Tìm món ăn, Kcal..." aria-label="Tìm kiếm món ăn">
+                    <kbd>Ctrl + K</kbd>
+                </form>
+
+                <!-- Auth Buttons Cluster (Đăng nhập / Đăng ký hoặc User Dropdown) -->
+                <div class="nb-auth-group" id="auth-buttons">
+                    <a href="login.html" class="nb-btn-ghost">Đăng nhập</a>
+                    <a href="register.html" class="nb-btn-pill-primary">Đăng ký</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ======================================================================
+         SECTION 2: MENU HERO BANNER
+         ====================================================================== -->
+    <section class="nb-menu-hero">
+        <div class="nb-menu-hero-content">
+            <div class="nb-menu-hero-badge">
+                <span>🥗</span> 100% HEALTHY & BALANCED
+            </div>
+            <h1 class="nb-menu-hero-title">Thực Đơn Dinh Dưỡng Khoa Học</h1>
+            <p class="nb-menu-hero-desc">
+                Mọi món ăn đều được tính toán chuẩn xác hàm lượng Calories và tỷ lệ Macro (Protein, Carbs, Fat) bởi chuyên gia dinh dưỡng.
+            </p>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 3: FILTER & SORT TOOLBAR (Glassmorphism Control Bar)
+         ====================================================================== -->
+    <div class="nb-menu-toolbar-wrap">
+        <div class="nb-menu-toolbar">
+            <!-- Row 1: Category Pill Tabs -->
+            <div class="nb-cat-pills-row" id="cat-pills-container">
+                <button type="button" class="nb-pill-btn active" data-filter="all" onclick="selectCategoryTab('all', this)">
+                    <i class="fa-solid fa-border-all"></i> Tất cả
+                </button>
+                <button type="button" class="nb-pill-btn" data-filter="low-calo" onclick="selectCategoryTab('low-calo', this)">
+                    <i class="fa-solid fa-leaf"></i> Giảm cân (Low Calo)
+                </button>
+                <button type="button" class="nb-pill-btn" data-filter="high-protein" onclick="selectCategoryTab('high-protein', this)">
+                    <i class="fa-solid fa-dumbbell"></i> Tăng cơ (High Protein)
+                </button>
+                <button type="button" class="nb-pill-btn" data-filter="eat-clean" onclick="selectCategoryTab('eat-clean', this)">
+                    <i class="fa-solid fa-seedling"></i> Eat Clean & Keto
+                </button>
+                <button type="button" class="nb-pill-btn" data-filter="drinks" onclick="selectCategoryTab('drinks', this)">
+                    <i class="fa-solid fa-wine-glass"></i> Đồ uống Healthy
+                </button>
+                <!-- Dynamic API Categories will append here -->
+            </div>
+
+            <!-- Row 2: Search Input, Calo Slider, Sort Dropdown & Reset -->
+            <div class="nb-filters-row">
+                <!-- Search Box -->
+                <div class="nb-search-wrap">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="menu-search-input" placeholder="Tìm tên món, nguyên liệu..." autocomplete="off">
+                </div>
+
+                <!-- Calo Range Slider -->
+                <div class="nb-calo-wrap">
+                    <div class="nb-calo-header">
+                        <span>Lọc mức Calo:</span>
+                        <span class="nb-calo-val" id="calo-display">Tất cả (&le; 800 Kcal)</span>
+                    </div>
+                    <input type="range" id="menu-calo-slider" class="nb-range-slider" min="150" max="800" step="25" value="800">
+                </div>
+
+                <!-- Sort Dropdown -->
+                <div class="nb-sort-wrap">
+                    <select id="menu-sort-select" class="nb-sort-select">
+                        <option value="newest">Sắp xếp: Mới nhất</option>
+                        <option value="calo-asc">Calo: Thấp đến Cao</option>
+                        <option value="calo-desc">Calo: Cao đến Thấp</option>
+                        <option value="protein-desc">Protein: Cao đến Thấp</option>
+                        <option value="price-asc">Giá: Thấp đến Cao</option>
+                        <option value="price-desc">Giá: Cao đến Thấp</option>
+                    </select>
+                </div>
+
+                <!-- Reset Button -->
+                <button type="button" class="nb-btn-reset-filter" onclick="resetAllFilters()" title="Xóa toàn bộ bộ lọc">
+                    <i class="fa-solid fa-rotate-left"></i> Đặt lại
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         SECTION 4: FOOD CARD GRID & PAGINATION
+         ====================================================================== -->
+    <main class="nb-menu-section">
+        <!-- Results Counter & Status -->
+        <div class="nb-menu-meta-bar">
+            <div>
+                Đang hiển thị <strong id="food-count-display">0</strong> món ăn dinh dưỡng
+            </div>
+            <div id="filter-status-tag" style="font-weight: 600; color: #10B981;"></div>
+        </div>
+
+        <!-- Food Card Grid -->
+        <div class="nb-foods-grid" id="foods-grid">
+            <!-- Loading Skeleton -->
+            <div class="nb-empty-state" style="grid-column: 1 / -1;">
+                <div class="nb-empty-icon"><i class="fa-solid fa-spinner fa-spin" style="color: var(--nb-primary);"></i></div>
+                <h3 class="nb-empty-title">Đang nạp thực đơn dinh dưỡng...</h3>
+                <p class="nb-empty-desc">NutriBite đang chuẩn bị danh mục các món ăn chuẩn Macro cho bạn.</p>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="nb-pagination-wrap" id="pagination-wrap" style="display: none;"></div>
+    </main>
+
+    <!-- ======================================================================
+         MODAL: QUICK VIEW CHI TIẾT MÓN ĂN
+         ====================================================================== -->
+    <div class="nb-modal-backdrop" id="food-detail-modal" onclick="if(event.target === this) closeFoodModal()">
+        <div class="nb-modal-box">
+            <button type="button" class="nb-modal-close" onclick="closeFoodModal()" aria-label="Đóng">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="nb-modal-media">
+                <img id="modal-img" src="" alt="Food Preview">
+            </div>
+            <div class="nb-modal-body">
+                <div class="nb-modal-meta-row">
+                    <span class="nb-card-badge-left" id="modal-calo-badge" style="position:static;">🔥 0 Kcal</span>
+                    <span class="nb-modal-price" id="modal-price">0 đ</span>
+                </div>
+                <h3 class="nb-modal-title" id="modal-title">Tên món ăn</h3>
+                <p class="nb-modal-desc" id="modal-desc">Mô tả món ăn...</p>
+
+                <!-- Macro Breakdown Grid -->
+                <div class="nb-modal-macro-grid">
+                    <div class="nb-modal-macro-col">
+                        <span>Calories</span>
+                        <strong id="modal-macro-cal" style="color: #F97316;">0</strong>
+                    </div>
+                    <div class="nb-modal-macro-col">
+                        <span>Protein</span>
+                        <strong id="modal-macro-p" style="color: #3B82F6;">0g</strong>
+                    </div>
+                    <div class="nb-modal-macro-col">
+                        <span>Carbs</span>
+                        <strong id="modal-macro-c" style="color: #F59E0B;">0g</strong>
+                    </div>
+                    <div class="nb-modal-macro-col">
+                        <span>Fat</span>
+                        <strong id="modal-macro-f" style="color: #10B981;">0g</strong>
+                    </div>
+                </div>
+
+                <div class="nb-modal-footer-btns">
+                    <a href="#" id="modal-full-detail-link" class="btn btn-outline" style="flex: 1; text-align: center; border-radius: 999px; padding: 12px; font-weight: 700;">
+                        Xem trang chi tiết &rarr;
+                    </a>
+                    <button type="button" id="modal-btn-add" class="nb-btn-pill-primary" style="flex: 1; padding: 12px; border-radius: 999px; font-weight: 750; border: none; cursor: pointer;">
+                        <i class="fa-solid fa-plus"></i> Thêm vào giỏ
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         SECTION 5: MEGA FOOTER (Đồng bộ 100% với NutriBite Home)
+         ====================================================================== -->
+    <footer class="nb-mega-footer">
+        <div class="nb-container">
+            <div class="nb-footer-grid">
+                <!-- Col 1: Brand & Philosophy -->
+                <div class="nb-footer-col">
+                    <div class="nb-logo-text" style="font-size: 2.1rem; color: #fff;">
+                        <span>Nutri</span><span class="bite" style="color: var(--nb-primary);">Bite</span><span class="dot" style="color: var(--nb-accent);">.</span>
+                    </div>
+                    <p class="nb-footer-brand-desc">
+                        Nền tảng ẩm thực cá nhân hóa theo Macro & Calo số 1 tại Việt Nam. Đồng hành cùng vóc dáng, sức khỏe và sự nghiệp của bạn mỗi ngày.
+                    </p>
+
+                    <!-- Certification Badges -->
+                    <div class="nb-cert-badges">
+                        <span class="nb-cert-badge"><i class="fa-solid fa-shield-halved"></i> GlobalGAP Certified</span>
+                        <span class="nb-cert-badge"><i class="fa-solid fa-check"></i> ISO 22000</span>
+                        <span class="nb-cert-badge"><i class="fa-solid fa-leaf"></i> 100% Eco Packaging</span>
+                    </div>
+
+                    <!-- Social Media Links -->
+                    <div class="nb-social-links">
+                        <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="nb-social-btn" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="nb-social-btn" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" class="nb-social-btn" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+                        <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="nb-social-btn" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                    </div>
+                </div>
+
+                <!-- Col 2: Thực đơn chuyên sâu -->
+                <div class="nb-footer-col">
+                    <h4>Thực đơn Dinh dưỡng</h4>
+                    <ul>
+                        <li><a href="meal-plans.html?goal=giam-can">Gói ăn Giảm mỡ (Deficit)</a></li>
+                        <li><a href="meal-plans.html?goal=tang-co">Gói ăn Tăng cơ (High Protein)</a></li>
+                        <li><a href="menu.html?category=eat-clean">Thực đơn Eat Clean & Vegan</a></li>
+                        <li><a href="meal-plans.html?goal=can-bang">Dinh dưỡng Cân bằng chuyển hóa</a></li>
+                        <li><a href="menu.html">Tất cả món ăn chuẩn Macro</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 3: Về NutriBite & Hỗ trợ -->
+                <div class="nb-footer-col">
+                    <h4>Về NutriBite & Hỗ trợ</h4>
+                    <ul>
+                        <li><a href="policy.html?tab=macro">Quy chuẩn định lượng Macro</a></li>
+                        <li><a href="index.html#our-chefs">Đội ngũ Chuyên gia & Đầu bếp</a></li>
+                        <li><a href="profile.html?tab=tdee">Công cụ tính TDEE / BMI</a></li>
+                        <li><a href="policy.html?tab=safety">Quy chuẩn An toàn Thực phẩm</a></li>
+                        <li><a href="policy.html?tab=faq">Câu hỏi thường gặp (FAQ)</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 4: Newsletter -->
+                <div class="nb-footer-col">
+                    <h4>Đăng ký Nhận Cẩm nang</h4>
+                    <p style="font-size: 0.92rem; margin: 0 0 1rem; color: #94A3B8;">
+                        Nhận ngay cẩm nang dinh dưỡng 7 ngày chuẩn Macro và mã ưu đãi 20% cho đơn đầu tiên.
+                    </p>
+
+                    <form class="nb-newsletter-form" onsubmit="event.preventDefault(); showToast('Cảm ơn bạn đã đăng ký! Thực đơn đã được gửi vào email.', 'success'); this.reset();">
+                        <div class="nb-newsletter-input-wrap">
+                            <input type="email" class="nb-newsletter-input" placeholder="Nhập email của bạn..." required>
+                        </div>
+                        <button type="submit" class="nb-newsletter-btn">
+                            Nhận thực đơn miễn phí <i class="fa-solid fa-paper-plane" style="margin-left: 6px;"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Bottom Copyright Bar -->
+            <div class="nb-footer-bottom">
+                <p>&copy; 2026 NutriBite Platform. Tất cả quyền được bảo lưu.</p>
+                <div style="display: flex; gap: 1.5rem;">
+                    <a href="policy.html?tab=terms">Điều khoản sử dụng</a>
+                    <a href="policy.html?tab=privacy">Chính sách bảo mật</a>
+                    <a href="policy.html?tab=safety">Quy chuẩn an toàn thực phẩm</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- App Logic Scripts -->
+    <script src="js/app.js?v=2.6"></script>
+    <script>
+        // State Management
+        let rawFoods = [];
+        let filteredFoods = [];
+        let activeCategoryTab = 'all';
+        let currentPage = 1;
+        const ITEMS_PER_PAGE = 12;
+
+        const DEFAULT_FOOD_IMG = 'https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=600&q=80';
+
+        // Initialize Menu
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Check & render auth buttons on header
+            if (typeof checkAuth === 'function') {
+                checkAuth();
+            }
+            if (typeof updateCartCount === 'function') {
+                updateCartCount();
+            }
+
+            // Setup Filter Event Listeners
+            setupFilterListeners();
+
+            // Load Categories and Foods
+            await loadMenuData();
+        });
+
+        // Header quick search redirection/handling
+        function handleHeaderSearch() {
+            const input = document.getElementById('quick-search-input');
+            if (input && input.value.trim()) {
+                const term = input.value.trim();
+                const menuSearchInput = document.getElementById('menu-search-input');
+                if (menuSearchInput) {
+                    menuSearchInput.value = term;
+                    applyFiltersAndRender(1);
+                    menuSearchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+        }
+
+        // Setup Filter Event Listeners
+        function setupFilterListeners() {
+            const searchInput = document.getElementById('menu-search-input');
+            const caloSlider = document.getElementById('menu-calo-slider');
+            const caloDisplay = document.getElementById('calo-display');
+            const sortSelect = document.getElementById('menu-sort-select');
+
+            // Search input
+            if (searchInput) {
+                searchInput.addEventListener('input', () => {
+                    applyFiltersAndRender(1);
+                });
+            }
+
+            // Calo slider
+            if (caloSlider && caloDisplay) {
+                caloSlider.addEventListener('input', (e) => {
+                    const val = parseInt(e.target.value, 10);
+                    if (val >= 800) {
+                        caloDisplay.innerText = 'Tất cả (≤ 800 Kcal)';
+                    } else {
+                        caloDisplay.innerText = `Tối đa: ≤ ${val} Kcal`;
+                    }
+                    applyFiltersAndRender(1);
+                });
+            }
+
+            // Sort dropdown
+            if (sortSelect) {
+                sortSelect.addEventListener('change', () => {
+                    applyFiltersAndRender(1);
+                });
+            }
+        }
+
+        // Load Categories & Foods from API
+        async function loadMenuData() {
+            try {
+                // 1. Fetch categories
+                try {
+                    const cats = await apiFetch('/Categories');
+                    const pillsContainer = document.getElementById('cat-pills-container');
+                    if (cats && cats.length > 0 && pillsContainer) {
+                        cats.forEach(c => {
+                            const btn = document.createElement('button');
+                            btn.type = 'button';
+                            btn.className = 'nb-pill-btn';
+                            btn.dataset.filter = `cat-${c.id}`;
+                            btn.innerHTML = `<i class="fa-solid fa-tag"></i> ${c.name}`;
+                            btn.onclick = () => selectCategoryTab(`cat-${c.id}`, btn);
+                            pillsContainer.appendChild(btn);
+                        });
+                    }
+                } catch (catErr) {
+                    console.warn('Could not load categories:', catErr);
+                }
+
+                // 2. Fetch Foods
+                const foods = await apiFetch('/Foods');
+                rawFoods = Array.isArray(foods) ? foods : [];
+
+                // 3. Check URL Query Parameters (?search=... or ?q=... or ?category=... or ?goal=... or ?cat=...)
+                const urlParams = new URLSearchParams(window.location.search);
+                const searchParam = urlParams.get('search') || urlParams.get('q');
+                const catParam = urlParams.get('category') || urlParams.get('cat');
+                const goalParam = urlParams.get('goal');
+
+                if (searchParam) {
+                    const searchInput = document.getElementById('menu-search-input');
+                    const headerSearchInput = document.getElementById('quick-search-input');
+                    if (searchInput) searchInput.value = searchParam;
+                    if (headerSearchInput) headerSearchInput.value = searchParam;
+                }
+
+                if (catParam) {
+                    if (catParam === 'eat-clean') {
+                        selectCategoryTab('eat-clean', document.querySelector('.nb-pill-btn[data-filter="eat-clean"]'));
+                    } else if (catParam === 'low-calo' || catParam === 'high-protein' || catParam === 'drinks') {
+                        selectCategoryTab(catParam, document.querySelector(`.nb-pill-btn[data-filter="${catParam}"]`));
+                    } else {
+                        activeCategoryTab = `cat-${catParam}`;
+                        const targetBtn = document.querySelector(`.nb-pill-btn[data-filter="cat-${catParam}"]`);
+                        if (targetBtn) {
+                            document.querySelectorAll('.nb-pill-btn').forEach(b => b.classList.remove('active'));
+                            targetBtn.classList.add('active');
+                        }
+                    }
+                } else if (goalParam) {
+                    const g = goalParam.toLowerCase();
+                    if (g.includes('giam') || g.includes('giảm') || g.includes('mỡ')) {
+                        selectCategoryTab('low-calo', document.querySelector('.nb-pill-btn[data-filter="low-calo"]'));
+                    } else if (g.includes('tang') || g.includes('tăng') || g.includes('cơ')) {
+                        selectCategoryTab('high-protein', document.querySelector('.nb-pill-btn[data-filter="high-protein"]'));
+                    } else if (g.includes('clean') || g.includes('keto')) {
+                        selectCategoryTab('eat-clean', document.querySelector('.nb-pill-btn[data-filter="eat-clean"]'));
+                    }
+                }
+
+                // Initial filter and render
+                applyFiltersAndRender(1);
+
+            } catch (err) {
+                console.error('Error loading foods:', err);
+                const grid = document.getElementById('foods-grid');
+                if (grid) {
+                    grid.innerHTML = `
+                        <div class="nb-empty-state">
+                            <div class="nb-empty-icon" style="color: #EF4444;"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                            <h3 class="nb-empty-title">Không thể tải danh sách thực đơn</h3>
+                            <p class="nb-empty-desc">Máy chủ tạm thời không phản hồi. Vui lòng kiểm tra lại kết nối hoặc tải lại trang.</p>
+                            <button type="button" class="nb-empty-btn" onclick="location.reload()">
+                                <i class="fa-solid fa-rotate"></i> Thử lại ngay
+                            </button>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        // Handle Category Tab Selection
+        function selectCategoryTab(tabValue, btnEl) {
+            activeCategoryTab = tabValue;
+            document.querySelectorAll('.nb-pill-btn').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            applyFiltersAndRender(1);
+        }
+
+        // Filter and Render Logic
+        function applyFiltersAndRender(page = 1) {
+            currentPage = page;
+            const searchVal = (document.getElementById('menu-search-input')?.value || '').trim().toLowerCase();
+            const caloMax = parseInt(document.getElementById('menu-calo-slider')?.value || '800', 10);
+            const sortVal = document.getElementById('menu-sort-select')?.value || 'newest';
+
+            let result = [...rawFoods];
+
+            // 1. Filter by Category Tab
+            if (activeCategoryTab !== 'all') {
+                if (activeCategoryTab === 'low-calo') {
+                    result = result.filter(f => (f.calories || 0) <= 400);
+                } else if (activeCategoryTab === 'high-protein') {
+                    result = result.filter(f => (f.protein || 0) >= 30);
+                } else if (activeCategoryTab === 'eat-clean') {
+                    result = result.filter(f => (f.carbs || 0) <= 25 || (f.calories || 0) <= 450);
+                } else if (activeCategoryTab === 'drinks') {
+                    result = result.filter(f => {
+                        const name = (f.name || '').toLowerCase();
+                        const cat = (f.categoryName || f.category?.name || '').toLowerCase();
+                        return name.includes('nước') || name.includes('trà') || name.includes('sinh tố') || cat.includes('uống') || cat.includes('drink');
+                    });
+                } else if (activeCategoryTab.startsWith('cat-')) {
+                    const catId = activeCategoryTab.replace('cat-', '');
+                    result = result.filter(f => f.categoryId == catId || f.category_id == catId);
+                }
+            }
+
+            // 2. Filter by Search Keyword
+            if (searchVal) {
+                result = result.filter(f => {
+                    const name = (f.name || '').toLowerCase();
+                    const desc = (f.description || '').toLowerCase();
+                    const ingr = (f.ingredients || '').toLowerCase();
+                    return name.includes(searchVal) || desc.includes(searchVal) || ingr.includes(searchVal);
+                });
+            }
+
+            // 3. Filter by Calo Max
+            if (caloMax < 800) {
+                result = result.filter(f => (f.calories || 0) <= caloMax);
+            }
+
+            // 4. Sort
+            result.sort((a, b) => {
+                if (sortVal === 'calo-asc') return (a.calories || 0) - (b.calories || 0);
+                if (sortVal === 'calo-desc') return (b.calories || 0) - (a.calories || 0);
+                if (sortVal === 'protein-desc') return (b.protein || 0) - (a.protein || 0);
+                if (sortVal === 'price-asc') return (a.price || 0) - (b.price || 0);
+                if (sortVal === 'price-desc') return (b.price || 0) - (a.price || 0);
+                return (b.id || 0) - (a.id || 0); // newest default
+            });
+
+            filteredFoods = result;
+
+            // Update Counter
+            const countDisplay = document.getElementById('food-count-display');
+            if (countDisplay) countDisplay.innerText = filteredFoods.length;
+
+            renderFoodGrid();
+            renderPagination();
+        }
+
+        // Render Food Card Grid
+        function renderFoodGrid() {
+            const grid = document.getElementById('foods-grid');
+            if (!grid) return;
+
+            if (filteredFoods.length === 0) {
+                grid.innerHTML = `
+                    <div class="nb-empty-state">
+                        <div class="nb-empty-icon">🍽️</div>
+                        <h3 class="nb-empty-title">Không tìm thấy món ăn phù hợp với tiêu chí lọc</h3>
+                        <p class="nb-empty-desc">
+                            Hãy thử nới rộng giới hạn Calo, chuyển sang danh mục "Tất cả" hoặc xóa từ khóa tìm kiếm nhé!
+                        </p>
+                        <button type="button" class="nb-empty-btn" onclick="resetAllFilters()">
+                            <i class="fa-solid fa-rotate-left"></i> Đặt lại bộ lọc
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            // Slice pagination
+            const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+            const pageItems = filteredFoods.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+
+            grid.innerHTML = pageItems.map(f => {
+                const img = f.imageUrl || DEFAULT_FOOD_IMG;
+                const calo = Math.round(f.calories || 0);
+                const p = Math.round(f.protein || 0);
+                const c = Math.round(f.carbs || 0);
+                const fat = Math.round(f.fat || 0);
+
+                // Calculate Macro bar percentages
+                const totalMacro = (p + c + fat) || 1;
+                const pctP = Math.round((p / totalMacro) * 100);
+                const pctC = Math.round((c / totalMacro) * 100);
+                const pctF = Math.max(0, 100 - pctP - pctC);
+
+                // Dietary Badge
+                let dietBadge = '🌱 Eat Clean';
+                if (p >= 30) dietBadge = '💪 High Protein';
+                else if (calo <= 380) dietBadge = '🥗 Low Calo';
+
+                const priceVnd = Number(f.price || 0).toLocaleString('vi-VN') + ' đ';
+
+                return `
+                    <div class="nb-food-card">
+                        <!-- Media Frame (Click to detail) -->
+                        <div class="nb-card-media" onclick="goToFoodDetail(${f.id})" style="cursor: pointer;" title="Xem chi tiết ${escapeHtml(f.name)}">
+                            <img 
+                                src="${img}" 
+                                alt="${escapeHtml(f.name)}" 
+                                class="nb-card-img" 
+                                loading="lazy"
+                                onerror="this.onerror=null; this.src='${DEFAULT_FOOD_IMG}';">
+                            <div class="nb-card-badge-left">
+                                🔥 ${calo} Kcal
+                            </div>
+                            <div class="nb-card-badge-right">
+                                ${dietBadge}
+                            </div>
+                        </div>
+
+                        <!-- Card Body -->
+                        <div class="nb-card-body">
+                            <!-- Rating -->
+                            <div class="nb-card-rating">
+                                <span class="nb-card-stars">★★★★★</span>
+                                <span class="nb-card-rating-text">4.9 (90+ đánh giá)</span>
+                            </div>
+
+                            <!-- Name (Click to detail) -->
+                            <h3 class="nb-card-title" title="${escapeHtml(f.name)}" onclick="goToFoodDetail(${f.id})" style="cursor: pointer;">
+                                <a href="food-detail.html?id=${f.id}" style="color: inherit; text-decoration: none;">${escapeHtml(f.name)}</a>
+                            </h3>
+
+                            <!-- Short Description -->
+                            <p class="nb-card-desc">
+                                ${escapeHtml(f.description || 'Chế biến từ nguyên liệu GlobalGAP tươi sạch, cân đối hàm lượng Macro hoàn hảo.')}
+                            </p>
+
+                            <!-- Multi-color Macro Bar -->
+                            <div class="nb-macro-box">
+                                <div class="nb-macro-bar-container" title="P: ${p}g (${pctP}%) | C: ${c}g (${pctC}%) | F: ${fat}g (${pctF}%)">
+                                    <div class="nb-macro-bar-p" style="width: ${pctP}%;"></div>
+                                    <div class="nb-macro-bar-c" style="width: ${pctC}%;"></div>
+                                    <div class="nb-macro-bar-f" style="width: ${pctF}%;"></div>
+                                </div>
+                                <div class="nb-macro-metrics">
+                                    <div class="nb-macro-item">
+                                        <span class="nb-macro-dot p"></span>
+                                        <span class="nb-macro-val">P: ${p}g</span>
+                                    </div>
+                                    <div class="nb-macro-item">
+                                        <span class="nb-macro-dot c"></span>
+                                        <span class="nb-macro-val">C: ${c}g</span>
+                                    </div>
+                                    <div class="nb-macro-item">
+                                        <span class="nb-macro-dot f"></span>
+                                        <span class="nb-macro-val">F: ${fat}g</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Footer: Price & Actions -->
+                            <div class="nb-card-footer">
+                                <div class="nb-card-price">${priceVnd}</div>
+                                <div class="nb-card-actions">
+                                    <button 
+                                        type="button" 
+                                        class="nb-btn-card-detail" 
+                                        onclick="goToFoodDetail(${f.id})" 
+                                        title="Xem chi tiết món ăn">
+                                        <i class="fa-regular fa-eye"></i>
+                                    </button>
+                                    <button 
+                                        type="button" 
+                                        class="nb-btn-card-add" 
+                                        onclick="handleAdd(${f.id}, '${escapeQuote(f.name)}', ${f.price || 0})"
+                                        ${!f.isAvailable ? 'disabled style="opacity:0.6; cursor:not-allowed;"' : ''}>
+                                        <i class="fa-solid fa-plus"></i> Thêm giỏ
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Direct navigation to food-detail.html
+        function goToFoodDetail(id) {
+            window.location.href = 'food-detail.html?id=' + id;
+        }
+
+        // Render Pagination
+        function renderPagination() {
+            const wrap = document.getElementById('pagination-wrap');
+            if (!wrap) return;
+
+            const totalPages = Math.ceil(filteredFoods.length / ITEMS_PER_PAGE);
+            if (totalPages <= 1) {
+                wrap.style.display = 'none';
+                return;
+            }
+
+            wrap.style.display = 'flex';
+            let html = '';
+
+            // Previous Button
+            html += `
+                <button type="button" class="nb-page-btn" onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+            `;
+
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
+                    html += `
+                        <button type="button" class="nb-page-btn ${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">
+                            ${i}
+                        </button>
+                    `;
+                } else if (i === currentPage - 2 || i === currentPage + 2) {
+                    html += `<span style="padding: 0 4px; color: #94A3B8;">...</span>`;
+                }
+            }
+
+            // Next Button
+            html += `
+                <button type="button" class="nb-page-btn" onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            `;
+
+            wrap.innerHTML = html;
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            renderFoodGrid();
+            renderPagination();
+            document.querySelector('.nb-menu-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Reset All Filters
+        function resetAllFilters() {
+            const searchInput = document.getElementById('menu-search-input');
+            const caloSlider = document.getElementById('menu-calo-slider');
+            const caloDisplay = document.getElementById('calo-display');
+            const sortSelect = document.getElementById('menu-sort-select');
+
+            if (searchInput) searchInput.value = '';
+            if (caloSlider) caloSlider.value = 800;
+            if (caloDisplay) caloDisplay.innerText = 'Tất cả (≤ 800 Kcal)';
+            if (sortSelect) sortSelect.value = 'newest';
+
+            selectCategoryTab('all', document.querySelector('.nb-pill-btn[data-filter="all"]'));
+        }
+
+        // Add to Cart with Auth Protection
+        function handleAdd(id, name, price) {
+            if (!getToken()) {
+                if (typeof showLoginRequiredModal === 'function') {
+                    showLoginRequiredModal();
+                } else if (typeof showToast === 'function') {
+                    showToast('Vui lòng đăng nhập để lưu trữ giỏ hàng và đặt món!', 'warning');
+                }
+                return;
+            }
+
+            const foodObj = rawFoods.find(f => f.id === id);
+            const extra = foodObj ? {
+                calories: foodObj.calories,
+                protein: foodObj.protein,
+                carbs: foodObj.carbs,
+                fat: foodObj.fat,
+                imageUrl: foodObj.imageUrl
+            } : {};
+
+            if (typeof addToCart === 'function') {
+                addToCart(id, name, price, 1, extra);
+            } else {
+                let cart = typeof getCart === 'function' ? getCart() : (JSON.parse(localStorage.getItem('nutribite_cart') || '[]'));
+                const fid = Number(id);
+                const item = cart.find(i => i.id === fid);
+                if (item) {
+                    item.quantity++;
+                } else {
+                    cart.push({
+                        id: fid,
+                        name: name,
+                        price: Number(price) || 0,
+                        imageUrl: extra.imageUrl || '',
+                        calories: Number(extra.calories) || 350,
+                        protein: Number(extra.protein) || 25,
+                        carbs: Number(extra.carbs) || 35,
+                        fat: Number(extra.fat) || 10,
+                        quantity: 1
+                    });
+                }
+                if (typeof saveCart === 'function') {
+                    saveCart(cart);
+                } else {
+                    localStorage.setItem('nutribite_cart', JSON.stringify(cart));
+                }
+                if (typeof showToast === 'function') {
+                    showToast(`Đã thêm <b>${name}</b> vào giỏ hàng!`, 'success');
+                } else {
+                    alert('Đã thêm món vào giỏ hàng thành công!');
+                }
+            }
+        }
+
+        // Quick View Modal Handlers
+        function openFoodModal(foodId) {
+            const food = rawFoods.find(f => f.id === foodId);
+            if (!food) return;
+
+            const modal = document.getElementById('food-detail-modal');
+            const modalImg = document.getElementById('modal-img');
+            const modalTitle = document.getElementById('modal-title');
+            const modalDesc = document.getElementById('modal-desc');
+            const modalPrice = document.getElementById('modal-price');
+            const modalCaloBadge = document.getElementById('modal-calo-badge');
+            const modalMacroCal = document.getElementById('modal-macro-cal');
+            const modalMacroP = document.getElementById('modal-macro-p');
+            const modalMacroC = document.getElementById('modal-macro-c');
+            const modalMacroF = document.getElementById('modal-macro-f');
+            const modalFullLink = document.getElementById('modal-full-detail-link');
+            const modalBtnAdd = document.getElementById('modal-btn-add');
+
+            modalImg.src = food.imageUrl || DEFAULT_FOOD_IMG;
+            modalTitle.innerText = food.name;
+            modalDesc.innerText = food.description || 'Chế biến tươi sạch mỗi ngày theo tiêu chuẩn dinh dưỡng chuẩn khoa học.';
+            modalPrice.innerText = Number(food.price || 0).toLocaleString('vi-VN') + ' đ';
+            modalCaloBadge.innerHTML = `🔥 ${Math.round(food.calories || 0)} Kcal`;
+
+            modalMacroCal.innerText = Math.round(food.calories || 0);
+            modalMacroP.innerText = Math.round(food.protein || 0) + 'g';
+            modalMacroC.innerText = Math.round(food.carbs || 0) + 'g';
+            modalMacroF.innerText = Math.round(food.fat || 0) + 'g';
+
+            modalFullLink.href = `food-detail.html?id=${food.id}`;
+            modalBtnAdd.onclick = () => {
+                handleAdd(food.id, food.name, food.price);
+                closeFoodModal();
+            };
+
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeFoodModal() {
+            const modal = document.getElementById('food-detail-modal');
+            if (modal) modal.classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        // Utility: Escape HTML
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function escapeQuote(str) {
+            if (!str) return '';
+            return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        }
+    </script>
+    <script src="js/chat-widget.js?v=2"></script>
+</body>
+
+</html>

@@ -1,0 +1,789 @@
+/* ==========================================================================
+   NutriBite - Modern Split-Screen Authentication Design System
+   Compatible with login.html and register.html
+   ========================================================================== */
+
+:root {
+    --nb-font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --nb-primary: #10B981;        /* Emerald Green */
+    --nb-primary-dark: #047857;   /* Forest Green */
+    --nb-primary-light: #34D399;  /* Mint Light */
+    --nb-primary-fade: rgba(16, 185, 129, 0.12);
+    --nb-accent: #F97316;         /* Energetic Orange */
+    --nb-dark: #0F172A;           /* Deep Navy */
+    --nb-slate: #334155;          /* Body Slate */
+    --nb-muted: #64748B;          /* Muted Gray */
+    --nb-border: #E2E8F0;         /* Light Border */
+    --nb-light: #F8FAFC;          /* Clean Light Background */
+    --nb-white: #FFFFFF;
+    --nb-danger: #EF4444;
+
+    --nb-gradient-primary: linear-gradient(135deg, #10B981 0%, #059669 100%);
+    --nb-gradient-accent: linear-gradient(135deg, #FB923C 0%, #EA580C 100%);
+    --nb-shadow-emerald: 0 10px 25px -4px rgba(16, 185, 129, 0.35);
+    --nb-shadow-subtle: 0 20px 45px -10px rgba(15, 23, 42, 0.08);
+    --nb-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    height: 100%;
+    font-family: var(--nb-font);
+    background-color: #FFFFFF;
+    color: var(--nb-slate);
+    line-height: 1.5;
+    overflow: hidden;
+}
+
+/* ==========================================================================
+   1. SPLIT-SCREEN LAYOUT
+   ========================================================================== */
+.nb-auth-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+}
+
+/* ==========================================================================
+   2. LEFT COLUMN: FORM & BRANDING
+   ========================================================================== */
+.nb-auth-left {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 2.5rem 4.5rem;
+    overflow-y: auto;
+    background: #FFFFFF;
+}
+
+/* Custom subtle scrollbar if ever needed */
+.nb-auth-left::-webkit-scrollbar {
+    width: 5px;
+}
+.nb-auth-left::-webkit-scrollbar-thumb {
+    background: #E2E8F0;
+    border-radius: 999px;
+}
+
+/* Top Navigation Bar: Back link */
+.nb-auth-top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.nb-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--nb-muted);
+    text-decoration: none;
+    transition: all 0.25s var(--nb-ease);
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+}
+
+.nb-back-link:hover {
+    color: var(--nb-primary-dark);
+    background: #ECFDF5;
+    border-color: #A7F3D0;
+    transform: translateX(-3px);
+}
+
+/* Logo Brand */
+.nb-auth-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    user-select: none;
+    margin-bottom: 2rem;
+}
+
+.nb-auth-logo .nb-logo-badge {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--nb-gradient-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--nb-shadow-emerald);
+    color: #fff;
+    font-size: 1.3rem;
+    transition: transform 0.3s var(--nb-ease);
+}
+
+.nb-auth-logo:hover .nb-logo-badge {
+    transform: rotate(-10deg) scale(1.08);
+}
+
+.nb-auth-logo .nb-logo-text {
+    font-size: 1.75rem;
+    font-weight: 850;
+    letter-spacing: -0.6px;
+    line-height: 1;
+}
+
+.nb-auth-logo .nutri { color: var(--nb-dark); }
+.nb-auth-logo .bite { color: var(--nb-primary); }
+.nb-auth-logo .dot { color: var(--nb-accent); }
+
+/* Main Form Container */
+.nb-auth-card {
+    max-width: 440px;
+    width: 100%;
+    margin: auto 0;
+    padding: 1rem 0;
+}
+
+.nb-auth-header {
+    margin-bottom: 2rem;
+}
+
+.nb-auth-title {
+    font-size: 2.15rem;
+    font-weight: 850;
+    color: var(--nb-dark);
+    letter-spacing: -0.8px;
+    margin-bottom: 0.5rem;
+    line-height: 1.2;
+}
+
+.nb-auth-subtitle {
+    font-size: 0.98rem;
+    color: var(--nb-muted);
+    line-height: 1.5;
+}
+
+/* Alert Box */
+.nb-auth-alert {
+    display: none;
+    padding: 0.9rem 1.2rem;
+    border-radius: 14px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    animation: nbSlideIn 0.3s var(--nb-ease);
+}
+
+.nb-auth-alert.error {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #FEF2F2;
+    color: #B91C1C;
+    border: 1px solid #FECACA;
+}
+
+.nb-auth-alert.success {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #ECFDF5;
+    color: #047857;
+    border: 1px solid #A7F3D0;
+}
+
+@keyframes nbSlideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Form Groups & Inputs */
+.nb-form-group {
+    margin-bottom: 1.35rem;
+}
+
+.nb-form-label {
+    display: block;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 0.45rem;
+    letter-spacing: 0.2px;
+}
+
+.nb-input-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: #F8FAFC;
+    border: 1.8px solid #E2E8F0;
+    border-radius: 14px;
+    transition: all 0.25s var(--nb-ease);
+}
+
+.nb-input-box:focus-within {
+    background: #FFFFFF;
+    border-color: var(--nb-primary);
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.16);
+}
+
+.nb-input-icon {
+    position: absolute;
+    left: 16px;
+    color: #94A3B8;
+    font-size: 1rem;
+    pointer-events: none;
+    transition: color 0.25s ease;
+}
+
+.nb-input-box:focus-within .nb-input-icon {
+    color: var(--nb-primary);
+}
+
+.nb-input-box.has-error {
+    background: #FFFBFB;
+    border-color: #EF4444;
+}
+
+.nb-input-box.has-error:focus-within {
+    border-color: #EF4444;
+    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.16);
+}
+
+.nb-input-box.has-error .nb-input-icon {
+    color: #EF4444;
+}
+
+.nb-field-error {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: #DC2626;
+    margin-top: 0.4rem;
+    padding-left: 4px;
+    animation: nbSlideIn 0.2s ease;
+}
+
+.nb-field-error.show {
+    display: flex;
+}
+
+.nb-input-box input {
+    width: 100%;
+    padding: 0.88rem 1rem 0.88rem 46px;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: inherit;
+    font-size: 0.96rem;
+    font-weight: 500;
+    color: var(--nb-dark);
+}
+
+.nb-input-box input::placeholder {
+    color: #94A3B8;
+    font-weight: 400;
+}
+
+/* Password Eye Toggle */
+.nb-btn-toggle-eye {
+    position: absolute;
+    right: 14px;
+    background: none;
+    border: none;
+    color: #94A3B8;
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s ease;
+}
+
+.nb-btn-toggle-eye:hover {
+    color: var(--nb-dark);
+}
+
+/* Utilities Row: Remember & Forgot */
+.nb-form-utils {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 1.1rem 0 1.6rem;
+    font-size: 0.88rem;
+}
+
+.nb-checkbox-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+    color: #475569;
+    font-weight: 550;
+}
+
+.nb-checkbox-wrap input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--nb-primary);
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.nb-forgot-link {
+    color: var(--nb-primary-dark);
+    font-weight: 650;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.nb-forgot-link:hover {
+    color: #047857;
+    text-decoration: underline;
+}
+
+/* Submit Button */
+.nb-btn-auth-submit {
+    width: 100%;
+    padding: 0.95rem 1.5rem;
+    border-radius: 14px;
+    background: var(--nb-gradient-primary);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 1.02rem;
+    font-weight: 750;
+    border: none;
+    cursor: pointer;
+    box-shadow: var(--nb-shadow-emerald);
+    transition: all 0.3s var(--nb-ease);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.nb-btn-auth-submit:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px -4px rgba(16, 185, 129, 0.45);
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+}
+
+.nb-btn-auth-submit:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.nb-btn-auth-submit:disabled {
+    opacity: 0.75;
+    cursor: not-allowed;
+}
+
+/* Footer Link */
+.nb-auth-footer {
+    text-align: center;
+    font-size: 0.93rem;
+    color: var(--nb-muted);
+    margin-top: 1.6rem;
+}
+
+.nb-auth-footer a {
+    color: var(--nb-primary-dark);
+    font-weight: 750;
+    text-decoration: none;
+    transition: text-decoration 0.2s ease;
+}
+
+.nb-auth-footer a:hover {
+    text-decoration: underline;
+}
+
+/* Copyright note bottom left */
+.nb-auth-bottom-note {
+    font-size: 0.8rem;
+    color: #94A3B8;
+    text-align: left;
+    padding-top: 1.5rem;
+}
+
+/* ==========================================================================
+   3. RIGHT COLUMN: VISUAL BANNER & INSPIRATION
+   ========================================================================== */
+.nb-auth-right {
+    position: relative;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 4rem;
+}
+
+/* Background Image */
+.nb-auth-banner-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform 10s ease;
+}
+
+.nb-auth-right:hover .nb-auth-banner-img {
+    transform: scale(1.04);
+}
+
+/* Gradient Overlay */
+.nb-auth-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.2) 0%, rgba(15, 23, 42, 0.5) 40%, rgba(15, 23, 42, 0.92) 100%);
+    z-index: 2;
+}
+
+/* Visual Content Box */
+.nb-auth-right-content {
+    position: relative;
+    z-index: 3;
+    max-width: 540px;
+    color: #FFFFFF;
+}
+
+/* Floating Glassmorphism Metric Card */
+.nb-auth-glass-metric {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0.85rem 1.4rem;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 16px 35px rgba(0, 0, 0, 0.2);
+    margin-bottom: 2rem;
+    animation: floatMetric 5s ease-in-out infinite;
+}
+
+.nb-metric-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--nb-gradient-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(249, 115, 22, 0.35);
+}
+
+.nb-metric-text {
+    font-size: 0.92rem;
+    font-weight: 750;
+    color: #FFFFFF;
+    letter-spacing: 0.2px;
+}
+
+@keyframes floatMetric {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+/* Quote Title */
+.nb-auth-quote {
+    font-size: 1.85rem;
+    font-weight: 850;
+    line-height: 1.35;
+    letter-spacing: -0.5px;
+    color: #FFFFFF;
+    margin-bottom: 1rem;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.nb-auth-quote-author {
+    font-size: 0.96rem;
+    color: #A7F3D0;
+    font-weight: 650;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* ==========================================================================
+   3.1. REGISTER SPECIALIZED STYLES (Compact layout, Password Strength, Benefits)
+   ========================================================================== */
+.nb-auth-card.nb-reg-card {
+    max-width: 460px;
+    padding: 0.5rem 0;
+}
+
+.nb-reg-card .nb-auth-header {
+    margin-bottom: 1.25rem;
+}
+
+.nb-reg-card .nb-auth-title {
+    font-size: 1.85rem;
+    letter-spacing: -0.6px;
+    margin-bottom: 0.35rem;
+}
+
+.nb-reg-card .nb-auth-subtitle {
+    font-size: 0.88rem;
+    line-height: 1.4;
+}
+
+/* Compact form fields for vertical balance in 100vh */
+.nb-form-compact .nb-form-group {
+    margin-bottom: 0.85rem;
+}
+
+.nb-form-compact .nb-form-label {
+    font-size: 0.82rem;
+    margin-bottom: 0.35rem;
+}
+
+.nb-form-compact .nb-input-box input {
+    padding: 0.72rem 1rem 0.72rem 44px;
+    font-size: 0.92rem;
+}
+
+/* Password Strength Indicator */
+.nb-pwd-strength {
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 6px;
+    padding: 0 4px;
+    animation: nbSlideIn 0.2s ease;
+}
+
+.nb-pwd-strength.active {
+    display: flex;
+}
+
+.nb-pwd-bars {
+    display: flex;
+    gap: 5px;
+    height: 4px;
+    width: 100%;
+}
+
+.nb-pwd-bar {
+    flex: 1;
+    height: 4px;
+    border-radius: 999px;
+    background: #E2E8F0;
+    transition: background 0.25s ease;
+}
+
+.nb-pwd-text {
+    font-size: 0.74rem;
+    font-weight: 650;
+    color: #64748B;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nb-pwd-bar.is-weak { background: #EF4444; }
+.nb-pwd-bar.is-medium { background: #F59E0B; }
+.nb-pwd-bar.is-strong { background: #10B981; }
+
+.nb-pwd-text.is-weak { color: #EF4444; }
+.nb-pwd-text.is-medium { color: #D97706; }
+.nb-pwd-text.is-strong { color: #059669; }
+
+/* Terms & Conditions Checkbox */
+.nb-terms-wrap {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    font-size: 0.8rem;
+    color: #475569;
+    line-height: 1.45;
+    margin: 0.85rem 0 1.15rem 0;
+    cursor: pointer;
+    user-select: none;
+}
+
+.nb-terms-wrap input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--nb-primary);
+    border-radius: 4px;
+    cursor: pointer;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+.nb-terms-wrap a {
+    color: var(--nb-primary-dark);
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.nb-terms-wrap a:hover {
+    color: var(--nb-primary);
+}
+
+/* Glassmorphism Benefit Cards (Right Column on Register) */
+.nb-benefit-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.nb-benefit-header {
+    margin-bottom: 0.25rem;
+}
+
+.nb-benefit-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(16, 185, 129, 0.22);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    color: #A7F3D0;
+    font-size: 0.74rem;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 0.65rem;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    backdrop-filter: blur(8px);
+}
+
+.nb-benefit-title {
+    font-size: 1.85rem;
+    font-weight: 850;
+    color: #FFFFFF;
+    line-height: 1.3;
+    letter-spacing: -0.5px;
+    margin-bottom: 0.5rem;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.nb-benefit-desc {
+    font-size: 0.92rem;
+    color: #E2E8F0;
+    line-height: 1.5;
+    opacity: 0.92;
+}
+
+.nb-benefit-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.nb-benefit-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 16px;
+    transition: all 0.25s var(--nb-ease);
+}
+
+.nb-benefit-card:hover {
+    transform: translateX(6px);
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(52, 211, 153, 0.5);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+}
+
+.nb-benefit-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.nb-benefit-info h4 {
+    font-size: 0.91rem;
+    font-weight: 750;
+    color: #FFFFFF;
+    margin-bottom: 2px;
+    letter-spacing: 0.1px;
+}
+
+.nb-benefit-info p {
+    font-size: 0.78rem;
+    color: #CBD5E1;
+    line-height: 1.4;
+    margin: 0;
+}
+
+/* ==========================================================================
+   4. RESPONSIVE DESIGN (Laptop, Tablet, Mobile)
+   ========================================================================== */
+@media (max-width: 1100px) {
+    .nb-auth-left {
+        padding: 2rem 3rem;
+    }
+    .nb-auth-right {
+        padding: 3rem;
+    }
+    .nb-auth-quote {
+        font-size: 1.55rem;
+    }
+}
+
+@media (max-width: 900px) {
+    html, body {
+        overflow-y: auto;
+        height: auto;
+    }
+    .nb-auth-layout {
+        grid-template-columns: 1fr;
+        height: auto;
+        min-height: 100vh;
+    }
+    .nb-auth-left {
+        padding: 2.5rem 2rem;
+        min-height: 100vh;
+        justify-content: center;
+    }
+    .nb-auth-card {
+        margin: 2rem auto;
+    }
+    .nb-auth-right {
+        display: none; /* Hide visual on small screens for clean focused login */
+    }
+}
+
+@media (max-width: 480px) {
+    .nb-auth-left {
+        padding: 1.5rem 1.25rem;
+    }
+    .nb-auth-title {
+        font-size: 1.75rem;
+    }
+    .nb-form-utils {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.8rem;
+    }
+}

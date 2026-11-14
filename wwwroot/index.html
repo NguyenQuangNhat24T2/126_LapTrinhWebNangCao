@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriBite - Nền tảng cá nhân hóa thực đơn theo Macro & Calo</title>
+
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700;1,800&display=swap"
+        rel="stylesheet">
+
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="css/style.css?v=4.0">
+    <link rel="stylesheet" href="css/nutribite-home.css?v=4.0">
+    <link rel="stylesheet" href="css/chat-widget.css?v=2">
+</head>
+
+<body>
+
+    <!-- ======================================================================
+         SECTION 1: HEADER & NAVIGATION (Sticky Floating Bar)
+         ====================================================================== -->
+    <header class="nb-navbar" id="nb-navbar">
+        <div class="nb-navbar-container">
+            <!-- Cụm 1 (Bên trái): Cụm Logo "NutriBite." -->
+            <a href="index.html" class="nb-logo" aria-label="NutriBite Home">
+                <div class="nb-logo-badge">
+                    <i class="fa-solid fa-utensils"></i>
+                </div>
+                <div class="nb-logo-text">
+                    <span class="nutri">Nutri</span><span class="bite">Bite</span><span class="dot">.</span>
+                </div>
+            </a>
+
+            <!-- Cụm 2 (Ở giữa): Menu điều hướng -->
+            <nav class="nb-nav-center">
+                <ul class="nb-nav-menu">
+                    <li><a href="index.html" class="nb-nav-link active">Trang chủ</a></li>
+                    <li><a href="menu.html" class="nb-nav-link">Thực đơn</a></li>
+                    <li><a href="meal-plans.html" class="nb-nav-link">Gói ăn</a></li>
+                    <li><a href="#nutrition-news" class="nb-nav-link">Góc dinh dưỡng</a></li>
+                </ul>
+            </nav>
+
+            <!-- Cụm 3 (Bên phải): Thanh tìm kiếm trực tiếp + Nút Đăng nhập + Nút Đăng ký -->
+            <div class="nb-nav-actions">
+                <!-- Quick Search Pill (Tìm kiếm trực tiếp trên Navbar) -->
+                <form class="nb-search-pill search-box" id="nb-header-search-form" onsubmit="event.preventDefault(); handleHeaderSearch();" title="Nhấn Enter để tìm trên thực đơn (Ctrl + K)">
+                    <i class="fa-solid fa-magnifying-glass fa fa-search"></i>
+                    <input type="text" id="quick-search-input" placeholder="Tìm món ăn, Kcal..." aria-label="Tìm kiếm món ăn">
+                    <kbd>Ctrl + K</kbd>
+                </form>
+
+                <!-- Auth Buttons (chưa đăng nhập: chỉ hiện Đăng nhập / Đăng ký; ẩn giỏ hàng) -->
+                <div class="nb-auth-group" id="auth-buttons">
+                    <a href="login.html" class="nb-btn-ghost">Đăng nhập</a>
+                    <a href="register.html" class="nb-btn-pill-primary">Đăng ký</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ======================================================================
+         SECTION 2: HERO SECTION (Split-Screen & Live Metric Hub)
+         ====================================================================== -->
+    <section class="nb-hero">
+        <!-- Ambient Blurred Blobs -->
+        <div class="nb-hero-blob nb-blob-emerald"></div>
+        <div class="nb-hero-blob nb-blob-cyan"></div>
+        <div class="nb-hero-blob nb-blob-orange"></div>
+
+        <div class="nb-container">
+            <div class="nb-hero-grid">
+                <!-- Left Column -->
+                <div class="nb-hero-content">
+                    <div class="nb-hero-badge">
+                        <span>✨</span> Nền tảng cá nhân hóa thực đơn theo Macro & Calo số 1
+                    </div>
+
+                    <h1 class="nb-hero-title">
+                        Ăn Đúng Nhu Cầu.<br>
+                        <span class="nb-text-gradient">Sống Chuẩn Nhịp.</span>
+                    </h1>
+
+                    <p class="nb-hero-desc">
+                        NutriBite — Giải pháp dinh dưỡng cá nhân hóa tiên phong tại Việt Nam. Chúng tôi tính toán chuẩn
+                        xác TDEE, tối ưu tỷ lệ Đạm - Tinh bột - Chất béo (Macro) cho từng thể trạng, giúp bạn đạt vóc
+                        dáng mơ ước mà vẫn thưởng thức ẩm thực 5 sao mỗi ngày.
+                    </p>
+
+                    <!-- Dual CTA Buttons -->
+                    <div class="nb-hero-ctas">
+                        <a href="#signature-dishes" class="nb-btn-hero-primary">
+                            <span>Khám phá thực đơn ngay</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                        <a href="profile.html?tab=tdee" class="nb-btn-hero-secondary">
+                            <i class="fa-solid fa-calculator"></i>
+                            <span>Tính toán TDEE & Mục tiêu</span>
+                        </a>
+                    </div>
+
+                    <!-- Social Proof Bar (Live Animated Counters) -->
+                    <div class="nb-social-proof">
+                        <div class="nb-proof-item">
+                            <span class="nb-proof-num nb-counter" data-target="50" data-suffix="+">50+</span>
+                            <span class="nb-proof-label">Bếp trưởng & Chuyên gia</span>
+                        </div>
+                        <div class="nb-proof-item">
+                            <span class="nb-proof-num nb-counter" data-target="100" data-suffix="%">100%</span>
+                            <span class="nb-proof-label">Nguyên liệu sạch GlobalGAP</span>
+                        </div>
+                        <div class="nb-proof-item">
+                            <span class="nb-proof-num nb-counter" data-target="5" data-prefix="±" data-suffix=" Kcal">±5
+                                Kcal</span>
+                            <span class="nb-proof-label">Độ chính xác định lượng</span>
+                        </div>
+                        <div class="nb-proof-item">
+                            <span class="nb-proof-num nb-counter" data-target="15000" data-suffix="+">15.000+</span>
+                            <span class="nb-proof-label">Khách hàng tin dùng</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Visual Frame + 3 Floating Glassmorphism Cards -->
+                <div class="nb-hero-visual">
+                    <div class="nb-hero-photo-wrap">
+                        <img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=1000&q=85"
+                            alt="Suất ăn dinh dưỡng NutriBite">
+                    </div>
+
+                    <!-- Floating Glass Card 1 (Top Left) -->
+                    <div class="nb-glass-card nb-glass-card-top">
+                        <span style="font-size: 1.3rem;">🔥</span>
+                        <div>
+                            <strong style="color: #0F172A; font-size: 0.95rem; display: block;">520 Kcal</strong>
+                            <span style="color: #64748B; font-size: 0.78rem; font-weight: 600;">Tối ưu năng lượng
+                                trưa</span>
+                        </div>
+                    </div>
+
+                    <!-- Floating Glass Card 2 (Middle Left - Vivid Macro Bar) -->
+                    <div class="nb-glass-card nb-glass-card-mid">
+                        <div
+                            style="display: flex; justify-content: space-between; width: 100%; font-size: 0.8rem; font-weight: 750;">
+                            <span style="color: #EF4444;">🥩 Đạm 42g (35%)</span>
+                            <span style="color: #F59E0B;">🍞 Carbs 50g (45%)</span>
+                            <span style="color: #10B981;">🥑 Béo 11g (20%)</span>
+                        </div>
+                        <div class="nb-macro-bar-wrap">
+                            <div class="nb-bar-seg nb-bar-prot"></div>
+                            <div class="nb-bar-seg nb-bar-carb"></div>
+                            <div class="nb-bar-seg nb-bar-fat"></div>
+                        </div>
+                    </div>
+
+                    <!-- Floating Glass Card 3 (Bottom Right) -->
+                    <div class="nb-glass-card nb-glass-card-bot">
+                        <span style="font-size: 1.3rem;">🌱</span>
+                        <div>
+                            <strong style="color: #0F172A; font-size: 0.95rem; display: block;">Dinh dưỡng cân
+                                bằng</strong>
+                            <span style="color: #059669; font-size: 0.78rem; font-weight: 700;">Chứng nhận Viện dinh
+                                dưỡng</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 3: INTERACTIVE NUTRITION CALCULATOR (Quick Widget)
+         ====================================================================== -->
+    <section class="nb-calc-section" id="nutrition-calculator">
+        <div class="nb-container">
+            <div class="nb-calc-widget nb-reveal">
+                <div class="nb-calc-header">
+                    <h3 class="nb-calc-title">
+                        <i class="fa-solid fa-sliders" style="color: var(--nb-primary);"></i>
+                        Tính nhanh chỉ số Calo & Macro cá nhân của bạn
+                    </h3>
+                    <span style="color: var(--nb-muted); font-size: 0.9rem;">
+                        <i class="fa-solid fa-circle-info" style="color: var(--nb-primary);"></i> Chuẩn công thức khoa
+                        học Mifflin-St Jeor
+                    </span>
+                </div>
+
+                <form id="nutrition-calc-form" class="nb-calc-form">
+                    <!-- Field 1: Gender -->
+                    <div class="nb-calc-field">
+                        <label for="calc-gender">Giới tính</label>
+                        <select id="calc-gender">
+                            <option value="male">Nam giới</option>
+                            <option value="female">Nữ giới</option>
+                        </select>
+                    </div>
+
+                    <!-- Field 2: Height -->
+                    <div class="nb-calc-field">
+                        <label for="calc-height">Chiều cao (cm)</label>
+                        <input type="number" id="calc-height" value="172" min="120" max="220" required>
+                    </div>
+
+                    <!-- Field 3: Weight -->
+                    <div class="nb-calc-field">
+                        <label for="calc-weight">Cân nặng (kg)</label>
+                        <input type="number" id="calc-weight" value="66" min="35" max="180" required>
+                    </div>
+
+                    <!-- Field 4: Activity Level -->
+                    <div class="nb-calc-field">
+                        <label for="calc-activity">Cường độ vận động</label>
+                        <select id="calc-activity">
+                            <option value="1.2">Ít vận động (Văn phòng)</option>
+                            <option value="1.375" selected>Nhẹ (Tập 1-3 buổi/tuần)</option>
+                            <option value="1.55">Vừa (Tập 3-5 buổi/tuần)</option>
+                            <option value="1.725">Cao (Vận động viên / Lao động)</option>
+                        </select>
+                    </div>
+
+                    <!-- Field 5: Goal -->
+                    <div class="nb-calc-field">
+                        <label for="calc-goal">Mục tiêu của bạn</label>
+                        <select id="calc-goal">
+                            <option value="giam-mo">Giảm mỡ & Thâm hụt calo</option>
+                            <option value="eat-clean" selected>Giữ dáng & Eat Clean</option>
+                            <option value="tang-co">Tăng cơ săn chắc</option>
+                        </select>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div>
+                        <button type="submit" class="nb-btn-calc-submit">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            Gợi ý suất ăn
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Calculation Result Box -->
+                <div id="calc-result-box" class="nb-calc-result-box">
+                    <div>
+                        <span
+                            style="font-size: 0.85rem; color: #15803D; font-weight: 750; text-transform: uppercase;">Mức
+                            năng lượng khuyến nghị:</span>
+                        <div id="calc-result-cal"
+                            style="font-size: 1.6rem; font-weight: 850; color: #0F172A; margin: 2px 0;">2.150 Kcal /
+                            ngày</div>
+                        <div id="calc-result-macros" style="font-size: 0.95rem; color: #334155;">🥩 Đạm: <b>130g</b>
+                            &bull; 🍞 Tinh bột: <b>240g</b> &bull; 🥑 Béo: <b>60g</b></div>
+                    </div>
+                    <button type="button" onclick="applyCalcAndScroll()" class="nb-btn-pill-primary"
+                        style="padding: 0.8rem 1.6rem;">
+                        Chọn món phù hợp <i class="fa-solid fa-arrow-down"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 4: BENTO-GRID MỤC TIÊU VÀ PHONG CÁCH DINH DƯỠNG
+         ====================================================================== -->
+    <section class="nb-section">
+        <div class="nb-container">
+            <div class="nb-section-header nb-reveal">
+                <span class="nb-section-badge"><i class="fa-solid fa-bullseye"></i> Lộ trình thể hình & sức khỏe</span>
+                <h2 class="nb-section-title">Bạn đang hướng đến mục tiêu nào?</h2>
+                <p class="nb-section-desc">Mỗi mục tiêu thể trạng đòi hỏi tỷ lệ Macro khác biệt. NutriBite cá nhân hóa
+                    từng gam thực phẩm để đồng hành cùng bạn.</p>
+            </div>
+
+            <div class="nb-bento-grid">
+                <!-- Bento 1 (Large Card): Giảm mỡ -->
+                <a href="menu.html?goal=giam+can"
+                    class="nb-bento-item card-large nb-reveal nb-delay-1">
+                    <img src="https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=800&q=80"
+                        alt="Chế độ Giảm mỡ" class="nb-bento-bg">
+                    <div class="nb-bento-overlay"></div>
+                    <div class="nb-bento-content">
+                        <span class="nb-bento-tag">🔥 45% Đạm &bull; 30% Tinh bột &bull; 25% Béo</span>
+                        <h3>Chế độ Giảm mỡ & Kiểm soát Calo (Deficit Diet)</h3>
+                        <p>Thực đơn thâm hụt calo chuẩn khoa học, dồi dào chất xơ và đạm chất lượng cao giúp giữ no lâu,
+                            giảm mỡ bền vững mà không bị kiệt sức.</p>
+                        <span class="nb-bento-link">Xem thực đơn nhóm này <i class="fa-solid fa-arrow-right"></i></span>
+                    </div>
+                </a>
+
+                <!-- Bento 2: Tăng cơ High Protein -->
+                <a href="meal-plans.html?goal=tang+co" class="nb-bento-item nb-reveal nb-delay-2">
+                    <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80"
+                        alt="Tăng cơ săn chắc" class="nb-bento-bg">
+                    <div class="nb-bento-overlay"></div>
+                    <div class="nb-bento-content">
+                        <span class="nb-bento-tag">💪 40% Đạm &bull; 40% Carb &bull; 20% Béo</span>
+                        <h3>Tăng cơ & Tối ưu Protein</h3>
+                        <p>Ức gà áp chảo, thăn bò Úc, cá hồi Na-uy giàu BCAA hỗ trợ tái tạo sợi cơ nạc.</p>
+                        <span class="nb-bento-link">Xem gói tăng cơ <i class="fa-solid fa-arrow-right"></i></span>
+                    </div>
+                </a>
+
+                <!-- Bento 3: Sống xanh Eat Clean -->
+                <a href="menu.html?category=eat-clean" class="nb-bento-item nb-reveal nb-delay-3">
+                    <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=600&q=80"
+                        alt="Eat Clean Thuần Tự Nhiên" class="nb-bento-bg">
+                    <div class="nb-bento-overlay"></div>
+                    <div class="nb-bento-content">
+                        <span class="nb-bento-tag">🥗 100% Organic &bull; Không phụ gia</span>
+                        <h3>Sống xanh & Thuần tự nhiên</h3>
+                        <p>Rau củ hữu cơ tươi, sốt quả mọng tự nhiên, không mì chính hay chất bảo quản công nghiệp.</p>
+                        <span class="nb-bento-link">Khám phá Eat Clean <i class="fa-solid fa-arrow-right"></i></span>
+                    </div>
+                </a>
+
+                <!-- Bento 4: Cân bằng chuyển hóa -->
+                <a href="meal-plans.html?goal=can+bang" class="nb-bento-item nb-reveal nb-delay-4"
+                    style="grid-column: span 2;">
+                    <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80"
+                        alt="Duy trì vóc dáng" class="nb-bento-bg">
+                    <div class="nb-bento-overlay"></div>
+                    <div class="nb-bento-content">
+                        <span class="nb-bento-tag">⚡ Dành riêng cho dân văn phòng bận rộn</span>
+                        <h3>Duy trì vóc dáng & Cân bằng chuyển hóa</h3>
+                        <p>Bữa ăn tinh tế chuẩn Kcal, nạp đủ vi chất và ổn định chỉ số đường huyết suốt ngày làm việc.
+                        </p>
+                        <span class="nb-bento-link">Xem thực đơn cân bằng <i class="fa-solid fa-arrow-right"></i></span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 5: MÓN ĂN TIÊU BIỂU TRONG TUẦN (Signature Nutrition Dishes)
+         ====================================================================== -->
+    <section class="nb-signature-section" id="signature-dishes">
+        <div class="nb-container">
+            <div class="nb-section-header nb-reveal">
+                <span class="nb-section-badge"><i class="fa-solid fa-leaf"></i> 🌿 SIGNATURE SELECTION</span>
+                <h2 class="nb-section-title">Lựa Chọn Dinh Dưỡng Được Yêu Thích Nhất</h2>
+                <p class="nb-section-desc">Khám phá các bữa ăn được cân đối tỷ lệ Macro hoàn hảo bởi chuyên gia dinh
+                    dưỡng NutriBite.</p>
+            </div>
+
+            <!-- 3 Signature Best Seller Food Cards (Rendered Dynamically via loadTopSellingDishes()) -->
+            <div id="top-dishes-container" class="best-seller-grid"></div>
+
+            <!-- Big Centered CTA Button -->
+            <div class="nb-sig-cta-center nb-reveal">
+                <a href="menu.html" class="nb-btn-hero-primary" style="padding: 1.15rem 2.8rem; font-size: 1.1rem;">
+                    <span>Xem tất cả thực đơn (50+ món ăn chuẩn Macro)</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 6: QUY TRÌNH HOẠT ĐỘNG 4 BƯỚC (Interactive Stepper)
+         ====================================================================== -->
+    <section class="nb-section">
+        <div class="nb-container">
+            <div class="nb-section-header nb-reveal">
+                <span class="nb-section-badge"><i class="fa-solid fa-route"></i> Đơn giản & Tiện lợi</span>
+                <h2 class="nb-section-title">NutriBite Hoạt Động Như Thế Nào?</h2>
+                <p class="nb-section-desc">Chỉ 4 bước tinh gọn giúp bạn có ngay bữa ăn đúng nhu cầu calo mỗi ngày mà
+                    không tốn công đi chợ nấu nướng.</p>
+            </div>
+
+            <div class="nb-stepper-wrap">
+                <div class="nb-timeline-line">
+                    <div class="nb-timeline-progress"></div>
+                </div>
+
+                <div class="nb-steps-grid">
+                    <!-- Step 1 -->
+                    <div class="nb-step-card nb-reveal nb-delay-1">
+                        <div class="nb-step-circle">1</div>
+                        <h4>Cá nhân hóa chỉ số</h4>
+                        <p>Nhập chiều cao, cân nặng và mục tiêu thể trạng để hệ thống tính Macro chuẩn xác.</p>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="nb-step-card nb-reveal nb-delay-2">
+                        <div class="nb-step-circle">2</div>
+                        <h4>Chọn món & Thực đơn</h4>
+                        <p>Tự do phối hợp hàng trăm món lẻ hoặc đăng ký gói ăn theo tuần định sẵn.</p>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="nb-step-card nb-reveal nb-delay-3">
+                        <div class="nb-step-circle">3</div>
+                        <h4>Nấu tươi theo giờ hẹn</h4>
+                        <p>Bếp chuẩn 5 sao định lượng từng gam nguyên liệu và chế biến nóng hổi ngay trước giờ giao.</p>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="nb-step-card nb-reveal nb-delay-4">
+                        <div class="nb-step-circle">4</div>
+                        <h4>Thưởng thức tận nơi</h4>
+                        <p>Nhận đồ ăn đúng giờ vàng dinh dưỡng tại nhà riêng, văn phòng hoặc ghé trạm lấy ngay.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 7: ĐA DẠNG HÌNH THỨC TRẢI NGHIỆM (3 Service Pillars)
+         ====================================================================== -->
+    <section class="nb-section" style="background: #FFFFFF;">
+        <div class="nb-container">
+            <div class="nb-section-header nb-reveal">
+                <span class="nb-section-badge"><i class="fa-solid fa-gem"></i> Dịch vụ toàn diện</span>
+                <h2 class="nb-section-title">Trải Nghiệm Ẩm Thực Đa Kênh</h2>
+                <p class="nb-section-desc">Phục vụ tối đa mọi nhịp sống: từ đặt giao hàng nhanh, ghé trạm lấy mang đi
+                    đến thưởng thức tại không gian nhà hàng.</p>
+            </div>
+
+            <div class="nb-pillars-grid">
+                <!-- Pillar 1: Delivery -->
+                <div class="nb-pillar-card nb-reveal nb-delay-1">
+                    <div class="nb-pillar-icon">
+                        <i class="fa-solid fa-motorcycle"></i>
+                    </div>
+                    <h3>Giao hàng tận nơi</h3>
+                    <p>Đội ngũ giao hàng chuyên nghiệp, đóng gói bằng hộp giấy bã mía sinh học giữ nhiệt tốt, cam kết
+                        chuẩn hẹn từng phút.</p>
+                    <a href="menu.html" class="nb-pillar-link">Đặt giao ngay <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+
+                <!-- Pillar 2: Takeaway -->
+                <div class="nb-pillar-card nb-reveal nb-delay-2">
+                    <div class="nb-pillar-icon">
+                        <i class="fa-solid fa-bag-shopping"></i>
+                    </div>
+                    <h3>Đặt trước lấy mang đi</h3>
+                    <p>Đặt món trước trên website hoặc app NutriBite, ghé trạm gần bạn lấy ngay trong 30 giây mà không
+                        cần xếp hàng chờ đợi.</p>
+                    <a href="menu.html" class="nb-pillar-link">Tìm trạm nhận món <i
+                            class="fa-solid fa-arrow-right"></i></a>
+                </div>
+
+                <!-- Pillar 3: Dine-in -->
+                <div class="nb-pillar-card nb-reveal nb-delay-3">
+                    <div class="nb-pillar-icon">
+                        <i class="fa-solid fa-utensils"></i>
+                    </div>
+                    <h3>Thưởng thức tại quán</h3>
+                    <p>Trải nghiệm không gian xanh thư thái tại hệ thống nhà hàng NutriBite, hỗ trợ quét QR xem bảng
+                        phân tích Macro ngay tại bàn.</p>
+                    <a href="dinein.html" class="nb-pillar-link">Đặt bàn giữ chỗ <i
+                            class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 8: TRUYỀN THÔNG & TIN TỨC DINH DƯỠNG (Sẵn sàng cho RSS)
+         ====================================================================== -->
+    <section class="nb-section" id="nutrition-news" style="background: #F8FAFC;">
+        <div class="nb-container">
+            <div class="nb-section-header nb-reveal">
+                <span class="nb-section-badge"><i class="fa-solid fa-newspaper"></i> Kiến thức hữu ích</span>
+                <h2 class="nb-section-title">Kiến thức & Xu hướng Sống Khỏe</h2>
+                <p class="nb-section-desc">Cập nhật các bài viết khoa học từ đội ngũ chuyên gia dinh dưỡng và huấn luyện
+                    viên hàng đầu.</p>
+            </div>
+
+            <!-- Dynamic Articles Grid -->
+            <div class="nb-news-grid" id="nutrition-news-grid">
+                <!-- Rendered dynamically via loadNutritionNews() in home.js -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 9: ĐỘI NGŨ ĐỒNG HÀNH CÙNG DINH DƯỠNG CỦA BẠN (#our-chefs)
+         ====================================================================== -->
+    <section class="nb-experts-section" id="our-chefs">
+        <div class="nb-container">
+            <div class="nb-section-header nb-reveal">
+                <span class="nb-section-badge"><i class="fa-solid fa-user-doctor"></i> 👨‍🍳 CHUYÊN GIA & BẾP TRƯỞNG</span>
+                <h2 class="nb-section-title">Được Nghiên Cứu Bởi Chuyên Gia - Chế Biến Bởi Bếp Trưởng 5 Sao</h2>
+                <p class="nb-section-desc">Sự kết hợp giữa khoa học dinh dưỡng chính xác và nghệ thuật ẩm thực tinh tế, đảm bảo món ăn vừa chuẩn Calo vừa ngon miệng.</p>
+            </div>
+
+            <!-- Bento Grid 3 Cards -->
+            <div class="nb-experts-grid">
+                <!-- Card 1: Chuyên gia 1 -->
+                <div class="nb-expert-card nb-reveal nb-delay-1">
+                    <div class="nb-expert-media">
+                        <img src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=800&q=80" alt="ThS. BS. Nguyễn Lê Hoàng" class="nb-expert-img" loading="lazy">
+                        <span class="nb-expert-badge-role"><i class="fa-solid fa-stethoscope"></i> Cố vấn Dinh dưỡng</span>
+                    </div>
+                    <div class="nb-expert-body">
+                        <h3 class="nb-expert-title">ThS. BS. Nguyễn Lê Hoàng</h3>
+                        <div class="nb-expert-subtitle"><i class="fa-solid fa-award"></i> Cố vấn Dinh dưỡng Lâm sàng</div>
+                        <p class="nb-expert-desc">Hơn 10 năm kinh nghiệm thiết lập Macro cho vận động viên chuyên nghiệp và bệnh nhân kiểm soát cân nặng, chuyển hóa lipid máu.</p>
+                        <div class="nb-expert-tags">
+                            <span class="nb-expert-tag">Thạc sĩ Y khoa</span>
+                            <span class="nb-expert-tag">Macro Clinical</span>
+                            <span class="nb-expert-tag">10+ Năm Kn</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Bếp trưởng 2 -->
+                <div class="nb-expert-card nb-reveal nb-delay-2">
+                    <div class="nb-expert-media">
+                        <img src="https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=800&q=80" alt="Chef Trần Tuấn Kiệt" class="nb-expert-img" loading="lazy">
+                        <span class="nb-expert-badge-role"><i class="fa-solid fa-utensils"></i> Bếp trưởng Điều hành</span>
+                    </div>
+                    <div class="nb-expert-body">
+                        <h3 class="nb-expert-title">Chef Trần Tuấn Kiệt</h3>
+                        <div class="nb-expert-subtitle"><i class="fa-solid fa-star"></i> Cựu Executive Chef Khách Sạn 5 Sao</div>
+                        <p class="nb-expert-desc">Chuyên gia ẩm thực Eat Clean & Healthy Fusion. Tiên phong sáng tạo kỹ thuật áp chảo nhiệt độ thấp giúp giữ độ ngọt và độ ẩm tự nhiên của thực phẩm.</p>
+                        <div class="nb-expert-tags">
+                            <span class="nb-expert-tag">5-Star Culinary</span>
+                            <span class="nb-expert-tag">Healthy Fusion</span>
+                            <span class="nb-expert-tag">Sous-vide Master</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3: Chuyên gia 3 -->
+                <div class="nb-expert-card nb-reveal nb-delay-3">
+                    <div class="nb-expert-media">
+                        <img src="https://images.unsplash.com/photo-1594381898411-846e7d193883?auto=format&fit=crop&w=800&q=80" alt="HLV. Đặng Thùy Dương" class="nb-expert-img" loading="lazy">
+                        <span class="nb-expert-badge-role"><i class="fa-solid fa-dumbbell"></i> Chuyên gia Thể hình</span>
+                    </div>
+                    <div class="nb-expert-body">
+                        <h3 class="nb-expert-title">HLV. Đặng Thùy Dương</h3>
+                        <div class="nb-expert-subtitle"><i class="fa-solid fa-bolt"></i> Chuyên gia Thể hình & Chuyển hóa</div>
+                        <p class="nb-expert-desc">Cố vấn lộ trình thâm hụt Calo và dinh dưỡng tăng cơ săn chắc. Đã hỗ trợ hơn 3.000 học viên đạt vóc dáng mơ ước qua chế độ ăn bền vững.</p>
+                        <div class="nb-expert-tags">
+                            <span class="nb-expert-tag">Fitness Coach</span>
+                            <span class="nb-expert-tag">Calorie Deficit</span>
+                            <span class="nb-expert-tag">Body Recomp</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 10: FOOTER MỞ RỘNG (Mega Footer)
+         ====================================================================== -->
+    <footer class="nb-mega-footer">
+        <div class="nb-container">
+            <div class="nb-footer-grid">
+                <!-- Col 1: Brand & Philosophy -->
+                <div class="nb-footer-col">
+                    <div class="nb-logo-text" style="font-size: 2.1rem; color: #fff;">
+                        <span>Nutri</span><span class="bite" style="color: var(--nb-primary);">Bite</span><span
+                            class="dot" style="color: var(--nb-accent);">.</span>
+                    </div>
+                    <p class="nb-footer-brand-desc">
+                        Nền tảng ẩm thực cá nhân hóa theo Macro & Calo số 1 tại Việt Nam. Đồng hành cùng vóc dáng, sức
+                        khỏe và sự nghiệp của bạn mỗi ngày.
+                    </p>
+
+                    <!-- Certification Badges -->
+                    <div class="nb-cert-badges">
+                        <span class="nb-cert-badge"><i class="fa-solid fa-shield-halved"></i> GlobalGAP Certified</span>
+                        <span class="nb-cert-badge"><i class="fa-solid fa-check"></i> ISO 22000</span>
+                        <span class="nb-cert-badge"><i class="fa-solid fa-leaf"></i> 100% Eco Packaging</span>
+                    </div>
+
+                    <!-- Social Media Links -->
+                    <div class="nb-social-links">
+                        <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="nb-social-btn" aria-label="Facebook"><i
+                                class="fa-brands fa-facebook-f"></i></a>
+                        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="nb-social-btn" aria-label="Instagram"><i
+                                class="fa-brands fa-instagram"></i></a>
+                        <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" class="nb-social-btn" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+                        <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="nb-social-btn" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                    </div>
+                </div>
+
+                <!-- Col 2: Thực đơn chuyên sâu -->
+                <div class="nb-footer-col">
+                    <h4>Thực đơn Dinh dưỡng</h4>
+                    <ul>
+                        <li><a href="meal-plans.html?goal=giam-can">Gói ăn Giảm mỡ (Deficit)</a></li>
+                        <li><a href="meal-plans.html?goal=tang-co">Gói ăn Tăng cơ (High Protein)</a></li>
+                        <li><a href="menu.html?category=eat-clean">Thực đơn Eat Clean & Vegan</a></li>
+                        <li><a href="meal-plans.html?goal=can-bang">Dinh dưỡng Cân bằng chuyển hóa</a></li>
+                        <li><a href="menu.html">Tất cả món ăn chuẩn Macro</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 3: Về NutriBite & Hỗ trợ -->
+                <div class="nb-footer-col">
+                    <h4>Về NutriBite & Hỗ trợ</h4>
+                    <ul>
+                        <li><a href="policy.html?tab=macro">Quy chuẩn định lượng Macro</a></li>
+                        <li><a href="#our-chefs">Đội ngũ Chuyên gia & Đầu bếp</a></li>
+                        <li><a href="profile.html?tab=tdee">Công cụ tính TDEE / BMI</a></li>
+                        <li><a href="policy.html?tab=safety">Quy chuẩn An toàn Thực phẩm</a></li>
+                        <li><a href="policy.html?tab=faq">Câu hỏi thường gặp (FAQ)</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 4: Newsletter -->
+                <div class="nb-footer-col">
+                    <h4>Đăng ký Nhận Cẩm nang</h4>
+                    <p style="font-size: 0.92rem; margin: 0 0 1rem; color: #94A3B8;">Nhận ngay cẩm nang dinh dưỡng 7
+                        ngày chuẩn Macro và mã ưu đãi 20% cho đơn đầu tiên.</p>
+
+                    <form class="nb-newsletter-form"
+                        onsubmit="event.preventDefault(); showToast('Cảm ơn bạn đã đăng ký! Thực đơn đã được gửi vào email.', 'success'); this.reset();">
+                        <div class="nb-newsletter-input-wrap">
+                            <input type="email" class="nb-newsletter-input" placeholder="Nhập email của bạn..."
+                                required>
+                        </div>
+                        <button type="submit" class="nb-newsletter-btn">
+                            Nhận thực đơn miễn phí <i class="fa-solid fa-paper-plane" style="margin-left: 6px;"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Bottom Copyright Bar -->
+            <div class="nb-footer-bottom">
+                <p>&copy; 2026 NutriBite Platform. Tất cả quyền được bảo lưu.</p>
+                <div style="display: flex; gap: 1.5rem;">
+                    <a href="policy.html?tab=terms">Điều khoản sử dụng</a>
+                    <a href="policy.html?tab=privacy">Chính sách bảo mật</a>
+                    <a href="policy.html?tab=safety">Quy chuẩn an toàn thực phẩm</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/app.js?v=4.0"></script>
+    <script src="js/home.js?v=4.0"></script>
+    <script src="js/chat-widget.js?v=2"></script>
+</body>
+
+</html>

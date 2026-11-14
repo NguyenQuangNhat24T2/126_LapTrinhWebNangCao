@@ -1,0 +1,835 @@
+/* ==========================================================================
+   NutriBite - Meal Plans Dedicated Stylesheet
+   Modern Health-Tech UI Design System
+   ========================================================================== */
+
+/* 1. HERO BANNER */
+.nb-plan-hero {
+    position: relative;
+    padding: 7.5rem 1.5rem 4.5rem;
+    background: linear-gradient(135deg, rgba(6, 78, 59, 0.94) 0%, rgba(15, 23, 42, 0.96) 100%),
+                url('https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+    color: #FFFFFF;
+    text-align: center;
+    overflow: hidden;
+}
+
+.nb-plan-hero-content {
+    max-width: 820px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+}
+
+.nb-plan-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    background: rgba(16, 185, 129, 0.22);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    border-radius: 999px;
+    color: #A7F3D0;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    backdrop-filter: blur(8px);
+}
+
+.nb-plan-hero-title {
+    font-size: 2.6rem;
+    font-weight: 850;
+    letter-spacing: -0.8px;
+    line-height: 1.25;
+    margin-bottom: 0.85rem;
+    color: #FFFFFF;
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+.nb-plan-hero-desc {
+    font-size: 1.05rem;
+    color: #E2E8F0;
+    line-height: 1.6;
+    opacity: 0.92;
+    margin: 0 auto;
+    max-width: 680px;
+}
+
+/* 2. FILTER PILLS BAR */
+.nb-plans-filter-wrap {
+    max-width: 1280px;
+    margin: -30px auto 2.5rem;
+    padding: 0 24px;
+    position: relative;
+    z-index: 10;
+}
+
+.nb-plans-filter-bar {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1.5px solid rgba(226, 232, 240, 0.9);
+    border-radius: 20px;
+    padding: 1rem 1.5rem;
+    box-shadow: 0 16px 35px -8px rgba(15, 23, 42, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.nb-plan-pills {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.nb-plan-pills::-webkit-scrollbar { display: none; }
+
+.nb-plan-pill-btn {
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: #F1F5F9;
+    border: 1.5px solid transparent;
+    color: #475569;
+    font-size: 0.88rem;
+    font-weight: 650;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nb-plan-pill-btn:hover {
+    background: #E2E8F0;
+    color: #0F172A;
+    transform: translateY(-1px);
+}
+
+.nb-plan-pill-btn.active {
+    background: var(--nb-gradient-primary);
+    color: #FFFFFF;
+    box-shadow: 0 6px 18px rgba(16, 185, 129, 0.35);
+}
+
+.nb-plan-note-tag {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.86rem;
+    font-weight: 650;
+    color: #047857;
+    background: #ECFDF5;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid #A7F3D0;
+}
+
+/* 3. GRID SECTION */
+.nb-plans-section {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 24px 6rem;
+}
+
+.nb-plans-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 28px;
+    align-items: stretch;
+}
+
+/* 4. PLAN CARD (BENTO PRICING CARD) */
+.nb-plan-card {
+    background: #FFFFFF;
+    border-radius: 24px;
+    border: 1.5px solid #E2E8F0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 8px 25px rgba(15, 23, 42, 0.05);
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+}
+
+.nb-plan-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 24px 50px -12px rgba(15, 23, 42, 0.14);
+    border-color: rgba(16, 185, 129, 0.5);
+}
+
+/* Featured / Popular Badge */
+.nb-plan-featured-ribbon {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    background: var(--nb-gradient-accent);
+    color: #FFFFFF;
+    font-size: 0.74rem;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 999px;
+    box-shadow: 0 4px 12px rgba(249, 115, 22, 0.35);
+    z-index: 5;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+/* Card Media Frame */
+.nb-plan-media {
+    position: relative;
+    width: 100%;
+    height: 195px;
+    background: #0F172A;
+    overflow: hidden;
+}
+
+.nb-plan-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+}
+
+.nb-plan-card:hover .nb-plan-img {
+    transform: scale(1.06);
+}
+
+.nb-plan-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.1) 0%, rgba(15, 23, 42, 0.6) 100%);
+}
+
+/* Floating Badges on Image */
+.nb-plan-badges-bottom {
+    position: absolute;
+    bottom: 12px;
+    left: 14px;
+    right: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 2;
+}
+
+.nb-plan-badge-duration {
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(8px);
+    color: #FFFFFF;
+    font-size: 0.78rem;
+    font-weight: 750;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.nb-plan-badge-goal {
+    background: rgba(16, 185, 129, 0.9);
+    backdrop-filter: blur(8px);
+    color: #FFFFFF;
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 5px 12px;
+    border-radius: 999px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* Card Body */
+.nb-plan-body {
+    padding: 1.5rem 1.6rem 1.6rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.nb-plan-title {
+    font-size: 1.3rem;
+    font-weight: 850;
+    color: #0F172A;
+    line-height: 1.35;
+    margin-bottom: 0.5rem;
+    transition: color 0.2s ease;
+}
+
+.nb-plan-card:hover .nb-plan-title {
+    color: var(--nb-primary-dark);
+}
+
+.nb-plan-desc {
+    font-size: 0.88rem;
+    color: #64748B;
+    line-height: 1.5;
+    margin-bottom: 1rem;
+    min-height: 42px;
+}
+
+/* Metric Pills */
+.nb-plan-metrics-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+}
+
+.nb-plan-metric-pill {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #334155;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.nb-plan-metric-pill i {
+    color: var(--nb-accent);
+}
+
+/* Feature Checklist */
+.nb-plan-checklist {
+    list-style: none;
+    margin: 0 0 1.5rem 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    border-top: 1px dashed #E2E8F0;
+    padding-top: 1.15rem;
+}
+
+.nb-plan-checklist li {
+    font-size: 0.85rem;
+    color: #475569;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    line-height: 1.4;
+}
+
+.nb-plan-checklist li i {
+    color: #10B981;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+}
+
+/* Pricing Footer */
+.nb-plan-footer {
+    margin-top: auto;
+    padding-top: 1.25rem;
+    border-top: 1px solid #F1F5F9;
+}
+
+.nb-plan-price-wrap {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 1rem;
+}
+
+.nb-plan-price-main {
+    font-size: 1.6rem;
+    font-weight: 850;
+    color: var(--nb-primary-dark);
+    letter-spacing: -0.5px;
+}
+
+.nb-plan-price-sub {
+    font-size: 0.8rem;
+    color: #64748B;
+    font-weight: 600;
+}
+
+.nb-plan-btn-group {
+    display: flex;
+    gap: 10px;
+}
+
+.nb-btn-plan-detail {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 16px;
+    border-radius: 12px;
+    border: 1.5px solid #CBD5E1;
+    background: #FFFFFF;
+    color: #334155;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.nb-btn-plan-detail:hover {
+    background: #F8FAFC;
+    color: var(--nb-primary);
+    border-color: var(--nb-primary);
+}
+
+.nb-btn-plan-order {
+    flex: 1.4;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 16px;
+    border-radius: 12px;
+    background: var(--nb-gradient-primary);
+    border: none;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 750;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nb-btn-plan-order:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(16, 185, 129, 0.45);
+}
+
+/* 5. MEAL PLAN DETAIL MODAL (Glassmorphism & Day Tabs) */
+.nb-plan-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    padding: 16px;
+}
+
+.nb-plan-modal-backdrop.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+.nb-plan-modal-box {
+    background: #FFFFFF;
+    border-radius: 26px;
+    max-width: 760px;
+    width: 100%;
+    max-height: 92vh;
+    overflow: hidden;
+    box-shadow: 0 25px 70px -15px rgba(15, 23, 42, 0.35);
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    transform: scale(0.92);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+.nb-plan-modal-backdrop.show .nb-plan-modal-box {
+    transform: scale(1);
+}
+
+.nb-plan-modal-header {
+    padding: 1.6rem 2rem 1.25rem;
+    border-bottom: 1px solid #F1F5F9;
+    position: relative;
+    background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+}
+
+.nb-plan-modal-close {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #F1F5F9;
+    color: #64748B;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    transition: all 0.2s ease;
+    z-index: 5;
+}
+
+.nb-plan-modal-close:hover {
+    background: #E2E8F0;
+    color: #0F172A;
+}
+
+.nb-plan-modal-title {
+    font-size: 1.6rem;
+    font-weight: 850;
+    color: #0F172A;
+    margin: 0 0 0.5rem;
+    letter-spacing: -0.4px;
+    padding-right: 40px;
+}
+
+.nb-plan-modal-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+}
+
+.nb-plan-modal-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.8rem;
+    font-weight: 750;
+    padding: 4px 12px;
+    border-radius: 999px;
+}
+
+.nb-plan-modal-badge.badge-goal {
+    background: #EFF6FF;
+    color: #1D4ED8;
+    border: 1px solid #BFDBFE;
+}
+
+.nb-plan-modal-badge.badge-duration {
+    background: #FEF3C7;
+    color: #B45309;
+    border: 1px solid #FDE68A;
+}
+
+.nb-plan-modal-badge.badge-meals {
+    background: #F0FDF4;
+    color: #15803D;
+    border: 1px solid #BBF7D0;
+}
+
+.nb-plan-modal-commitment {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #ECFDF5;
+    color: #047857;
+    font-size: 0.84rem;
+    font-weight: 650;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid #A7F3D0;
+}
+
+.nb-plan-modal-content {
+    padding: 1.5rem 2rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.nb-plan-overview-card {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    padding: 14px 18px;
+}
+
+/* Day Tabs Row */
+.nb-day-tabs-row {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 4px 2px 8px;
+    scrollbar-width: none;
+}
+.nb-day-tabs-row::-webkit-scrollbar { display: none; }
+
+.nb-day-tab-btn {
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    border: 1.5px solid #E2E8F0;
+    color: #475569;
+    font-size: 0.84rem;
+    font-weight: 750;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+}
+
+.nb-day-tab-btn:hover {
+    border-color: #10B981;
+    color: #065F46;
+    background: #F0FDF4;
+}
+
+.nb-day-tab-btn.active {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    color: #FFFFFF;
+    border-color: #059669;
+    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28);
+}
+
+/* Daily Meals Schedule Card */
+.nb-day-schedule-card {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 20px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Interactive Meal Card */
+.nb-plan-meal-card {
+    background: #FFFFFF;
+    border: 1px solid #F1F5F9;
+    border-radius: 16px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    text-decoration: none;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+}
+
+.nb-plan-meal-card:hover {
+    transform: translateY(-2px);
+    border-color: #A7F3D0;
+    box-shadow: 0 8px 20px rgba(5, 150, 105, 0.12);
+}
+
+.nb-plan-meal-thumb-wrap {
+    width: 54px;
+    height: 54px;
+    border-radius: 12px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: #E2E8F0;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+
+.nb-plan-meal-thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.nb-plan-meal-card:hover .nb-plan-meal-thumb {
+    transform: scale(1.08);
+}
+
+.nb-plan-meal-info,
+.nb-plan-meal-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.nb-plan-meal-header-row,
+.nb-plan-meal-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+}
+
+.nb-meal-type-badge {
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+}
+
+.nb-meal-type-badge.breakfast {
+    background: #FEF3C7;
+    color: #B45309;
+    border: 1px solid #FDE68A;
+}
+.nb-meal-type-badge.lunch {
+    background: #EFF6FF;
+    color: #1D4ED8;
+    border: 1px solid #BFDBFE;
+}
+.nb-meal-type-badge.dinner {
+    background: #ECFDF5;
+    color: #065F46;
+    border: 1px solid #A7F3D0;
+}
+.nb-meal-type-badge.snack {
+    background: #F3E8FF;
+    color: #7E22CE;
+    border: 1px solid #E9D5FF;
+}
+
+.nb-plan-meal-name {
+    font-size: 0.95rem;
+    font-weight: 750;
+    color: #0F172A;
+    transition: color 0.2s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.nb-plan-meal-card:hover .nb-plan-meal-name {
+    color: #059669;
+}
+
+.nb-plan-meal-macro {
+    font-size: 0.8rem;
+    color: #64748B;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.nb-plan-meal-action {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #94A3B8;
+    font-size: 0.82rem;
+    font-weight: 650;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+}
+
+.nb-plan-meal-card:hover .nb-plan-meal-action {
+    color: #059669;
+}
+
+.nb-plan-meal-action .nb-plan-view-hint {
+    display: none;
+}
+@media (min-width: 520px) {
+    .nb-plan-meal-action .nb-plan-view-hint {
+        display: inline-block;
+    }
+}
+
+.nb-plan-view-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #F1F5F9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    color: #64748B;
+    transition: all 0.2s ease;
+}
+
+.nb-plan-meal-card:hover .nb-plan-view-icon {
+    background: #ECFDF5;
+    color: #059669;
+    transform: translateX(3px);
+}
+
+/* Modal Footer Bento */
+.nb-plan-modal-footer {
+    padding: 1.35rem 2rem;
+    border-top: 1px solid #F1F5F9;
+    background: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.nb-plan-modal-footer-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.nb-plan-modal-footer-macro {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #EA580C;
+    background: #FFF7ED;
+    border: 1px solid #FFEDD5;
+    padding: 2px 10px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 2px;
+    width: fit-content;
+}
+
+.nb-plan-modal-footer-price {
+    font-size: 1.65rem;
+    font-weight: 900;
+    color: #047857;
+    letter-spacing: -0.5px;
+}
+
+.nb-btn-plan-order-large {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 28px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    border: none;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(5, 150, 105, 0.35);
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nb-btn-plan-order-large:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(5, 150, 105, 0.45);
+    background: linear-gradient(135deg, #047857 0%, #064E3B 100%);
+}
+
+/* 6. RESPONSIVE DESIGN */
+@media (max-width: 768px) {
+    .nb-plan-hero {
+        padding: 6rem 1rem 3.5rem;
+    }
+    .nb-plan-hero-title {
+        font-size: 2rem;
+    }
+    .nb-plans-filter-wrap {
+        margin-top: -24px;
+        padding: 0 16px;
+    }
+    .nb-plans-grid {
+        grid-template-columns: 1fr;
+    }
+    .nb-plan-modal-footer {
+        flex-direction: column;
+        gap: 12px;
+    }
+    .nb-plan-modal-footer button {
+        width: 100%;
+    }
+}

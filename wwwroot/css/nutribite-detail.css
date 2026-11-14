@@ -1,0 +1,1171 @@
+/* ==========================================================================
+   NUTRIBITE FOOD DETAIL PAGE - MODERN HEALTH-TECH PRODUCT SHOWCASE
+   ========================================================================== */
+
+/* Main Container */
+.nb-detail-page {
+    background-color: #F8FAFC;
+    min-height: calc(100vh - 72px);
+    padding: 1.5rem 0 5rem;
+}
+
+/* Breadcrumb Navigation */
+.nb-breadcrumb-wrap {
+    max-width: 1240px;
+    margin: 0 auto 1.5rem;
+    padding: 0 1.5rem;
+}
+
+.nb-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.88rem;
+    color: #64748B;
+}
+
+.nb-breadcrumb a {
+    color: #64748B;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.nb-breadcrumb a:hover {
+    color: #059669;
+}
+
+.nb-breadcrumb i {
+    font-size: 0.72rem;
+    color: #94A3B8;
+}
+
+.nb-breadcrumb span.current {
+    color: #0F172A;
+    font-weight: 700;
+}
+
+/* ==========================================================================
+   SECTION 1: PRODUCT SHOWCASE GRID (Cân đối 2 Cột)
+   ========================================================================== */
+.nb-product-showcase {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+    align-items: start;
+}
+
+@media (min-width: 992px) {
+    .nb-product-showcase {
+        grid-template-columns: 1fr 1.08fr;
+        gap: 3.5rem;
+    }
+}
+
+/* CỘT HÌNH ẢNH (BÊN TRÁI): Tỷ lệ vuông 1:1, Viền kính mỏng & Bóng đổ đa tầng */
+.nb-product-media-column {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: sticky;
+    top: 90px;
+}
+
+.nb-product-media-card {
+    position: relative;
+    border-radius: 24px;
+    overflow: hidden;
+    background: #FFFFFF;
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 25px 50px -12px rgba(15, 23, 42, 0.14);
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: box-shadow 0.35s ease, border-color 0.35s ease, transform 0.35s ease;
+}
+
+.nb-product-media-card:hover {
+    box-shadow: 0 16px 35px -5px rgba(15, 23, 42, 0.1), 0 30px 60px -12px rgba(15, 23, 42, 0.18);
+    border-color: #CBD5E1;
+}
+
+.nb-product-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nb-product-media-card:hover .nb-product-img {
+    transform: scale(1.05);
+}
+
+/* Floating Badges Trên Ảnh */
+.nb-media-badge-left {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    background: rgba(15, 23, 42, 0.78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #FFAA33;
+    font-size: 0.88rem;
+    font-weight: 800;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    z-index: 2;
+}
+
+.nb-media-badge-right {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    background: rgba(16, 185, 129, 0.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #FFFFFF;
+    font-size: 0.84rem;
+    font-weight: 750;
+    padding: 8px 16px;
+    border-radius: 999px;
+    box-shadow: 0 6px 18px rgba(16, 185, 129, 0.3);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    z-index: 2;
+}
+
+/* 3 Cam kết nhỏ dạng Pill Badge nằm ngang bên dưới ảnh chính */
+.nb-media-commitments {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+@media (max-width: 520px) {
+    .nb-media-commitments {
+        grid-template-columns: 1fr;
+    }
+}
+
+.nb-commit-pill {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 999px;
+    padding: 10px 12px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #334155;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    text-align: center;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    white-space: nowrap;
+}
+
+.nb-commit-pill:hover {
+    border-color: #10B981;
+    color: #047857;
+    background: #F0FDF4;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(16, 185, 129, 0.14);
+}
+
+.nb-commit-pill .pill-icon {
+    font-size: 0.95rem;
+}
+
+/* ==========================================================================
+   CỘT THÔNG TIN & WIDGET DINH DƯỠNG (BÊN PHẢI)
+   ========================================================================== */
+.nb-product-info-col {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Meta Row: Category Badge + Mục tiêu Badge */
+.nb-detail-header-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 0.85rem;
+}
+
+.nb-detail-category-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #ECFDF5;
+    color: #047857;
+    border: 1px solid #A7F3D0;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 999px;
+}
+
+.nb-goal-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 6px 14px;
+    border-radius: 999px;
+    letter-spacing: 0.3px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+}
+
+.nb-goal-badge.goal-protein {
+    background: #EFF6FF;
+    color: #1D4ED8;
+    border: 1px solid #BFDBFE;
+}
+
+.nb-goal-badge.goal-deficit {
+    background: #FFF7ED;
+    color: #C2410C;
+    border: 1px solid #FFEDD5;
+}
+
+.nb-goal-badge.goal-balance {
+    background: #F0FDF4;
+    color: #15803D;
+    border: 1px solid #BBF7D0;
+}
+
+/* Tên món ăn: Chữ to bản, đậm nét */
+.nb-product-name {
+    font-size: 2.25rem;
+    font-weight: 850;
+    color: #0F172A;
+    line-height: 1.25;
+    margin: 0 0 0.85rem;
+    letter-spacing: -0.5px;
+}
+
+@media (min-width: 768px) {
+    .nb-product-name {
+        font-size: 2.45rem;
+    }
+}
+
+/* Rating Row */
+.nb-product-rating-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1.15rem;
+}
+
+.nb-stars {
+    color: #F59E0B;
+    font-size: 1rem;
+    letter-spacing: 2px;
+}
+
+.nb-rating-score {
+    font-size: 0.92rem;
+    font-weight: 750;
+    color: #0F172A;
+}
+
+.nb-rating-reviews {
+    font-size: 0.86rem;
+    color: #64748B;
+}
+
+/* Price Row */
+.nb-product-price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1.15rem;
+    border-bottom: 1px solid #E2E8F0;
+}
+
+.nb-product-price {
+    font-size: 2.15rem;
+    font-weight: 850;
+    color: #047857;
+    letter-spacing: -0.5px;
+}
+
+.nb-product-price-original {
+    font-size: 1.15rem;
+    color: #94A3B8;
+    text-decoration: line-through;
+    font-weight: 500;
+}
+
+.nb-price-discount-tag {
+    background: #FEF2F2;
+    color: #EF4444;
+    border: 1px solid #FECACA;
+    font-size: 0.78rem;
+    font-weight: 750;
+    padding: 3px 8px;
+    border-radius: 6px;
+}
+
+/* Đoạn mô tả chi tiết, kích thích vị giác */
+.nb-product-desc {
+    font-size: 0.98rem;
+    color: #475569;
+    line-height: 1.75;
+    margin: 0 0 1.5rem;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-left: 4px solid #10B981;
+    border-radius: 4px 14px 14px 4px;
+    padding: 14px 18px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.02);
+}
+
+/* ==========================================================================
+   KHỐI NUTRITION FACT CARD LIỀN MẠCH
+   ========================================================================== */
+.nb-macro-showcase-card {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    padding: 20px 20px 18px;
+    margin-bottom: 1.75rem;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    box-sizing: border-box;
+    overflow: visible;
+}
+
+.nb-macro-chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.nb-macro-chart-title {
+    font-size: 0.94rem;
+    font-weight: 800;
+    color: #1E293B;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.nb-macro-chart-total {
+    font-size: 0.96rem;
+    font-weight: 850;
+    color: #EA580C;
+    background: #FFF7ED;
+    border: 1px solid #FFEDD5;
+    padding: 4px 12px;
+    border-radius: 999px;
+}
+
+/* 4 Ô Chỉ Số Bo Góc Màu Sắc Tương Ứng & Cùng Chiều Cao */
+.nb-macro-boxes-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+@media (max-width: 480px) {
+    .nb-macro-boxes-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.nb-macro-stat-box {
+    border-radius: 14px;
+    padding: 12px 6px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 82px;
+    box-sizing: border-box;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.02);
+}
+
+.nb-macro-stat-box:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(15, 23, 42, 0.06);
+}
+
+/* Năng lượng (Kcal - màu cam) */
+.nb-macro-stat-box.box-calo {
+    background: #FFF7ED;
+    border: 1px solid #FED7AA;
+}
+.nb-macro-stat-box.box-calo .nb-macro-stat-label { color: #9A3412; }
+.nb-macro-stat-box.box-calo .nb-macro-stat-val { color: #EA580C; }
+
+/* Protein (Đạm - màu xanh dương) */
+.nb-macro-stat-box.box-p {
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+}
+.nb-macro-stat-box.box-p .nb-macro-stat-label { color: #1E40AF; }
+.nb-macro-stat-box.box-p .nb-macro-stat-val { color: #2563EB; }
+
+/* Carbs (Tinh bột - màu vàng hổ phách) */
+.nb-macro-stat-box.box-c {
+    background: #FEF3C7;
+    border: 1px solid #FDE68A;
+}
+.nb-macro-stat-box.box-c .nb-macro-stat-label { color: #92400E; }
+.nb-macro-stat-box.box-c .nb-macro-stat-val { color: #D97706; }
+
+/* Fat (Chất béo tốt - màu xanh lá) */
+.nb-macro-stat-box.box-f {
+    background: #ECFDF5;
+    border: 1px solid #A7F3D0;
+}
+.nb-macro-stat-box.box-f .nb-macro-stat-label { color: #065F46; }
+.nb-macro-stat-box.box-f .nb-macro-stat-val { color: #059669; }
+
+.nb-macro-stat-label {
+    font-size: 0.72rem;
+    font-weight: 750;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+}
+
+.nb-macro-stat-val {
+    font-size: 1.25rem;
+    font-weight: 850;
+    line-height: 1.2;
+}
+
+.nb-macro-stat-val .unit {
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+/* Thanh Tỷ Lệ Macro Phân Bổ % Đa Sắc Sát Dưới 4 Ô */
+.nb-macro-showcase-card .nb-detail-macro-bar-wrap,
+.nb-macro-showcase-card .nb-macro-bar-wrap {
+    width: 100% !important;
+    height: auto !important;
+    background: transparent !important;
+    overflow: visible !important;
+    display: block !important;
+    margin-top: 14px !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+}
+
+.nb-macro-multi-bar {
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: #E2E8F0;
+    margin-bottom: 10px;
+    display: flex;
+}
+
+.nb-bar-segment-p { background: #3B82F6; height: 100%; transition: width 0.4s ease; }
+.nb-bar-segment-c { background: #F59E0B; height: 100%; transition: width 0.4s ease; }
+.nb-bar-segment-f { background: #10B981; height: 100%; transition: width 0.4s ease; }
+
+.nb-macro-legend {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: #475569;
+    flex-wrap: wrap;
+    padding: 0 2px;
+    line-height: 1.4;
+}
+
+.nb-macro-legend .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.nb-macro-legend .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+.nb-macro-legend .dot-p { background: #3B82F6; }
+.nb-macro-legend .dot-c { background: #F59E0B; }
+.nb-macro-legend .dot-f { background: #10B981; }
+
+/* CỤM MUA HÀNG: Căn chỉnh cùng chiều cao 50px */
+.nb-action-cluster {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    margin-bottom: 1.25rem;
+}
+
+.nb-qty-selector {
+    display: inline-flex;
+    align-items: center;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 14px;
+    background: #FFFFFF;
+    overflow: hidden;
+    height: 50px;
+    box-sizing: border-box;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.nb-qty-btn-dec,
+.nb-qty-btn-inc {
+    width: 44px;
+    height: 100%;
+    border: none;
+    background: transparent;
+    color: #334155;
+    font-size: 1.15rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.nb-qty-btn-dec:hover,
+.nb-qty-btn-inc:hover {
+    background: #F1F5F9;
+    color: #059669;
+}
+
+.nb-qty-input {
+    width: 50px;
+    height: 100%;
+    border: none;
+    background: transparent;
+    text-align: center;
+    font-family: inherit;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #0F172A;
+    outline: none;
+}
+
+/* Nút Thêm Giỏ Hàng Gradient Nhấc Nhẹ Khi Rê Chuột */
+.nb-btn-add-detail {
+    flex: 1;
+    height: 50px;
+    padding: 0 24px;
+    border-radius: 14px;
+    border: none;
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 1.05rem;
+    font-weight: 750;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px -3px rgba(5, 150, 105, 0.35);
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    box-sizing: border-box;
+}
+
+.nb-btn-add-detail:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 25px -4px rgba(5, 150, 105, 0.45);
+    background: linear-gradient(135deg, #047857 0%, #064E3B 100%);
+}
+
+.nb-btn-add-detail:active {
+    transform: translateY(0);
+}
+
+.nb-btn-add-detail:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* ==========================================================================
+   SECTION 2: 2 KHUNG THÔNG TIN PHÍA DƯỚI (EQUAL HEIGHT BENTO CARDS)
+   ========================================================================== */
+.nb-detail-bento-section {
+    max-width: 1240px;
+    margin: 3.5rem auto 0;
+    padding: 0 1.5rem;
+}
+
+.nb-detail-bento-grid,
+.nb-detail-bento-section .nb-bento-grid {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    grid-template-rows: auto !important;
+    gap: 24px !important;
+    align-items: stretch !important;
+}
+
+@media (min-width: 768px) {
+    .nb-detail-bento-grid,
+    .nb-detail-bento-section .nb-bento-grid {
+        grid-template-columns: 1fr 1fr !important;
+        grid-template-rows: auto !important;
+        gap: 24px !important;
+        align-items: stretch !important;
+    }
+}
+
+.bento-info-card,
+.nb-bento-card {
+    background: #FFFFFF !important;
+    border-radius: 20px !important;
+    border: 1px solid #F1F5F9 !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04) !important;
+    padding: 28px !important;
+    min-height: 100% !important;
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    box-sizing: border-box !important;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease !important;
+    overflow: visible !important;
+}
+
+.bento-info-card:hover,
+.nb-bento-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.07) !important;
+    border-color: #E2E8F0 !important;
+}
+
+.nb-bento-card-top {
+    display: flex;
+    flex-direction: column;
+}
+
+.card-header-flex,
+.nb-bento-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 1.35rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #F1F5F9;
+}
+
+.card-header-flex .icon-circle,
+.nb-bento-icon-badge {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.card-header-flex h3,
+.nb-bento-title {
+    font-size: 1.22rem;
+    font-weight: 800;
+    color: #0F172A;
+    margin: 0;
+}
+
+.card-header-flex .sub-text,
+.nb-bento-subtitle {
+    font-size: 0.82rem;
+    color: #64748B;
+    margin-top: 2px;
+    margin-bottom: 0;
+}
+
+.benefit-section,
+.nb-bento-block {
+    margin-bottom: 1.25rem;
+}
+
+.benefit-section:last-child,
+.nb-bento-block:last-child {
+    margin-bottom: 0;
+}
+
+.benefit-section h4,
+.nb-bento-block-title {
+    font-size: 0.92rem;
+    font-weight: 750;
+    color: #1E293B;
+    margin: 0 0 10px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.benefit-section p,
+.nb-bento-text {
+    font-size: 0.92rem;
+    color: #475569;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* Phần 2: Hướng dẫn bảo quản (NẰM TRỌN TRONG CARD) */
+.storage-section,
+.allergen-section,
+.nb-bento-card-bottom {
+    margin-top: 24px;
+    padding-top: 6px;
+}
+
+.storage-section h4 {
+    font-size: 0.92rem;
+    font-weight: 750;
+    color: #1E293B;
+    margin: 0 0 12px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Dãy Tag Nguyên Liệu Tinh Tế (Bỏ icon, nền xanh bạc hà #ECFDF5, viền #A7F3D0, chữ #065F46) */
+.nb-ingredient-tags-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.nb-ingredient-tag {
+    background: #ECFDF5;
+    border: 1px solid #A7F3D0;
+    color: #065F46;
+    font-size: 0.84rem;
+    font-weight: 650;
+    padding: 6px 14px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 3px rgba(16, 185, 129, 0.04);
+    line-height: 1.4;
+}
+
+.nb-ingredient-tag:hover {
+    background: #D1FAE5;
+    border-color: #6EE7B7;
+    color: #064E3B;
+    transform: translateY(-1px);
+}
+
+/* Alert Box: Món Lành Tính (Nền Xanh Mát 🛡️) */
+.nb-allergen-badge-safe {
+    background: #F0FDF4;
+    border: 1px solid #BBF7D0;
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    color: #166534;
+    font-size: 0.88rem;
+    line-height: 1.6;
+}
+
+.nb-allergen-icon-safe {
+    font-size: 1.3rem;
+    line-height: 1;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.nb-allergen-content-safe strong {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 750;
+    color: #15803D;
+    margin-bottom: 2px;
+}
+
+.nb-allergen-content-safe p {
+    margin: 0;
+    color: #166534;
+    line-height: 1.6;
+}
+
+/* Alert Box: Món có thành phần đặc thù (Cam Nhẹ ⚠️) */
+.nb-allergen-badge-warn {
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    color: #92400E;
+    font-size: 0.88rem;
+    line-height: 1.6;
+}
+
+.nb-allergen-icon-warn {
+    font-size: 1.3rem;
+    line-height: 1;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.nb-allergen-content-warn strong {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 750;
+    color: #B45309;
+    margin-bottom: 2px;
+}
+
+.nb-allergen-content-warn p {
+    margin: 0;
+    color: #92400E;
+    line-height: 1.6;
+}
+
+/* Hướng Dẫn Bảo Quản & Thưởng Thức (Khung 2) */
+.storage-grid,
+.nb-guide-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+}
+
+@media (min-width: 600px) {
+    .storage-grid,
+    .nb-guide-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.storage-item,
+.nb-guide-item {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    transition: all 0.2s ease;
+}
+
+.storage-item:hover,
+.nb-guide-item:hover {
+    border-color: #CBD5E1;
+    background: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+.storage-item .icon,
+.nb-guide-icon {
+    font-size: 1.45rem;
+    line-height: 1;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.storage-item strong,
+.nb-guide-text strong {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 750;
+    color: #0F172A;
+    margin-bottom: 3px;
+}
+
+.storage-item p,
+.storage-item span,
+.nb-guide-text span {
+    display: block;
+    font-size: 0.82rem;
+    color: #64748B;
+    line-height: 1.5;
+    margin: 0;
+}
+
+/* ==========================================================================
+   SECTION 3: GỢI Ý MÓN ĂN KÈM BỔ SUNG MACRO
+   ========================================================================== */
+.nb-related-foods-section {
+    max-width: 1240px;
+    margin: 4.5rem auto 0;
+    padding: 0 1.5rem;
+}
+
+.nb-related-header {
+    text-align: center;
+    max-width: 650px;
+    margin: 0 auto 2.5rem;
+}
+
+.nb-related-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #ECFDF5;
+    color: #047857;
+    border: 1px solid #A7F3D0;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 0.75rem;
+}
+
+.nb-related-title {
+    font-size: 1.85rem;
+    font-weight: 850;
+    color: #0F172A;
+    letter-spacing: -0.5px;
+    margin: 0 0 0.5rem;
+}
+
+.nb-related-subtitle {
+    font-size: 0.95rem;
+    color: #64748B;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.nb-related-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+}
+
+@media (min-width: 576px) {
+    .nb-related-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (min-width: 992px) {
+    .nb-related-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+.nb-related-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+}
+
+.nb-related-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 28px -5px rgba(15, 23, 42, 0.1);
+    border-color: #CBD5E1;
+}
+
+.nb-related-media {
+    position: relative;
+    width: 100%;
+    height: 175px;
+    overflow: hidden;
+    background: #F1F5F9;
+}
+
+.nb-related-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+.nb-related-card:hover .nb-related-img {
+    transform: scale(1.06);
+}
+
+.nb-related-badge-calo {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(15, 23, 42, 0.78);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    color: #FFAA33;
+    font-size: 0.75rem;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.nb-related-badge-macro {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(16, 185, 129, 0.92);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    color: #FFFFFF;
+    font-size: 0.72rem;
+    font-weight: 750;
+    padding: 4px 10px;
+    border-radius: 999px;
+}
+
+.nb-related-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.nb-related-name {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #0F172A;
+    margin: 0 0 8px;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.nb-related-name a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.nb-related-name a:hover {
+    color: #059669;
+}
+
+.nb-related-macros {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+.nb-related-macros .macro-tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+}
+
+.nb-related-macros .macro-tag.p { background: #EFF6FF; color: #2563EB; }
+.nb-related-macros .macro-tag.c { background: #FEF3C7; color: #D97706; }
+.nb-related-macros .macro-tag.f { background: #ECFDF5; color: #059669; }
+
+.nb-related-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid #F1F5F9;
+}
+
+.nb-related-price {
+    font-size: 1.08rem;
+    font-weight: 850;
+    color: #047857;
+}
+
+.nb-related-add-btn {
+    border: none;
+    background: #ECFDF5;
+    color: #059669;
+    font-size: 0.82rem;
+    font-weight: 750;
+    padding: 7px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+}
+
+.nb-related-add-btn:hover {
+    background: #059669;
+    color: #FFFFFF;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(5, 150, 105, 0.25);
+}
+
+/* ==========================================================================
+   LOADING & EMPTY STATES
+   ========================================================================== */
+.nb-detail-loading-wrap {
+    text-align: center;
+    padding: 6rem 1.5rem;
+}
+
+.nb-detail-loading-spinner {
+    font-size: 2.5rem;
+    color: #059669;
+    margin-bottom: 1rem;
+}
+
+.nb-detail-empty-box {
+    background: #FFFFFF;
+    border-radius: 20px;
+    border: 1px solid #E2E8F0;
+    max-width: 600px;
+    margin: 4rem auto;
+    padding: 3rem 2rem;
+    text-align: center;
+}
+
+.nb-btn-back-menu {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 1.25rem;
+    padding: 12px 24px;
+    border-radius: 12px;
+    background: #059669;
+    color: #FFFFFF;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 0.2s ease;
+}
+
+.nb-btn-back-menu:hover {
+    background: #047857;
+}

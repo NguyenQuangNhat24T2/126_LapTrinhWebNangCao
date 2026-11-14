@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <script>window.location.replace('profile.html?tab=tdee');</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tính TDEE & Nhu Cầu Dinh Dưỡng Chuẩn Macro - NutriBite</title>
+    <meta name="description" content="Công cụ tính chỉ số TDEE, BMR và tỷ lệ Macro Đạm - Tinh bột - Chất béo chuẩn khoa học Mifflin - St Jeor. Gợi ý thực đơn cá nhân hóa theo mục tiêu vóc dáng.">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/nutribite-home.css?v=3.5">
+    <link rel="stylesheet" href="css/nutribite-nutrition.css?v=2.0">
+</head>
+
+<body>
+    <!-- ======================================================================
+         SECTION 1: HEADER & NAVIGATION (Đồng bộ 100% Navbar chuẩn từ index.html)
+         ====================================================================== -->
+    <header class="nb-navbar" id="nb-navbar">
+        <div class="nb-navbar-container">
+            <!-- Cụm 1: Logo NutriBite. -->
+            <a href="index.html" class="nb-logo" aria-label="NutriBite Home">
+                <div class="nb-logo-badge">
+                    <i class="fa-solid fa-utensils"></i>
+                </div>
+                <div class="nb-logo-text">
+                    <span class="nutri">Nutri</span><span class="bite">Bite</span><span class="dot">.</span>
+                </div>
+            </a>
+
+            <!-- Cụm 2: Menu điều hướng (Active Tính TDEE) -->
+            <nav class="nb-nav-center">
+                <ul class="nb-nav-menu">
+                    <li><a href="index.html" class="nb-nav-link">Trang chủ</a></li>
+                    <li><a href="menu.html" class="nb-nav-link">Thực đơn</a></li>
+                    <li><a href="meal-plans.html" class="nb-nav-link">Gói ăn</a></li>
+                    <li><a href="index.html#nutrition-news" class="nb-nav-link">Góc dinh dưỡng</a></li>
+                </ul>
+            </nav>
+
+            <!-- Cụm 3: Search Pill + Auth Cluster -->
+            <div class="nb-nav-actions">
+                <!-- Quick Search Pill -->
+                <form class="nb-search-pill search-box" id="nb-header-search-form" onsubmit="event.preventDefault(); handleHeaderSearch();" title="Nhấn Enter để tìm trên thực đơn (Ctrl + K)">
+                    <i class="fa-solid fa-magnifying-glass fa fa-search"></i>
+                    <input type="text" id="quick-search-input" placeholder="Tìm món ăn, Kcal..." aria-label="Tìm kiếm món ăn">
+                    <kbd>Ctrl + K</kbd>
+                </form>
+
+                <!-- Auth Buttons -->
+                <div class="nb-auth-group" id="auth-buttons">
+                    <a href="login.html" class="nb-btn-ghost">Đăng nhập</a>
+                    <a href="register.html" class="nb-btn-pill-primary">Đăng ký</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ======================================================================
+         SECTION 2: NUTRITION CALCULATOR MAIN SECTION
+         ====================================================================== -->
+    <main class="nb-calc-page">
+        <!-- Banner Intro -->
+        <section class="nb-calc-hero">
+            <div class="nb-calc-badge">
+                <i class="fa-solid fa-calculator"></i> CÔNG THỨC CHUẨN KHOA HỌC MIFFLIN - ST JEOR
+            </div>
+            <h1 class="nb-calc-title">Tính Nhu Cầu Năng Lượng (TDEE & BMR) 🥗</h1>
+            <p class="nb-calc-desc">
+                Xác định chính xác lượng Calo cơ thể cần mỗi ngày và tỷ lệ Macro Đạm - Tinh bột - Chất béo tối ưu theo mục tiêu hình thể của riêng bạn.
+            </p>
+        </section>
+
+        <!-- 2-Column Calculator Grid -->
+        <div class="nb-calc-grid">
+            <!-- ================= CỘT TRÁI: FORM NHẬP THÔNG SỐ CƠ THỂ ================= -->
+            <section class="nb-calc-card">
+                <div class="nb-card-header">
+                    <div class="nb-card-header-icon">
+                        <i class="fa-solid fa-person"></i>
+                    </div>
+                    <h2 class="nb-card-title">1. Thông Số Cơ Thể Của Bạn</h2>
+                </div>
+
+                <form id="tdee-calc-form" onsubmit="handleCalculateSubmit(event)">
+                    <!-- Giới tính -->
+                    <div class="nb-form-group">
+                        <label class="nb-form-label">Giới tính sinh học</label>
+                        <div class="nb-gender-toggle">
+                            <button type="button" class="nb-gender-btn active" id="btn-gender-male" onclick="setGender('male')">
+                                <span style="font-size:1.25rem;">👨</span>
+                                <span>Nam giới</span>
+                            </button>
+                            <button type="button" class="nb-gender-btn" id="btn-gender-female" onclick="setGender('female')">
+                                <span style="font-size:1.25rem;">👩</span>
+                                <span>Nữ giới</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tuổi -->
+                    <div class="nb-form-group">
+                        <label class="nb-form-label" for="input-age">Tuổi hiện tại</label>
+                        <div class="nb-input-unit-wrap">
+                            <input type="number" class="nb-form-input" id="input-age" value="24" min="12" max="100" required>
+                            <span class="nb-input-unit">Tuổi</span>
+                        </div>
+                    </div>
+
+                    <!-- Chiều cao & Cân nặng -->
+                    <div class="nb-form-row two-cols nb-form-group">
+                        <div>
+                            <label class="nb-form-label" for="input-height">Chiều cao</label>
+                            <div class="nb-input-unit-wrap">
+                                <input type="number" class="nb-form-input" id="input-height" value="170" min="100" max="230" step="0.5" required>
+                                <span class="nb-input-unit">cm</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="nb-form-label" for="input-weight">Cân nặng</label>
+                            <div class="nb-input-unit-wrap">
+                                <input type="number" class="nb-form-input" id="input-weight" value="65" min="30" max="200" step="0.5" required>
+                                <span class="nb-input-unit">kg</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cường độ vận động (5 thẻ lựa chọn) -->
+                    <div class="nb-form-group">
+                        <label class="nb-form-label">Cường độ vận động hàng tuần</label>
+                        <div class="nb-activity-options">
+                            <label class="nb-activity-card active" id="act-card-1.2" onclick="setActivity(1.2)">
+                                <input type="radio" name="activity" value="1.2" class="nb-activity-radio" checked>
+                                <span class="nb-activity-icon">🛋️</span>
+                                <div class="nb-activity-info">
+                                    <div class="nb-activity-title">Ít vận động</div>
+                                    <div class="nb-activity-desc">Dân văn phòng, ngồi nhiều, hầu như không tập thể thao</div>
+                                </div>
+                            </label>
+
+                            <label class="nb-activity-card" id="act-card-1.375" onclick="setActivity(1.375)">
+                                <input type="radio" name="activity" value="1.375" class="nb-activity-radio">
+                                <span class="nb-activity-icon">🚶</span>
+                                <div class="nb-activity-info">
+                                    <div class="nb-activity-title">Vận động nhẹ</div>
+                                    <div class="nb-activity-desc">Đi bộ, tập gym hoặc yoga nhẹ 1 - 3 buổi/tuần</div>
+                                </div>
+                            </label>
+
+                            <label class="nb-activity-card" id="act-card-1.55" onclick="setActivity(1.55)">
+                                <input type="radio" name="activity" value="1.55" class="nb-activity-radio">
+                                <span class="nb-activity-icon">🏃</span>
+                                <div class="nb-activity-info">
+                                    <div class="nb-activity-title">Vận động vừa</div>
+                                    <div class="nb-activity-desc">Tập luyện thể thao đều đặn 3 - 5 buổi/tuần</div>
+                                </div>
+                            </label>
+
+                            <label class="nb-activity-card" id="act-card-1.725" onclick="setActivity(1.725)">
+                                <input type="radio" name="activity" value="1.725" class="nb-activity-radio">
+                                <span class="nb-activity-icon">💪</span>
+                                <div class="nb-activity-info">
+                                    <div class="nb-activity-title">Vận động nặng</div>
+                                    <div class="nb-activity-desc">Tập gym cường độ cao, thể thao nặng 6 - 7 buổi/tuần</div>
+                                </div>
+                            </label>
+
+                            <label class="nb-activity-card" id="act-card-1.9" onclick="setActivity(1.9)">
+                                <input type="radio" name="activity" value="1.9" class="nb-activity-radio">
+                                <span class="nb-activity-icon">⚡</span>
+                                <div class="nb-activity-info">
+                                    <div class="nb-activity-title">Rất nặng</div>
+                                    <div class="nb-activity-desc">Vận động viên chuyên nghiệp / Lao động nặng 2 lần/ngày</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Mục tiêu thể trạng (3 Lựa chọn) -->
+                    <div class="nb-form-group">
+                        <label class="nb-form-label">Mục tiêu hình thể của bạn</label>
+                        <div class="nb-goal-options">
+                            <div class="nb-goal-btn active" id="goal-btn-lose" onclick="setGoal('lose')">
+                                <span class="emoji">🥗</span>
+                                <span class="label">Giảm mỡ</span>
+                                <span style="font-size:0.72rem; color:#047857; margin-top:2px;">-400 Kcal</span>
+                            </div>
+                            <div class="nb-goal-btn" id="goal-btn-maintain" onclick="setGoal('maintain')">
+                                <span class="emoji">⚖️</span>
+                                <span class="label">Duy trì cân</span>
+                                <span style="font-size:0.72rem; color:#64748B; margin-top:2px;">Giữ nguyên</span>
+                            </div>
+                            <div class="nb-goal-btn" id="goal-btn-gain" onclick="setGoal('gain')">
+                                <span class="emoji">💪</span>
+                                <span class="label">Tăng cân / Cơ</span>
+                                <span style="font-size:0.72rem; color:#2563EB; margin-top:2px;">+400 Kcal</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="nb-btn-calc-submit">
+                        <i class="fa-solid fa-sparkles"></i>
+                        <span>Tính Toán Chỉ Số Dinh Dưỡng ✨</span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- ================= CỘT PHẢI: KẾT QUẢ & PHÂN BỔ MACRO ================= -->
+            <section class="nb-calc-results-wrap">
+                <!-- Card 1: Tổng quan Năng lượng Hero Card -->
+                <div class="nb-result-hero-card">
+                    <div class="nb-hero-metric-header">
+                        <span class="nb-hero-badge">
+                            <i class="fa-solid fa-fire-flame-curved"></i> NHU CẦU NĂNG LƯỢNG MỤC TIÊU
+                        </span>
+                        <span style="font-size:0.8rem; color:#A7F3D0; font-weight:600;" id="calc-timestamp">Vừa tính toán</span>
+                    </div>
+
+                    <div class="nb-target-calorie-wrap">
+                        <div class="nb-target-calorie-sub">Mức Calo bạn nên nạp mỗi ngày</div>
+                        <div class="nb-target-calorie-val" id="res-target-cals">
+                            1,850 <span>Kcal</span>
+                        </div>
+                        <div class="nb-target-goal-badge" id="res-goal-badge">
+                            🥗 Thâm hụt 400 Kcal để giảm mỡ an toàn
+                        </div>
+                    </div>
+
+                    <!-- 3 Chỉ số phụ (BMR, TDEE, BMI) -->
+                    <div class="nb-hero-submetrics">
+                        <div class="nb-submetric-box">
+                            <span class="nb-submetric-label">BMR (Cơ bản)</span>
+                            <span class="nb-submetric-val" id="res-bmr-val">1,520</span>
+                            <span style="font-size:0.7rem; color:#D1FAE5;">Kcal/ngày</span>
+                        </div>
+
+                        <div class="nb-submetric-box">
+                            <span class="nb-submetric-label">TDEE (Đốt cháy)</span>
+                            <span class="nb-submetric-val" id="res-tdee-val">2,250</span>
+                            <span style="font-size:0.7rem; color:#D1FAE5;">Kcal/ngày</span>
+                        </div>
+
+                        <div class="nb-submetric-box">
+                            <span class="nb-submetric-label">Chỉ số BMI</span>
+                            <span class="nb-submetric-val" id="res-bmi-val">22.5</span>
+                            <span style="font-size:0.7rem; color:#D1FAE5;" id="res-bmi-status">Bình thường</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Phân bổ Tỷ lệ Macro Đa Sắc -->
+                <div class="nb-macro-card">
+                    <div class="nb-card-header" style="margin-bottom: 0; padding-bottom: 0.85rem;">
+                        <div class="nb-card-header-icon" style="background:#EFF6FF; color:#3B82F6;">
+                            <i class="fa-solid fa-chart-pie" style="color:#3B82F6;"></i>
+                        </div>
+                        <h2 class="nb-card-title">2. Tỷ Lệ Macro Đa Lượng Tối Ưu</h2>
+                    </div>
+
+                    <!-- Macro Progress Bar 3 Màu -->
+                    <div class="nb-macro-progress-bar" id="res-macro-bar" title="Protein 30% | Carbs 45% | Fat 25%">
+                        <div class="nb-macro-bar-p" id="res-bar-p" style="width: 30%;"></div>
+                        <div class="nb-macro-bar-c" id="res-bar-c" style="width: 45%;"></div>
+                        <div class="nb-macro-bar-f" id="res-bar-f" style="width: 25%;"></div>
+                    </div>
+
+                    <!-- 3 Khung Macro (Đạm, Tinh bột, Béo) -->
+                    <div class="nb-macro-three-cols">
+                        <div class="nb-macro-col-card col-p">
+                            <div class="nb-macro-col-header">
+                                <span>🥩</span>
+                                <span>Protein (30%)</span>
+                            </div>
+                            <div class="nb-macro-col-grams" id="res-macro-p-grams">139g</div>
+                            <div class="nb-macro-col-cals" id="res-macro-p-cals">555 Kcal</div>
+                        </div>
+
+                        <div class="nb-macro-col-card col-c">
+                            <div class="nb-macro-col-header">
+                                <span>🍞</span>
+                                <span>Carbs (45%)</span>
+                            </div>
+                            <div class="nb-macro-col-grams" id="res-macro-c-grams">208g</div>
+                            <div class="nb-macro-col-cals" id="res-macro-c-cals">833 Kcal</div>
+                        </div>
+
+                        <div class="nb-macro-col-card col-f">
+                            <div class="nb-macro-col-header">
+                                <span>🥑</span>
+                                <span>Fat (25%)</span>
+                            </div>
+                            <div class="nb-macro-col-grams" id="res-macro-f-grams">51g</div>
+                            <div class="nb-macro-col-cals" id="res-macro-f-cals">463 Kcal</div>
+                        </div>
+                    </div>
+
+                    <!-- Nút Hành Động (Khám phá thực đơn & Lưu hồ sơ) -->
+                    <div class="nb-calc-action-buttons">
+                        <a href="menu.html" class="nb-btn-explore-menu" id="btn-explore-menu-link">
+                            <span>Khám phá Thực đơn mức Calo này</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+
+                        <button type="button" class="nb-btn-save-profile" id="btn-save-profile" onclick="handleSaveProfileClick()">
+                            <i class="fa-regular fa-bookmark" style="color: #059669;"></i>
+                            <span>Lưu vào Hồ sơ</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- ======================================================================
+         SECTION 3: AUTH PROMPT MODAL (Hiển thị khi khách chưa đăng nhập bấm Lưu)
+         ====================================================================== -->
+    <div class="nb-auth-modal-backdrop" id="auth-prompt-modal">
+        <div class="nb-auth-modal-box">
+            <div class="nb-auth-modal-icon">
+                <i class="fa-solid fa-user-lock"></i>
+            </div>
+            <h3 class="nb-auth-modal-title">Đăng Nhập Để Lưu Hồ Sơ</h3>
+            <p class="nb-auth-modal-desc">
+                Hồ sơ dinh dưỡng TDEE và mục tiêu Macro sẽ được lưu vào tài khoản của bạn để đồng bộ khi đặt thực đơn và theo dõi tiến độ vóc dáng.
+            </p>
+            <div class="nb-auth-modal-actions">
+                <a href="login.html?redirect=nutrition.html" class="nb-btn-modal-login">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>Đăng nhập ngay</span>
+                </a>
+                <button type="button" class="nb-btn-modal-close" onclick="closeAuthModal()">
+                    Để sau
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         SECTION 4: MEGA FOOTER (Đồng bộ 100% toàn hệ thống NutriBite)
+         ====================================================================== -->
+    <footer class="nb-mega-footer">
+        <div class="nb-container">
+            <div class="nb-footer-grid">
+                <!-- Col 1: Brand & Philosophy -->
+                <div class="nb-footer-col">
+                    <div class="nb-logo-text" style="font-size: 2.1rem; color: #fff;">
+                        <span>Nutri</span><span class="bite" style="color: var(--nb-primary);">Bite</span><span class="dot" style="color: var(--nb-accent);">.</span>
+                    </div>
+                    <p class="nb-footer-brand-desc">
+                        Nền tảng ẩm thực cá nhân hóa theo Macro & Calo số 1 tại Việt Nam. Đồng hành cùng vóc dáng, sức khỏe và sự nghiệp của bạn mỗi ngày.
+                    </p>
+
+                    <!-- Certification Badges -->
+                    <div class="nb-cert-badges">
+                        <span class="nb-cert-badge"><i class="fa-solid fa-shield-halved"></i> GlobalGAP Certified</span>
+                        <span class="nb-cert-badge"><i class="fa-solid fa-check"></i> ISO 22000</span>
+                        <span class="nb-cert-badge"><i class="fa-solid fa-leaf"></i> 100% Eco Packaging</span>
+                    </div>
+
+                    <!-- Social Media Links -->
+                    <div class="nb-social-links">
+                        <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="nb-social-btn" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="nb-social-btn" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" class="nb-social-btn" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+                        <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="nb-social-btn" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                    </div>
+                </div>
+
+                <!-- Col 2: Thực đơn chuyên sâu -->
+                <div class="nb-footer-col">
+                    <h4>Thực đơn Dinh dưỡng</h4>
+                    <ul>
+                        <li><a href="meal-plans.html?goal=giam-can">Gói ăn Giảm mỡ (Deficit)</a></li>
+                        <li><a href="meal-plans.html?goal=tang-co">Gói ăn Tăng cơ (High Protein)</a></li>
+                        <li><a href="menu.html?category=eat-clean">Thực đơn Eat Clean & Vegan</a></li>
+                        <li><a href="meal-plans.html?goal=can-bang">Dinh dưỡng Cân bằng chuyển hóa</a></li>
+                        <li><a href="menu.html">Tất cả món ăn chuẩn Macro</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 3: Về NutriBite & Hỗ trợ -->
+                <div class="nb-footer-col">
+                    <h4>Về NutriBite & Hỗ trợ</h4>
+                    <ul>
+                        <li><a href="policy.html?tab=macro">Quy chuẩn định lượng Macro</a></li>
+                        <li><a href="index.html#our-chefs">Đội ngũ Chuyên gia & Đầu bếp</a></li>
+                        <li><a href="profile.html?tab=tdee">Công cụ tính TDEE / BMI</a></li>
+                        <li><a href="policy.html?tab=safety">Quy chuẩn An toàn Thực phẩm</a></li>
+                        <li><a href="policy.html?tab=faq">Câu hỏi thường gặp (FAQ)</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 4: Newsletter -->
+                <div class="nb-footer-col">
+                    <h4>Đăng ký Nhận Cẩm nang</h4>
+                    <p style="font-size: 0.92rem; margin: 0 0 1rem; color: #94A3B8;">
+                        Nhận ngay cẩm nang dinh dưỡng 7 ngày chuẩn Macro và mã ưu đãi 20% cho đơn đầu tiên.
+                    </p>
+
+                    <form class="nb-newsletter-form" onsubmit="event.preventDefault(); showToast('Cảm ơn bạn đã đăng ký! Thực đơn đã được gửi vào email.', 'success'); this.reset();">
+                        <div class="nb-newsletter-input-wrap">
+                            <input type="email" class="nb-newsletter-input" placeholder="Nhập email của bạn..." required>
+                        </div>
+                        <button type="submit" class="nb-newsletter-btn">
+                            Nhận thực đơn miễn phí <i class="fa-solid fa-paper-plane" style="margin-left: 6px;"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Bottom Copyright Bar -->
+            <div class="nb-footer-bottom">
+                <p>&copy; 2026 NutriBite Platform. Tất cả quyền được bảo lưu.</p>
+                <div style="display: flex; gap: 1.5rem;">
+                    <a href="policy.html?tab=terms">Điều khoản sử dụng</a>
+                    <a href="policy.html?tab=privacy">Chính sách bảo mật</a>
+                    <a href="policy.html?tab=safety">Quy chuẩn an toàn thực phẩm</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/app.js?v=2.4"></script>
+    <script>
+        // State variables
+        let selectedGender = 'male';       // 'male' or 'female'
+        let selectedActivity = 1.2;        // 1.2, 1.375, 1.55, 1.725, 1.9
+        let selectedGoal = 'lose';          // 'lose', 'maintain', 'gain'
+        let calculatedMetrics = null;
+
+        // On DOM Load
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check auth to render header buttons (cart icon & avatar if logged in)
+            if (typeof checkAuth === 'function') {
+                checkAuth();
+            }
+            if (typeof updateCartCount === 'function') {
+                updateCartCount();
+            }
+
+            // Restore saved profile from localStorage if exists
+            restoreSavedProfileIfExists();
+
+            // Run initial calculation with current form values
+            runCalculation();
+        });
+
+        // Toggle Gender
+        function setGender(gender) {
+            selectedGender = gender;
+            document.getElementById('btn-gender-male')?.classList.toggle('active', gender === 'male');
+            document.getElementById('btn-gender-female')?.classList.toggle('active', gender === 'female');
+            runCalculation();
+        }
+
+        // Toggle Activity Level
+        function setActivity(level) {
+            selectedActivity = level;
+            const levels = [1.2, 1.375, 1.55, 1.725, 1.9];
+            levels.forEach(lvl => {
+                const card = document.getElementById(`act-card-${lvl}`);
+                if (card) {
+                    const isSelected = (lvl === level);
+                    card.classList.toggle('active', isSelected);
+                    const radio = card.querySelector('input[type="radio"]');
+                    if (radio) radio.checked = isSelected;
+                }
+            });
+            runCalculation();
+        }
+
+        // Toggle Goal
+        function setGoal(goal) {
+            selectedGoal = goal;
+            ['lose', 'maintain', 'gain'].forEach(g => {
+                document.getElementById(`goal-btn-${g}`)?.classList.toggle('active', g === goal);
+            });
+            runCalculation();
+        }
+
+        // Submit Calculate Handler
+        function handleCalculateSubmit(e) {
+            e.preventDefault();
+            runCalculation();
+            if (typeof showToast === 'function') {
+                showToast('Đã tính toán xong chỉ số dinh dưỡng mới của bạn! ✨', 'success');
+            }
+        }
+
+        // Scientific Mifflin - St Jeor Calculation Logic
+        function runCalculation() {
+            const ageInput = document.getElementById('input-age');
+            const heightInput = document.getElementById('input-height');
+            const weightInput = document.getElementById('input-weight');
+
+            const age = Math.max(10, Math.min(100, parseInt(ageInput?.value || '24', 10)));
+            const height = Math.max(80, Math.min(230, parseFloat(heightInput?.value || '170')));
+            const weight = Math.max(30, Math.min(200, parseFloat(weightInput?.value || '65')));
+
+            // 1. Calculate BMR (Mifflin - St Jeor)
+            // Nam: 10 * W + 6.25 * H - 5 * A + 5
+            // Nữ: 10 * W + 6.25 * H - 5 * A - 161
+            let bmr = (10 * weight) + (6.25 * height) - (5 * age);
+            if (selectedGender === 'male') {
+                bmr += 5;
+            } else {
+                bmr -= 161;
+            }
+            bmr = Math.round(bmr);
+
+            // 2. Calculate TDEE
+            const tdee = Math.round(bmr * selectedActivity);
+
+            // 3. Target Calories based on Goal
+            let targetCals = tdee;
+            let goalBadgeText = '⚖️ Duy trì cân đối vóc dáng hiện tại';
+
+            if (selectedGoal === 'lose') {
+                targetCals = Math.max(1200, tdee - 400); // Thâm hụt 400 Kcal
+                goalBadgeText = '🥗 Thâm hụt 400 Kcal để giảm mỡ khoa học';
+            } else if (selectedGoal === 'gain') {
+                targetCals = tdee + 400; // Thặng dư 400 Kcal
+                goalBadgeText = '💪 Thặng dư 400 Kcal để phát triển khối cơ';
+            }
+
+            // 4. BMI calculation
+            const heightM = height / 100;
+            const bmi = parseFloat((weight / (heightM * heightM)).toFixed(1));
+            let bmiStatus = 'Bình thường';
+            if (bmi < 18.5) bmiStatus = 'Hơi gầy';
+            else if (bmi >= 25 && bmi < 30) bmiStatus = 'Hơi thừa cân';
+            else if (bmi >= 30) bmiStatus = 'Thừa cân';
+
+            // 5. Macro Distribution (30% Protein, 45% Carbs, 25% Fat)
+            // Protein: 4 Kcal / g
+            // Carbs: 4 Kcal / g
+            // Fat: 9 Kcal / g
+            const pCals = Math.round(targetCals * 0.30);
+            const cCals = Math.round(targetCals * 0.45);
+            const fCals = Math.round(targetCals * 0.25);
+
+            const pGrams = Math.round(pCals / 4);
+            const cGrams = Math.round(cCals / 4);
+            const fGrams = Math.round(fCals / 9);
+
+            calculatedMetrics = {
+                gender: selectedGender,
+                age,
+                height,
+                weight,
+                activity: selectedActivity,
+                goal: selectedGoal,
+                bmr,
+                tdee,
+                targetCals,
+                bmi,
+                pGrams,
+                cGrams,
+                fGrams,
+                pCals,
+                cCals,
+                fCals
+            };
+
+            // Update UI
+            updateResultsUI(calculatedMetrics, goalBadgeText, bmiStatus);
+        }
+
+        // Render Results on UI
+        function updateResultsUI(data, goalBadgeText, bmiStatus) {
+            document.getElementById('res-target-cals').innerHTML = `${data.targetCals.toLocaleString('vi-VN')} <span>Kcal</span>`;
+            document.getElementById('res-goal-badge').innerText = goalBadgeText;
+            document.getElementById('res-bmr-val').innerText = data.bmr.toLocaleString('vi-VN');
+            document.getElementById('res-tdee-val').innerText = data.tdee.toLocaleString('vi-VN');
+            document.getElementById('res-bmi-val').innerText = data.bmi;
+            document.getElementById('res-bmi-status').innerText = bmiStatus;
+
+            // Macro detail values
+            document.getElementById('res-macro-p-grams').innerText = `${data.pGrams}g`;
+            document.getElementById('res-macro-p-cals').innerText = `${data.pCals} Kcal`;
+
+            document.getElementById('res-macro-c-grams').innerText = `${data.cGrams}g`;
+            document.getElementById('res-macro-c-cals').innerText = `${data.cCals} Kcal`;
+
+            document.getElementById('res-macro-f-grams').innerText = `${data.fGrams}g`;
+            document.getElementById('res-macro-f-cals').innerText = `${data.fCals} Kcal`;
+
+            // Menu Explore Link
+            const menuBtn = document.getElementById('btn-explore-menu-link');
+            if (menuBtn) {
+                menuBtn.href = `menu.html?calo=${data.targetCals}`;
+            }
+
+            // Timestamp
+            const timeEl = document.getElementById('calc-timestamp');
+            if (timeEl) {
+                const now = new Date();
+                timeEl.innerText = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+            }
+        }
+
+        let isSavingProfile = false;
+
+        // Save Profile Logic (Checks Login on Save & Persists into SQL Server)
+        async function handleSaveProfileClick() {
+            if (isSavingProfile) return; // Ngăn spam click
+
+            if (!calculatedMetrics) runCalculation();
+
+            const token = getToken();
+            if (!token) {
+                // Chưa đăng nhập -> Hiện Modal đăng nhập thân thiện
+                openAuthModal();
+                return;
+            }
+
+            const saveBtn = document.getElementById('btn-save-profile');
+            const originalBtnHtml = saveBtn ? saveBtn.innerHTML : '';
+
+            try {
+                isSavingProfile = true;
+                if (saveBtn) {
+                    saveBtn.disabled = true;
+                    saveBtn.style.opacity = '0.7';
+                    saveBtn.style.cursor = 'not-allowed';
+                    saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Đang lưu...</span>';
+                }
+
+                // Map nhãn mục tiêu sang tiếng Việt chuẩn
+                const goalMap = {
+                    'lose': 'Giảm mỡ',
+                    'maintain': 'Duy trì',
+                    'gain': 'Tăng cơ'
+                };
+                const goalName = goalMap[calculatedMetrics.goal] || 'Duy trì';
+                const genderName = calculatedMetrics.gender === 'male' ? 'Nam' : 'Nữ';
+
+                const payload = {
+                    gender: genderName,
+                    age: parseInt(calculatedMetrics.age) || 25,
+                    height: parseFloat(calculatedMetrics.height) || 170,
+                    weight: parseFloat(calculatedMetrics.weight) || 65,
+                    activityLevel: calculatedMetrics.activity.toString(),
+                    goal: goalName,
+                    goalType: calculatedMetrics.goal,
+                    bmi: calculatedMetrics.bmi,
+                    bmr: calculatedMetrics.bmr,
+                    tdee: calculatedMetrics.tdee,
+                    targetCalories: calculatedMetrics.targetCals,
+                    targetProtein: calculatedMetrics.pGrams,
+                    targetCarbs: calculatedMetrics.cGrams,
+                    targetFat: calculatedMetrics.fGrams
+                };
+
+                // Gọi API backend cập nhật vào bảng Users và NutritionProfiles
+                const res = await apiFetch('/Users/update-profile', 'PUT', payload);
+
+                // Đồng bộ cả vào localStorage làm bộ nhớ đệm
+                localStorage.setItem('nb_user_nutrition_profile', JSON.stringify(calculatedMetrics));
+
+                if (typeof showToast === 'function') {
+                    showToast(res?.message || 'Đã lưu thành công hồ sơ dinh dưỡng vào tài khoản của bạn! 🎉', 'success');
+                } else {
+                    alert('Đã lưu thành công hồ sơ dinh dưỡng vào tài khoản của bạn!');
+                }
+            } catch (err) {
+                console.error('Lỗi khi lưu hồ sơ dinh dưỡng:', err);
+                if (typeof showToast === 'function') {
+                    showToast(err.message || 'Không thể lưu hồ sơ dinh dưỡng vào cơ sở dữ liệu. Vui lòng thử lại!', 'error');
+                } else {
+                    alert('Lỗi: ' + (err.message || 'Không thể lưu hồ sơ dinh dưỡng.'));
+                }
+            } finally {
+                isSavingProfile = false;
+                if (saveBtn) {
+                    saveBtn.disabled = false;
+                    saveBtn.style.opacity = '1';
+                    saveBtn.style.cursor = 'pointer';
+                    saveBtn.innerHTML = originalBtnHtml;
+                }
+            }
+        }
+
+        // Restore Saved Profile
+        async function restoreSavedProfileIfExists() {
+            // 1. Phục hồi ngay từ localStorage nếu có để giao diện mượt mà tức thì
+            try {
+                const saved = JSON.parse(localStorage.getItem('nb_user_nutrition_profile') || 'null');
+                if (saved) {
+                    if (saved.gender) setGender(saved.gender);
+                    if (saved.age) {
+                        const el = document.getElementById('input-age');
+                        if (el) el.value = saved.age;
+                    }
+                    if (saved.height) {
+                        const el = document.getElementById('input-height');
+                        if (el) el.value = saved.height;
+                    }
+                    if (saved.weight) {
+                        const el = document.getElementById('input-weight');
+                        if (el) el.value = saved.weight;
+                    }
+                    if (saved.activity) setActivity(saved.activity);
+                    if (saved.goal) setGoal(saved.goal);
+                }
+            } catch (e) {}
+
+            // 2. Nếu đã đăng nhập, nạp dữ liệu chính thức từ CSDL Database về
+            const token = getToken();
+            if (token) {
+                try {
+                    const profileData = await apiFetch('/Profile/nutrition');
+                    if (profileData) {
+                        if (profileData.gender) {
+                            const g = (profileData.gender.toLowerCase() === 'nam' || profileData.gender.toLowerCase() === 'male') ? 'male' : 'female';
+                            setGender(g);
+                        }
+                        if (profileData.age) {
+                            const el = document.getElementById('input-age');
+                            if (el) el.value = profileData.age;
+                        }
+                        if (profileData.height) {
+                            const el = document.getElementById('input-height');
+                            if (el) el.value = profileData.height;
+                        }
+                        if (profileData.weight) {
+                            const el = document.getElementById('input-weight');
+                            if (el) el.value = profileData.weight;
+                        }
+                        if (profileData.activityLevel) {
+                            const actNum = parseFloat(profileData.activityLevel);
+                            if (!isNaN(actNum)) setActivity(actNum);
+                        }
+                        if (profileData.goalType) {
+                            const gt = (profileData.goalType.toLowerCase().includes('giảm') || profileData.goalType === 'lose') ? 'lose' : ((profileData.goalType.toLowerCase().includes('tăng') || profileData.goalType === 'gain') ? 'gain' : 'maintain');
+                            setGoal(gt);
+                        }
+                        runCalculation();
+                    }
+                } catch (e) {
+                    // Bỏ qua lỗi ngầm khi nạp profile ban đầu
+                }
+            }
+        }
+
+        // Auth Modal Controls
+        function openAuthModal() {
+            document.getElementById('auth-prompt-modal')?.classList.add('show');
+        }
+
+        function closeAuthModal() {
+            document.getElementById('auth-prompt-modal')?.classList.remove('show');
+        }
+
+        // Quick Search on Header
+        function handleHeaderSearch() {
+            const input = document.getElementById('quick-search-input');
+            if (input && input.value.trim()) {
+                window.location.href = `menu.html?search=${encodeURIComponent(input.value.trim())}`;
+            }
+        }
+    </script>
+</body>
+
+</html>

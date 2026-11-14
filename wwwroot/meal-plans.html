@@ -1,0 +1,2228 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gói Ăn Định Kỳ Chuẩn Macro - NutriBite | Lộ Trình Sống Khỏe</title>
+
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700;1,800&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Base & Shared Stylesheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/nutribite-home.css?v=3.7">
+    <link rel="stylesheet" href="css/nutribite-plans.css?v=2.5">
+    <link rel="stylesheet" href="css/chat-widget.css?v=2">
+
+    <style id="nb-modal-bento-styles">
+        /* Highlight Glow Animation for URL-targeted Plan */
+        @keyframes planGlowPulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 0 35px 8px rgba(16, 185, 129, 0.45);
+                transform: scale(1.02);
+                border-color: #10B981;
+            }
+            100% {
+                box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+                transform: scale(1);
+            }
+        }
+        .plan-highlight {
+            animation: planGlowPulse 1.8s ease-in-out 3;
+            border-color: #10B981 !important;
+        }
+
+        /* =========================================================
+           CRITICAL BENTO MODAL & MEAL CARDS (Inline to prevent cache)
+           ========================================================= */
+        .nb-plan-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            z-index: 99999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            padding: 16px;
+        }
+        .nb-plan-modal-backdrop.show {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+        .nb-plan-modal-box {
+            background: #FFFFFF;
+            border-radius: 24px;
+            max-width: 720px;
+            width: 100%;
+            max-height: 90vh;
+            overflow: hidden;
+            box-shadow: 0 25px 70px -15px rgba(15, 23, 42, 0.38);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            transform: scale(0.94);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        .nb-plan-modal-backdrop.show .nb-plan-modal-box {
+            transform: scale(1);
+        }
+        .nb-plan-modal-header {
+            padding: 1.4rem 1.8rem 1.1rem;
+            border-bottom: 1px solid #F1F5F9;
+            position: relative;
+            background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+        }
+        .nb-plan-modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #F1F5F9;
+            color: #64748B;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            transition: all 0.2s ease;
+            z-index: 5;
+        }
+        .nb-plan-modal-close:hover {
+            background: #E2E8F0;
+            color: #0F172A;
+            transform: rotate(90deg);
+        }
+        .nb-plan-modal-meta-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+        .nb-plan-modal-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.78rem;
+            font-weight: 750;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+        .nb-plan-modal-badge.badge-goal {
+            background: #EFF6FF;
+            color: #1D4ED8;
+            border: 1px solid #BFDBFE;
+        }
+        .nb-plan-modal-badge.badge-duration {
+            background: #FEF3C7;
+            color: #B45309;
+            border: 1px solid #FDE68A;
+        }
+        .nb-plan-modal-badge.badge-meals {
+            background: #F0FDF4;
+            color: #15803D;
+            border: 1px solid #BBF7D0;
+        }
+        .nb-plan-modal-title {
+            font-size: 1.5rem;
+            font-weight: 850;
+            color: #0F172A;
+            margin: 0 0 0.4rem;
+            letter-spacing: -0.4px;
+            padding-right: 40px;
+        }
+        .nb-plan-modal-commitment {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #ECFDF5;
+            color: #047857;
+            font-size: 0.82rem;
+            font-weight: 650;
+            padding: 4px 12px;
+            border-radius: 999px;
+            border: 1px solid #A7F3D0;
+        }
+        .nb-plan-modal-content {
+            padding: 1.25rem 1.8rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.1rem;
+        }
+        .nb-plan-overview-card {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 14px;
+            padding: 12px 16px;
+        }
+        /* Day Tabs Row */
+        .nb-day-tabs-row {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 4px 2px 8px;
+            scrollbar-width: none;
+        }
+        .nb-day-tabs-row::-webkit-scrollbar { display: none; }
+        .nb-day-tab-btn {
+            padding: 7px 15px;
+            border-radius: 999px;
+            background: #FFFFFF;
+            border: 1.5px solid #E2E8F0;
+            color: #475569;
+            font-size: 0.84rem;
+            font-weight: 750;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+            font-family: inherit;
+        }
+        .nb-day-tab-btn:hover {
+            border-color: #10B981;
+            color: #065F46;
+            background: #F0FDF4;
+        }
+        .nb-day-tab-btn.active {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+            color: #FFFFFF !important;
+            border-color: #059669 !important;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28) !important;
+        }
+        /* Day Schedule Container */
+        .nb-day-schedule-card {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 18px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        /* Meal Item Card */
+        .nb-plan-meal-card {
+            background: #FFFFFF;
+            border: 1.5px solid #F1F5F9;
+            border-radius: 16px;
+            padding: 10px 14px;
+            display: flex !important;
+            align-items: center !important;
+            gap: 14px !important;
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+            transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+        }
+        .nb-plan-meal-card:hover {
+            transform: translateY(-2px);
+            border-color: #A7F3D0 !important;
+            box-shadow: 0 8px 20px rgba(5, 150, 105, 0.12) !important;
+        }
+        .nb-plan-meal-thumb-wrap {
+            width: 54px !important;
+            height: 54px !important;
+            min-width: 54px !important;
+            max-width: 54px !important;
+            border-radius: 12px !important;
+            overflow: hidden !important;
+            flex-shrink: 0 !important;
+            background: #E2E8F0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            display: block !important;
+        }
+        .nb-plan-meal-thumb {
+            width: 54px !important;
+            height: 54px !important;
+            object-fit: cover !important;
+            display: block !important;
+            border-radius: 12px !important;
+            transition: transform 0.3s ease;
+        }
+        .nb-plan-meal-card:hover .nb-plan-meal-thumb {
+            transform: scale(1.08);
+        }
+        .nb-plan-meal-info {
+            flex: 1 !important;
+            min-width: 0 !important;
+        }
+        .nb-plan-meal-header-row {
+            display: flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+            margin-bottom: 4px !important;
+            flex-wrap: wrap !important;
+        }
+        .nb-meal-type-badge {
+            font-size: 0.72rem !important;
+            font-weight: 800 !important;
+            padding: 2px 8px !important;
+            border-radius: 6px !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.3px !important;
+            white-space: nowrap !important;
+            display: inline-block !important;
+        }
+        .nb-meal-type-badge.breakfast {
+            background: #FEF3C7 !important;
+            color: #B45309 !important;
+            border: 1px solid #FDE68A !important;
+        }
+        .nb-meal-type-badge.lunch {
+            background: #EFF6FF !important;
+            color: #1D4ED8 !important;
+            border: 1px solid #BFDBFE !important;
+        }
+        .nb-meal-type-badge.dinner {
+            background: #ECFDF5 !important;
+            color: #065F46 !important;
+            border: 1px solid #A7F3D0 !important;
+        }
+        .nb-meal-type-badge.snack {
+            background: #F3E8FF !important;
+            color: #7E22CE !important;
+            border: 1px solid #E9D5FF !important;
+        }
+        .nb-plan-meal-name {
+            font-size: 0.95rem !important;
+            font-weight: 750 !important;
+            color: #0F172A !important;
+            transition: color 0.2s ease !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+        }
+        .nb-plan-meal-card:hover .nb-plan-meal-name {
+            color: #059669 !important;
+        }
+        .nb-plan-meal-macro {
+            font-size: 0.8rem !important;
+            color: #64748B !important;
+            font-weight: 600 !important;
+            line-height: 1.4 !important;
+        }
+        .nb-plan-meal-action {
+            display: flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+            color: #94A3B8 !important;
+            font-size: 0.82rem !important;
+            font-weight: 650 !important;
+            flex-shrink: 0 !important;
+            transition: all 0.2s ease !important;
+            margin-left: auto !important;
+        }
+        .nb-plan-meal-card:hover .nb-plan-meal-action {
+            color: #059669 !important;
+        }
+        .nb-plan-view-hint {
+            display: inline-block !important;
+        }
+        .nb-plan-view-icon {
+            width: 32px !important;
+            height: 32px !important;
+            border-radius: 50% !important;
+            background: #F1F5F9 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            font-size: 0.85rem !important;
+            color: #64748B !important;
+            transition: all 0.2s ease !important;
+        }
+        .nb-plan-meal-card:hover .nb-plan-view-icon {
+            background: #ECFDF5 !important;
+            color: #059669 !important;
+            transform: translateX(3px) !important;
+        }
+        /* Modal Footer */
+        .nb-plan-modal-footer {
+            padding: 1.25rem 1.8rem;
+            border-top: 1px solid #F1F5F9;
+            background: #FFFFFF;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 16px !important;
+            flex-wrap: wrap !important;
+        }
+        .nb-plan-modal-footer-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .nb-plan-modal-footer-macro {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #EA580C;
+            background: #FFF7ED;
+            border: 1px solid #FFEDD5;
+            padding: 2px 10px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 2px;
+            width: fit-content;
+        }
+        .nb-plan-modal-footer-price {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: #047857;
+            letter-spacing: -0.5px;
+        }
+        .nb-btn-plan-order-large {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 8px !important;
+            padding: 13px 26px !important;
+            border-radius: 14px !important;
+            background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+            border: none !important;
+            color: #FFFFFF !important;
+            font-family: inherit !important;
+            font-size: 0.98rem !important;
+            font-weight: 800 !important;
+            cursor: pointer !important;
+            box-shadow: 0 6px 18px rgba(5, 150, 105, 0.32) !important;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+        }
+        .nb-btn-plan-order-large:hover {
+            transform: translateY(-2px) !important;
+            box-shadow: 0 10px 24px rgba(5, 150, 105, 0.42) !important;
+            background: linear-gradient(135deg, #047857 0%, #064E3B 100%) !important;
+        }
+
+        /* =========================================================
+           BENTO SUBSCRIPTION MODAL STYLES
+           ========================================================= */
+        .nb-sub-modal-box {
+            background: #FFFFFF;
+            border-radius: 24px;
+            max-width: 820px;
+            width: 100%;
+            max-height: 92vh;
+            overflow: hidden;
+            box-shadow: 0 25px 70px -15px rgba(15, 23, 42, 0.42);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            transform: scale(0.95);
+            transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        .nb-plan-modal-backdrop.show .nb-sub-modal-box {
+            transform: scale(1);
+        }
+
+        .nb-sub-modal-header {
+            padding: 1.35rem 1.8rem 1.15rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            position: relative;
+            background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nb-sub-header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .nb-sub-header-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: rgba(16, 185, 129, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            color: #34D399;
+            flex-shrink: 0;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+
+        .nb-sub-header-title {
+            font-size: 1.28rem;
+            font-weight: 850;
+            color: #FFFFFF;
+            margin: 0 0 3px 0;
+            letter-spacing: -0.2px;
+        }
+
+        .nb-sub-header-sub {
+            font-size: 0.82rem;
+            color: #94A3B8;
+            margin: 0;
+        }
+
+        .nb-sub-modal-close-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.12);
+            color: #CBD5E1;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+        .nb-sub-modal-close-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            color: #FFFFFF;
+            transform: rotate(90deg);
+        }
+
+        .nb-sub-modal-body {
+            padding: 1.4rem 1.8rem;
+            overflow-y: auto;
+            background: #F8FAFC;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        /* Bento Grid */
+        .nb-sub-bento-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .nb-sub-bento-col-full {
+            grid-column: span 2;
+        }
+
+        .nb-sub-card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 18px;
+            padding: 1.15rem 1.3rem;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
+            transition: all 0.2s ease;
+        }
+
+        .nb-sub-card:hover {
+            border-color: #CBD5E1;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+        }
+
+        .nb-sub-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+        }
+
+        .nb-sub-card-title {
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: #0F172A;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nb-sub-card-title i {
+            color: #10B981;
+        }
+
+        /* Plan summary info */
+        .nb-sub-plan-name {
+            font-size: 1.18rem;
+            font-weight: 850;
+            color: #0F172A;
+            margin-bottom: 4px;
+        }
+
+        .nb-sub-plan-meta {
+            font-size: 0.82rem;
+            color: #64748B;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Duration selector pills */
+        .nb-sub-duration-pills {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .nb-sub-duration-btn {
+            flex: 1;
+            padding: 9px 12px;
+            border-radius: 12px;
+            border: 1.5px solid #E2E8F0;
+            background: #F8FAFC;
+            color: #334155;
+            font-size: 0.83rem;
+            font-weight: 750;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            font-family: inherit;
+        }
+
+        .nb-sub-duration-btn:hover {
+            border-color: #10B981;
+            background: #F0FDF4;
+            color: #047857;
+        }
+
+        .nb-sub-duration-btn.active {
+            border-color: #10B981;
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            color: #FFFFFF;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+        }
+
+        /* Form inputs inside cards */
+        .nb-sub-field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 0.85rem;
+        }
+        .nb-sub-field-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .nb-sub-label {
+            font-size: 0.82rem;
+            font-weight: 750;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 4px;
+        }
+        .nb-sub-label .req {
+            color: #EF4444;
+        }
+
+        .nb-sub-input, .nb-sub-select, .nb-sub-textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid #CBD5E1;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            font-family: inherit;
+            color: #0F172A;
+            background: #FFFFFF;
+            outline: none;
+            transition: all 0.2s ease;
+            box-sizing: border-box;
+        }
+
+        .nb-sub-input:focus, .nb-sub-select:focus, .nb-sub-textarea:focus {
+            border-color: #10B981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+        }
+
+        .nb-sub-textarea {
+            min-height: 70px;
+            resize: vertical;
+        }
+
+        /* Date preview badge */
+        .nb-sub-date-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: #EFF6FF;
+            border: 1px solid #BFDBFE;
+            color: #1D4ED8;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-top: 6px;
+        }
+
+        /* Payment choices */
+        .nb-sub-payment-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .nb-sub-payment-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border: 1.5px solid #E2E8F0;
+            border-radius: 14px;
+            background: #FFFFFF;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .nb-sub-payment-card:hover {
+            border-color: #10B981;
+            background: #F0FDF4;
+        }
+
+        .nb-sub-payment-card.active {
+            border-color: #10B981;
+            background: #ECFDF5;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15);
+        }
+
+        /* Footer Actions */
+        .nb-sub-modal-footer {
+            padding: 1.25rem 1.8rem;
+            border-top: 1px solid #E2E8F0;
+            background: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .nb-sub-footer-price-box {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .nb-sub-footer-price-label {
+            font-size: 0.74rem;
+            color: #64748B;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .nb-sub-footer-total {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: #059669;
+            letter-spacing: -0.5px;
+        }
+
+        .nb-sub-footer-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nb-sub-btn-cancel {
+            padding: 11px 20px;
+            border-radius: 12px;
+            border: 1px solid #CBD5E1;
+            background: #F8FAFC;
+            color: #475569;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .nb-sub-btn-cancel:hover {
+            background: #E2E8F0;
+            color: #0F172A;
+        }
+
+        .nb-sub-btn-submit {
+            padding: 12px 28px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            border: none;
+            color: #FFFFFF;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.95rem;
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.35);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .nb-sub-btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(16, 185, 129, 0.45);
+        }
+
+        .nb-sub-btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        @media (max-width: 640px) {
+            .nb-sub-bento-grid {
+                grid-template-columns: 1fr;
+            }
+            .nb-sub-bento-col-full {
+                grid-column: span 1;
+            }
+            .nb-sub-payment-options {
+                grid-template-columns: 1fr;
+            }
+            .nb-sub-modal-footer {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .nb-sub-footer-actions {
+                width: 100%;
+            }
+            .nb-sub-btn-submit {
+                flex: 1;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ======================================================================
+         SECTION 1: HEADER & NAVIGATION (Sticky Floating Bar đồng bộ NutriBite)
+         ====================================================================== -->
+    <header class="nb-navbar" id="nb-navbar">
+        <div class="nb-navbar-container">
+            <!-- Cụm 1: Logo "NutriBite." -->
+            <a href="index.html" class="nb-logo" aria-label="NutriBite Home">
+                <div class="nb-logo-badge">
+                    <i class="fa-solid fa-utensils"></i>
+                </div>
+                <div class="nb-logo-text">
+                    <span class="nutri">Nutri</span><span class="bite">Bite</span><span class="dot">.</span>
+                </div>
+            </a>
+
+            <!-- Cụm 2: Menu điều hướng (Active Gói ăn) -->
+            <nav class="nb-nav-center">
+                <ul class="nb-nav-menu">
+                    <li><a href="index.html" class="nb-nav-link">Trang chủ</a></li>
+                    <li><a href="menu.html" class="nb-nav-link">Thực đơn</a></li>
+                    <li><a href="meal-plans.html" class="nb-nav-link active">Gói ăn</a></li>
+                    <li><a href="index.html#nutrition-news" class="nb-nav-link">Góc dinh dưỡng</a></li>
+                </ul>
+            </nav>
+
+            <!-- Cụm 3: Search Pill + Auth Cluster -->
+            <div class="nb-nav-actions">
+                <!-- Quick Search -->
+                <form class="nb-search-pill search-box" id="nb-header-search-form" onsubmit="event.preventDefault(); handleHeaderSearch();" title="Nhấn Enter để tìm trên thực đơn (Ctrl + K)">
+                    <i class="fa-solid fa-magnifying-glass fa fa-search"></i>
+                    <input type="text" id="quick-search-input" placeholder="Tìm món ăn, Kcal..." aria-label="Tìm kiếm món ăn">
+                    <kbd>Ctrl + K</kbd>
+                </form>
+
+                <!-- Auth Buttons Cluster -->
+                <div class="nb-auth-group" id="auth-buttons">
+                    <a href="login.html" class="nb-btn-ghost">Đăng nhập</a>
+                    <a href="register.html" class="nb-btn-pill-primary">Đăng ký</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ======================================================================
+         SECTION 2: MEAL PLANS HERO BANNER
+         ====================================================================== -->
+    <section class="nb-plan-hero">
+        <div class="nb-plan-hero-content">
+            <div class="nb-plan-hero-badge">
+                <span>🍱</span> LỘ TRÌNH DINH DƯỠNG CÁ NHÂN HÓA
+            </div>
+            <h1 class="nb-plan-hero-title">Gói Ăn Định Kỳ Chuẩn Macro</h1>
+            <p class="nb-plan-hero-desc">
+                Tiết kiệm thời gian, đạt mục tiêu vóc dáng nhanh chóng với thực đơn được lên sẵn bởi chuyên gia dinh dưỡng NutriBite. Giao tận nơi nóng hổi mỗi ngày.
+            </p>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 3: FILTER PILLS BAR
+         ====================================================================== -->
+    <div class="nb-plans-filter-wrap">
+        <div class="nb-plans-filter-bar">
+            <!-- Filter Pills -->
+            <div class="nb-plan-pills" id="plan-pills">
+                <button type="button" class="nb-plan-pill-btn active" data-goal="all" onclick="filterPlansByGoal('all', this)">
+                    <i class="fa-solid fa-border-all"></i> Tất cả lộ trình
+                </button>
+                <button type="button" class="nb-plan-pill-btn" data-goal="giam-can" onclick="filterPlansByGoal('giam-can', this)">
+                    <i class="fa-solid fa-fire"></i> Giảm mỡ & Deficit
+                </button>
+                <button type="button" class="nb-plan-pill-btn" data-goal="tang-co" onclick="filterPlansByGoal('tang-co', this)">
+                    <i class="fa-solid fa-dumbbell"></i> Tăng cơ (High Protein)
+                </button>
+                <button type="button" class="nb-plan-pill-btn" data-goal="eat-clean" onclick="filterPlansByGoal('eat-clean', this)">
+                    <i class="fa-solid fa-seedling"></i> Eat Clean & Vegan
+                </button>
+                <button type="button" class="nb-plan-pill-btn" data-goal="can-bang" onclick="filterPlansByGoal('can-bang', this)">
+                    <i class="fa-solid fa-scale-balanced"></i> Cân bằng thể trạng
+                </button>
+                <button type="button" class="nb-plan-pill-btn" data-goal="van-phong" onclick="filterPlansByGoal('van-phong', this)">
+                    <i class="fa-solid fa-briefcase"></i> Healthy Văn Phòng
+                </button>
+            </div>
+
+            <!-- Guarantee Note -->
+            <div class="nb-plan-note-tag">
+                <i class="fa-solid fa-shield-heart"></i>
+                <span>Cam kết cân đối chuẩn Macro 100%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         SECTION 4: PRICING & PLAN BENTO CARDS GRID
+         ====================================================================== -->
+    <main class="nb-plans-section">
+        <div class="nb-plans-grid" id="plans-grid">
+            <!-- Rendered dynamically via loadMealPlans() -->
+            <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 1rem;">
+                <i class="fa-solid fa-spinner fa-spin" style="font-size: 2.5rem; color: var(--nb-primary);"></i>
+                <p style="margin-top: 1rem; color: #64748B; font-weight: 600;">Đang nạp các gói ăn định kỳ NutriBite...</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- ======================================================================
+         SECTION 5: MEAL PLAN DETAIL MODAL (Sample Weekly Menu & Commitment)
+         ====================================================================== -->
+    <div class="nb-plan-modal-backdrop" id="plan-detail-modal" onclick="if(event.target === this) closePlanModal()">
+        <div class="nb-plan-modal-box">
+            <!-- Modal Header -->
+            <div class="nb-plan-modal-header">
+                <button type="button" class="nb-plan-modal-close" onclick="closePlanModal()" aria-label="Đóng">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <div class="nb-plan-modal-meta-row">
+                    <span class="nb-plan-modal-badge badge-goal" id="modal-plan-goal-badge">Giảm cân chuẩn y khoa</span>
+                    <span class="nb-plan-modal-badge badge-duration" id="modal-plan-duration-badge">30 Ngày</span>
+                    <span class="nb-plan-modal-badge badge-meals" id="modal-plan-meals-badge">3 Bữa/ngày</span>
+                </div>
+                <h3 class="nb-plan-modal-title" id="modal-plan-title">Gói Ăn NutriBite</h3>
+                <div class="nb-plan-modal-commitment" id="modal-plan-commitment">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>Cam kết hiệu quả thể trạng</span>
+                </div>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="nb-plan-modal-content">
+                <!-- Description & Overview Bento Card -->
+                <div class="nb-plan-overview-card">
+                    <h4 style="font-size: 0.95rem; font-weight: 800; color: #0F172A; margin-bottom: 6px; display: flex; align-items: center; gap: 8px;">
+                        <i class="fa-solid fa-circle-info" style="color: var(--nb-primary);"></i> Tổng quan lộ trình dinh dưỡng
+                    </h4>
+                    <p style="font-size: 0.88rem; color: #475569; line-height: 1.6;" id="modal-plan-desc">
+                        Mô tả chi tiết gói ăn...
+                    </p>
+                </div>
+
+                <!-- Sample Weekly Menu -->
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+                        <div>
+                            <h4 style="font-size: 1rem; font-weight: 850; color: #0F172A; display: flex; align-items: center; gap: 8px;">
+                                <i class="fa-solid fa-calendar-week" style="color: var(--nb-accent);"></i> Thực đơn mẫu trong tuần
+                            </h4>
+                            <p style="font-size: 0.8rem; color: #64748B; margin: 2px 0 0 0;">Món ăn thật 100% từ danh mục thực phẩm NutriBite Kitchen</p>
+                        </div>
+                        <span style="font-size: 0.78rem; color: #059669; font-weight: 700; background: #ECFDF5; padding: 4px 10px; border-radius: 999px; border: 1px solid #A7F3D0;">
+                            ✨ Nhấn vào món để xem chi tiết
+                        </span>
+                    </div>
+
+                    <!-- Day Tabs -->
+                    <div class="nb-day-tabs-row" id="modal-day-tabs">
+                        <button type="button" class="nb-day-tab-btn active" onclick="switchDayMenu('mon', this)">Thứ 2</button>
+                        <button type="button" class="nb-day-tab-btn" onclick="switchDayMenu('tue', this)">Thứ 3</button>
+                        <button type="button" class="nb-day-tab-btn" onclick="switchDayMenu('wed', this)">Thứ 4</button>
+                        <button type="button" class="nb-day-tab-btn" onclick="switchDayMenu('thu', this)">Thứ 5</button>
+                        <button type="button" class="nb-day-tab-btn" onclick="switchDayMenu('fri', this)">Thứ 6</button>
+                        <button type="button" class="nb-day-tab-btn" onclick="switchDayMenu('sat', this)">Thứ 7</button>
+                        <button type="button" class="nb-day-tab-btn" onclick="switchDayMenu('sun', this)">Chủ Nhật</button>
+                    </div>
+
+                    <!-- Meals Container for Selected Day -->
+                    <div class="nb-day-schedule-card" id="modal-day-schedule">
+                        <!-- Rendered by switchDayMenu() -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="nb-plan-modal-footer">
+                <div class="nb-plan-modal-footer-info">
+                    <div class="nb-plan-modal-footer-macro" id="modal-plan-footer-macro">
+                        ⚡ Trung bình: 1.850 Kcal/ngày
+                    </div>
+                    <div style="font-size: 0.78rem; color: #64748B; font-weight: 600;">Chi phí trọn gói</div>
+                    <div class="nb-plan-modal-footer-price" id="modal-plan-price">
+                        0 đ
+                    </div>
+                </div>
+                <button type="button" class="nb-btn-plan-order-large" id="modal-btn-order" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 26px; border-radius: 14px; background: linear-gradient(135deg, #059669 0%, #047857 100%); border: none; color: #FFFFFF; font-family: inherit; font-size: 0.98rem; font-weight: 800; cursor: pointer; box-shadow: 0 6px 18px rgba(5, 150, 105, 0.32);">
+                    <span>Chọn gói này ngay</span> <i class="fa-solid fa-cart-shopping"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         SECTION 5.2: MODAL THIẾT LẬP & ĐĂNG KÝ GÓI ĂN (Bento Form Modal)
+         ====================================================================== -->
+    <div class="nb-plan-modal-backdrop" id="subscription-modal" onclick="if(event.target === this) closeSubscriptionModal()">
+        <div class="nb-sub-modal-box">
+            <!-- Modal Header -->
+            <div class="nb-sub-modal-header">
+                <div class="nb-sub-header-left">
+                    <div class="nb-sub-header-icon">
+                        <i class="fa-solid fa-calendar-check"></i>
+                    </div>
+                    <div>
+                        <h3 class="nb-sub-header-title">Thiết Lập & Đăng Ký Gói Ăn</h3>
+                        <p class="nb-sub-header-sub">Cá nhân hóa lịch trình nhận món, khung giờ các bữa ăn và thông tin giao nhận định kỳ.</p>
+                    </div>
+                </div>
+                <button type="button" class="nb-sub-modal-close-btn" onclick="closeSubscriptionModal()" aria-label="Đóng">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body (Bento Layout) -->
+            <form class="nb-sub-modal-body" id="sub-registration-form" onsubmit="handleSubscriptionFormSubmit(event)">
+                <div class="nb-sub-bento-grid">
+                    <!-- Bento 1: Thông tin gói ăn đang chọn (Full col) -->
+                    <div class="nb-sub-card nb-sub-bento-col-full">
+                        <div class="nb-sub-card-header">
+                            <span class="nb-sub-card-title"><i class="fa-solid fa-utensils"></i> Thông Tin Gói Ăn Đang Chọn</span>
+                            <span id="sub-plan-badge" class="nb-plan-modal-badge badge-goal">🎯 Chuẩn Macro</span>
+                        </div>
+                        <div class="nb-sub-plan-row">
+                            <div>
+                                <div class="nb-sub-plan-name" id="sub-plan-name">Gói Cân Bằng Dinh Dưỡng</div>
+                                <div class="nb-sub-plan-meta">
+                                    <span id="sub-plan-cals">⚡ ~2,000 Kcal/ngày</span>
+                                    <span>•</span>
+                                    <span id="sub-plan-meals">🍱 3 bữa nóng sốt/ngày</span>
+                                    <span>•</span>
+                                    <span style="color: #059669; font-weight: 750;">🛵 Freeship 100% tận nơi</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Duration Selector Pills -->
+                        <div style="margin-top: 14px;">
+                            <label class="nb-sub-label">Chọn thời hạn lộ trình gói ăn <span class="req">*</span>:</label>
+                            <div class="nb-sub-duration-pills">
+                                <button type="button" class="nb-sub-duration-btn active" id="btn-duration-7" onclick="setSubDuration(7)">
+                                    7 Ngày (1 Tuần)
+                                </button>
+                                <button type="button" class="nb-sub-duration-btn" id="btn-duration-14" onclick="setSubDuration(14)">
+                                    14 Ngày (2 Tuần - Giảm 5%)
+                                </button>
+                                <button type="button" class="nb-sub-duration-btn" id="btn-duration-30" onclick="setSubDuration(30)">
+                                    30 Ngày (1 Tháng - Giảm 10%)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bento 2: Ngày bắt đầu lộ trình -->
+                    <div class="nb-sub-card">
+                        <div class="nb-sub-card-header">
+                            <span class="nb-sub-card-title"><i class="fa-solid fa-calendar-day"></i> Ngày Bắt Đầu Lộ Trình <span class="req">*</span></span>
+                        </div>
+                        <div class="nb-sub-field-group">
+                            <label class="nb-sub-label" for="sub-start-date">Giao bữa đầu tiên từ ngày:</label>
+                            <input type="date" id="sub-start-date" class="nb-sub-input" onchange="onSubStartDateChange()" required>
+                            <div class="nb-sub-date-badge" id="sub-end-date-preview">
+                                <i class="fa-regular fa-clock"></i> <span>Đang tính ngày kết thúc...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bento 3: Phương thức thanh toán -->
+                    <div class="nb-sub-card">
+                        <div class="nb-sub-card-header">
+                            <span class="nb-sub-card-title"><i class="fa-solid fa-credit-card"></i> Phương Thức Thanh Toán <span class="req">*</span></span>
+                        </div>
+                        <div class="nb-sub-payment-options">
+                            <div class="nb-sub-payment-card active" id="pay-card-qr" onclick="setSubPayment('QR')">
+                                <i class="fa-solid fa-qrcode" style="font-size: 1.5rem; color: #059669;"></i>
+                                <div>
+                                    <strong style="display:block; font-size:0.86rem; color:#0F172A;">Chuyển khoản QR</strong>
+                                    <span style="font-size:0.75rem; color:#64748B;">VietQR / MoMo nhanh</span>
+                                </div>
+                            </div>
+                            <div class="nb-sub-payment-card" id="pay-card-cod" onclick="setSubPayment('COD')">
+                                <i class="fa-solid fa-hand-holding-dollar" style="font-size: 1.5rem; color: #D97706;"></i>
+                                <div>
+                                    <strong style="display:block; font-size:0.86rem; color:#0F172A;">Thanh toán COD</strong>
+                                    <span style="font-size:0.75rem; color:#64748B;">Khi nhận bữa đầu tiên</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bento 4: Khung giờ nhận món định kỳ mỗi ngày (Full col) -->
+                    <div class="nb-sub-card nb-sub-bento-col-full">
+                        <div class="nb-sub-card-header">
+                            <span class="nb-sub-card-title"><i class="fa-solid fa-clock-rotate-left"></i> Khung Giờ Nhận Món Định Kỳ Mỗi Ngày <span class="req">*</span></span>
+                            <span style="font-size:0.78rem; color:#059669; font-weight:700; background:#ECFDF5; padding:3px 10px; border-radius:999px;">
+                                🛵 Giao nóng sốt đúng giờ
+                            </span>
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px;">
+                            <div>
+                                <label class="nb-sub-label" for="sub-time-breakfast">☀️ Bữa Sáng:</label>
+                                <select id="sub-time-breakfast" class="nb-sub-select">
+                                    <option value="06:00 - 06:30">06:00 - 06:30 (Sáng sớm - Tập gym / Đi làm sớm)</option>
+                                    <option value="06:30 - 07:00">06:30 - 07:00 (Đầu giờ sáng)</option>
+                                    <option value="07:00 - 07:30">07:00 - 07:30 (Giờ cao điểm sáng)</option>
+                                    <option value="07:30 - 08:00" selected>07:30 - 08:00 (Chuẩn giờ văn phòng)</option>
+                                    <option value="08:00 - 08:30">08:00 - 08:30 (Đi làm muộn)</option>
+                                    <option value="Không nhận bữa sáng">Không nhận bữa sáng</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="nb-sub-label" for="sub-time-lunch">🍲 Bữa Trưa:</label>
+                                <select id="sub-time-lunch" class="nb-sub-select">
+                                    <option value="11:00 - 11:30">11:00 - 11:30 (Ăn trưa sớm)</option>
+                                    <option value="11:30 - 12:00" selected>11:30 - 12:00 (Nóng hổi trước giờ nghỉ)</option>
+                                    <option value="12:00 - 12:30">12:00 - 12:30 (Đúng giờ nghỉ trưa)</option>
+                                    <option value="12:30 - 13:00">12:30 - 13:00 (Nghỉ trưa muộn)</option>
+                                    <option value="Không nhận bữa trưa">Không nhận bữa trưa</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="nb-sub-label" for="sub-time-dinner">🥗 Bữa Tối:</label>
+                                <select id="sub-time-dinner" class="nb-sub-select">
+                                    <option value="17:30 - 18:00">17:30 - 18:00 (Ăn tối sớm)</option>
+                                    <option value="18:00 - 18:30" selected>18:00 - 18:30 (Vừa tan sở)</option>
+                                    <option value="18:30 - 19:00">18:30 - 19:00 (Giờ cơm tối tiêu chuẩn)</option>
+                                    <option value="19:00 - 19:30">19:00 - 19:30 (Tối muộn)</option>
+                                    <option value="Không nhận bữa tối">Không nhận bữa tối</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bento 5: Thông tin giao nhận định kỳ (Full col) -->
+                    <div class="nb-sub-card nb-sub-bento-col-full">
+                        <div class="nb-sub-card-header">
+                            <span class="nb-sub-card-title"><i class="fa-solid fa-location-dot"></i> Thông Tin Giao Nhận Định Kỳ <span class="req">*</span></span>
+                            <span style="font-size:0.75rem; color:#64748B;">Tự động điền từ hồ sơ cá nhân</span>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+                            <div>
+                                <label class="nb-sub-label" for="sub-receiver-name">Họ tên người nhận <span class="req">*</span>:</label>
+                                <input type="text" id="sub-receiver-name" class="nb-sub-input" placeholder="Họ và tên..." required>
+                            </div>
+                            <div>
+                                <label class="nb-sub-label" for="sub-receiver-phone">Số điện thoại liên hệ <span class="req">*</span>:</label>
+                                <input type="tel" id="sub-receiver-phone" class="nb-sub-input" placeholder="VD: 0912345678" required>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="nb-sub-label" for="sub-receiver-address">Địa chỉ nhận gói ăn mỗi ngày <span class="req">*</span>:</label>
+                            <input type="text" id="sub-receiver-address" class="nb-sub-input" placeholder="Số nhà, tên đường, phường/xã, quận/huyện..." required>
+                        </div>
+                    </div>
+
+                    <!-- Bento 6: Khẩu vị & Dặn dò cho Bếp (Full col) -->
+                    <div class="nb-sub-card nb-sub-bento-col-full">
+                        <div class="nb-sub-card-header">
+                            <span class="nb-sub-card-title"><i class="fa-solid fa-pepper-hot"></i> Khẩu Vị & Ghi Chú Cho Bếp</span>
+                        </div>
+                        <textarea id="sub-note" class="nb-sub-textarea" placeholder="VD: Ít cay, không ăn ớt chuông, dị ứng hải sản tôm cua, dặn shipper gọi trước 5 phút..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Footer Actions -->
+                <div class="nb-sub-modal-footer">
+                    <div class="nb-sub-footer-price-box">
+                        <span class="nb-sub-footer-price-label">Tổng chi phí lộ trình (Freeship 100%)</span>
+                        <span class="nb-sub-footer-total" id="sub-total-price">1.400.000 đ</span>
+                    </div>
+                    <div class="nb-sub-footer-actions">
+                        <button type="button" class="nb-sub-btn-cancel" onclick="closeSubscriptionModal()">Hủy bỏ</button>
+                        <button type="submit" class="nb-sub-btn-submit" id="btn-submit-sub">
+                            <span>Xác Nhận Đăng Ký Gói Ăn</span> <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         SECTION 6: MEGA FOOTER (Đồng bộ 100% với NutriBite Home)
+         ====================================================================== -->
+    <footer class="nb-mega-footer">
+        <div class="nb-container">
+            <div class="nb-footer-grid">
+                <!-- Col 1: Brand & Philosophy -->
+                <div class="nb-footer-col">
+                    <div class="nb-logo-text" style="font-size: 2.1rem; color: #fff;">
+                        <span>Nutri</span><span class="bite" style="color: var(--nb-primary);">Bite</span><span class="dot" style="color: var(--nb-accent);">.</span>
+                    </div>
+                    <p class="nb-footer-brand-desc">
+                        Nền tảng ẩm thực cá nhân hóa theo Macro & Calo số 1 tại Việt Nam. Đồng hành cùng vóc dáng, sức khỏe và sự nghiệp của bạn mỗi ngày.
+                    </p>
+
+                    <!-- Certification Badges -->
+                    <div class="nb-cert-badges">
+                        <span class="nb-cert-badge"><i class="fa-solid fa-shield-halved"></i> GlobalGAP Certified</span>
+                        <span class="nb-cert-badge"><i class="fa-solid fa-check"></i> ISO 22000</span>
+                        <span class="nb-cert-badge"><i class="fa-solid fa-leaf"></i> 100% Eco Packaging</span>
+                    </div>
+
+                    <!-- Social Media Links -->
+                    <div class="nb-social-links">
+                        <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="nb-social-btn" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="nb-social-btn" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" class="nb-social-btn" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+                        <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="nb-social-btn" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                    </div>
+                </div>
+
+                <!-- Col 2: Thực đơn chuyên sâu -->
+                <div class="nb-footer-col">
+                    <h4>Thực đơn Dinh dưỡng</h4>
+                    <ul>
+                        <li><a href="meal-plans.html?goal=giam-can">Gói ăn Giảm mỡ (Deficit)</a></li>
+                        <li><a href="meal-plans.html?goal=tang-co">Gói ăn Tăng cơ (High Protein)</a></li>
+                        <li><a href="menu.html?category=eat-clean">Thực đơn Eat Clean & Vegan</a></li>
+                        <li><a href="meal-plans.html?goal=can-bang">Dinh dưỡng Cân bằng chuyển hóa</a></li>
+                        <li><a href="menu.html">Tất cả món ăn chuẩn Macro</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 3: Về NutriBite & Hỗ trợ -->
+                <div class="nb-footer-col">
+                    <h4>Về NutriBite & Hỗ trợ</h4>
+                    <ul>
+                        <li><a href="policy.html?tab=macro">Quy chuẩn định lượng Macro</a></li>
+                        <li><a href="index.html#our-chefs">Đội ngũ Chuyên gia & Đầu bếp</a></li>
+                        <li><a href="profile.html?tab=tdee">Công cụ tính TDEE / BMI</a></li>
+                        <li><a href="policy.html?tab=safety">Quy chuẩn An toàn Thực phẩm</a></li>
+                        <li><a href="policy.html?tab=faq">Câu hỏi thường gặp (FAQ)</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 4: Newsletter -->
+                <div class="nb-footer-col">
+                    <h4>Đăng ký Nhận Cẩm nang</h4>
+                    <p style="font-size: 0.92rem; margin: 0 0 1rem; color: #94A3B8;">
+                        Nhận ngay cẩm nang dinh dưỡng 7 ngày chuẩn Macro và mã ưu đãi 20% cho đơn đầu tiên.
+                    </p>
+
+                    <form class="nb-newsletter-form" onsubmit="event.preventDefault(); showToast('Cảm ơn bạn đã đăng ký! Thực đơn đã được gửi vào email.', 'success'); this.reset();">
+                        <div class="nb-newsletter-input-wrap">
+                            <input type="email" class="nb-newsletter-input" placeholder="Nhập email của bạn..." required>
+                        </div>
+                        <button type="submit" class="nb-newsletter-btn">
+                            Nhận thực đơn miễn phí <i class="fa-solid fa-paper-plane" style="margin-left: 6px;"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Bottom Copyright Bar -->
+            <div class="nb-footer-bottom">
+                <p>&copy; 2026 NutriBite Platform. Tất cả quyền được bảo lưu.</p>
+                <div style="display: flex; gap: 1.5rem;">
+                    <a href="policy.html?tab=terms">Điều khoản sử dụng</a>
+                    <a href="policy.html?tab=privacy">Chính sách bảo mật</a>
+                    <a href="policy.html?tab=safety">Quy chuẩn an toàn thực phẩm</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- App Logic Scripts -->
+    <script src="js/app.js?v=2.6"></script>
+    <script>
+        // Predefined 6 Comprehensive Meal Plans meeting all user requirements
+        const STANDARD_MEAL_PLANS = [
+            {
+                id: 1,
+                name: "Cân Bằng Dinh Dưỡng",
+                durationDays: 7,
+                mealsPerDay: 3,
+                caloriesPerDay: 2000,
+                goalKey: "can-bang",
+                goalText: "Duy trì thể trạng",
+                goalBadge: "⚖️ Cân bằng thể trạng",
+                price: 1400000,
+                pricePerMealText: "chỉ từ ~66.000 đ/bữa",
+                description: "Dành cho người muốn duy trì vóc dáng lý tưởng và đảm bảo đầy đủ năng lượng cho công việc hàng ngày.",
+                commitment: "Duy trì mức năng lượng ổn định, da dẻ tươi tắn, không mệt mỏi trong công việc.",
+                imageUrl: "https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=800&q=80",
+                isFeatured: false,
+                features: [
+                    "Miễn phí tư vấn chỉ số Macro cá nhân",
+                    "Thực đơn thay đổi liên tục, không ngán",
+                    "Hộp đựng sinh học giữ nhiệt chuẩn an toàn",
+                    "Tùy chọn đổi món trước 20:00 mỗi tối"
+                ]
+            },
+            {
+                id: 2,
+                name: "Eat Clean & Giảm Mỡ",
+                durationDays: 14,
+                mealsPerDay: 3,
+                caloriesPerDay: 1500,
+                goalKey: "giam-can",
+                goalText: "Thâm hụt calo an toàn",
+                goalBadge: "🔥 Giảm mỡ cấp tốc",
+                price: 2700000,
+                pricePerMealText: "chỉ từ ~64.000 đ/bữa",
+                description: "Lộ trình thâm hụt calo thông minh kết hợp nguyên liệu hữu cơ giúp đốt mỡ tự nhiên mà không gây đói hay sụt cơ.",
+                commitment: "Cam kết giảm 1.5 - 2.5kg mỡ thừa lành mạnh sau 14 ngày khi kết hợp vận động vừa phải.",
+                imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80",
+                isFeatured: true,
+                features: [
+                    "Định lượng chính xác từng gram Macro",
+                    "Thực đơn 100% tươi sạch, không dầu mỡ xấu",
+                    "Tặng kèm 2 buổi đánh giá thể trạng cùng chuyên gia",
+                    "Tùy chọn đổi món trước 20:00 mỗi tối"
+                ]
+            },
+            {
+                id: 3,
+                name: "Tăng Cơ Chuyên Biệt - High Protein",
+                durationDays: 30,
+                mealsPerDay: 4,
+                caloriesPerDay: 2800,
+                goalKey: "tang-co",
+                goalText: "Tăng cơ chuyên sâu (40% Đạm)",
+                goalBadge: "💪 Tăng cơ vượt trội",
+                price: 6500000,
+                pricePerMealText: "chỉ từ ~54.000 đ/bữa",
+                description: "Công thức tỷ lệ Protein vượt trội với ức gà, thăn bò, cá hồi và trứng organic, hỗ trợ phục hồi và phát triển cơ bắp tối đa.",
+                commitment: "Tăng kích thước và độ săn chắc cơ nạc, tối ưu hóa hiệu suất tập luyện thể thao.",
+                imageUrl: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80",
+                isFeatured: false,
+                features: [
+                    "Cung cấp 160g - 190g Protein tinh khiết mỗi ngày",
+                    "Bổ sung bữa phụ giàu BCAA tự nhiên",
+                    "Hộp đựng sinh học chia ngăn tiện lợi",
+                    "Linh hoạt đổi giờ giao hàng theo lịch tập"
+                ]
+            },
+            {
+                id: 4,
+                name: "Healthy Dân Văn Phòng",
+                durationDays: 5,
+                mealsPerDay: 1,
+                caloriesPerDay: 650,
+                goalKey: "van-phong",
+                goalText: "Nhanh gọn, đủ chất",
+                goalBadge: "💼 Tiện lợi văn phòng",
+                price: 350000,
+                pricePerMealText: "chỉ từ 70.000 đ/bữa",
+                description: "Giải pháp bữa trưa công sở không dầu mỡ, thơm ngon nóng hổi, giúp giữ dáng và tỉnh táo làm việc suốt cả buổi chiều.",
+                commitment: "Giao đúng giờ hẹn tận cửa văn phòng, không ngấy, không buồn ngủ sau ăn.",
+                imageUrl: "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80",
+                isFeatured: false,
+                features: [
+                    "Giao tận bàn làm việc trước 11:30 trưa",
+                    "Đổi món mỗi ngày từ Thứ 2 đến Thứ 6",
+                    "Tặng kèm thìa đũa sinh học thân thiện môi trường",
+                    "Hỗ trợ dời ngày khi có lịch công tác"
+                ]
+            },
+            {
+                id: 5,
+                name: "Keto Chuyển Hóa Nhanh",
+                durationDays: 14,
+                mealsPerDay: 3,
+                caloriesPerDay: 1600,
+                goalKey: "can-bang",
+                goalText: "Ít Carbs, giàu chất béo tốt",
+                goalBadge: "🥑 Keto chuẩn khoa học",
+                price: 2950000,
+                pricePerMealText: "chỉ từ ~70.000 đ/bữa",
+                description: "Cắt giảm Carbohydrate dưới 20g/ngày, kích hoạt trạng thái Ketosis chuyển hóa mỡ thừa thành năng lượng hoạt động.",
+                commitment: "Hạn chế tối đa cảm giác thèm ngọt, đốt mỡ thần tốc mà cơ thể vẫn tràn đầy sức sống.",
+                imageUrl: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80",
+                isFeatured: false,
+                features: [
+                    "Nguyên liệu giàu Omega-3 từ cá hồi, quả bơ, hạt macca",
+                    "Đo lường chỉ số Ketosis theo tuần",
+                    "Thực đơn đa dạng, không ngấy mỡ",
+                    "Tùy chọn đổi món trước 20:00 mỗi tối"
+                ]
+            },
+            {
+                id: 6,
+                name: "Sống Xanh & Detox Thuần Chay",
+                durationDays: 7,
+                mealsPerDay: 4,
+                caloriesPerDay: 1400,
+                goalKey: "eat-clean",
+                goalText: "Thanh lọc cơ thể",
+                goalBadge: "🌿 Detox thuần thực vật",
+                price: 1650000,
+                pricePerMealText: "chỉ từ ~59.000 đ/bữa",
+                description: "3 bữa ăn nguồn gốc 100% thực vật kèm 1 chai nước ép lạnh (Cold-Pressed) mỗi ngày giúp nhẹ bụng và thanh lọc toàn diện.",
+                commitment: "Hệ tiêu hóa nhẹ nhàng, thải độc cơ thể và cải thiện làn da rõ rệt sau 1 tuần.",
+                imageUrl: "https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=800&q=80",
+                isFeatured: false,
+                features: [
+                    "100% nguyên liệu thực vật hữu cơ GlobalGAP",
+                    "Tặng kèm 7 chai nước ép thanh lọc nguyên chất",
+                    "Giàu chất xơ, vitamin và khoáng chất tự nhiên",
+                    "Hỗ trợ hệ vi sinh đường ruột khỏe mạnh"
+                ]
+            }
+        ];
+
+        // Database Foods Cache
+        let allDatabaseFoods = [];
+
+        // Weekly Meals Schedule Config with Real Database Food IDs
+        const MEAL_SCHEDULE_CONFIG = {
+            // Default / Giảm Cân / Lean Body
+            "default": {
+                mon: [
+                    { type: "Bữa Sáng", foodId: 14, fallbackName: "Trứng & bánh mì nguyên cám", calories: 300, protein: 18, carbs: 28, fat: 12 },
+                    { type: "Bữa Trưa", foodId: 8, fallbackName: "Cơm gạo lứt ức gà", calories: 350, protein: 35, carbs: 40, fat: 5 },
+                    { type: "Bữa Tối", foodId: 47, fallbackName: "Salad ngũ sắc tôm", calories: 260, protein: 26, carbs: 15, fat: 6 }
+                ],
+                tue: [
+                    { type: "Bữa Sáng", foodId: 52, fallbackName: "Overnight Oats", calories: 300, protein: 12, carbs: 45, fat: 8 },
+                    { type: "Bữa Trưa", foodId: 9, fallbackName: "Cơm gạo lứt bò áp chảo", calories: 400, protein: 32, carbs: 38, fat: 10 },
+                    { type: "Bữa Tối", foodId: 13, fallbackName: "Salad trứng", calories: 220, protein: 16, carbs: 15, fat: 10 }
+                ],
+                wed: [
+                    { type: "Bữa Sáng", foodId: 55, fallbackName: "Sinh tố bơ", calories: 300, protein: 6, carbs: 30, fat: 18 },
+                    { type: "Bữa Trưa", foodId: 12, fallbackName: "Salad cá ngừ", calories: 280, protein: 28, carbs: 14, fat: 8 },
+                    { type: "Bữa Tối", foodId: 46, fallbackName: "Wrap ức gà", calories: 320, protein: 26, carbs: 32, fat: 8 }
+                ],
+                thu: [
+                    { type: "Bữa Sáng", foodId: 43, fallbackName: "Khoai lang + trứng", calories: 250, protein: 14, carbs: 35, fat: 6 },
+                    { type: "Bữa Trưa", foodId: 7, fallbackName: "Ức gà áp chảo", calories: 350, protein: 35, carbs: 30, fat: 6 },
+                    { type: "Bữa Tối", foodId: 28, fallbackName: "Cá hồi áp chảo", calories: 350, protein: 34, carbs: 10, fat: 16 }
+                ],
+                fri: [
+                    { type: "Bữa Sáng", foodId: 56, fallbackName: "Nước ép trái cây & yến mạch", calories: 280, protein: 10, carbs: 45, fat: 4 },
+                    { type: "Bữa Trưa", foodId: 8, fallbackName: "Cơm gạo lứt ức gà", calories: 350, protein: 35, carbs: 40, fat: 5 },
+                    { type: "Bữa Tối", foodId: 10, fallbackName: "Cá hồi rau củ", calories: 380, protein: 30, carbs: 20, fat: 16 }
+                ],
+                sat: [
+                    { type: "Bữa Sáng", foodId: 17, fallbackName: "Granola sữa chua", calories: 320, protein: 10, carbs: 45, fat: 10 },
+                    { type: "Bữa Trưa", foodId: 21, fallbackName: "Bò lúc lắc rau củ", calories: 420, protein: 35, carbs: 30, fat: 14 },
+                    { type: "Bữa Tối", foodId: 33, fallbackName: "Tôm áp chảo", calories: 240, protein: 28, carbs: 8, fat: 6 }
+                ],
+                sun: [
+                    { type: "Bữa Sáng", foodId: 51, fallbackName: "Fruit Yogurt Bowl", calories: 250, protein: 8, carbs: 40, fat: 5 },
+                    { type: "Bữa Trưa", foodId: 22, fallbackName: "Bò áp chảo khoai lang", calories: 450, protein: 38, carbs: 40, fat: 10 },
+                    { type: "Bữa Tối", foodId: 27, fallbackName: "Cá hồi sốt chanh", calories: 360, protein: 32, carbs: 15, fat: 15 }
+                ]
+            },
+            // Tăng Cơ / High Protein
+            "tang-co": {
+                mon: [
+                    { type: "Bữa Sáng", foodId: 14, fallbackName: "Trứng & bánh mì nguyên cám", calories: 300, protein: 18, carbs: 28, fat: 12 },
+                    { type: "Bữa Trưa", foodId: 49, fallbackName: "Beef Nutrition Bowl", calories: 520, protein: 42, carbs: 40, fat: 14 },
+                    { type: "Bữa Phụ", foodId: 55, fallbackName: "Sinh tố bơ", calories: 300, protein: 6, carbs: 30, fat: 18 },
+                    { type: "Bữa Tối", foodId: 28, fallbackName: "Cá hồi áp chảo", calories: 350, protein: 34, carbs: 10, fat: 16 }
+                ],
+                tue: [
+                    { type: "Bữa Sáng", foodId: 43, fallbackName: "Khoai lang + trứng", calories: 250, protein: 14, carbs: 35, fat: 6 },
+                    { type: "Bữa Trưa", foodId: 36, fallbackName: "Pasta bò", calories: 500, protein: 38, carbs: 46, fat: 14 },
+                    { type: "Bữa Phụ", foodId: 7, fallbackName: "Ức gà áp chảo", calories: 165, protein: 31, carbs: 0, fat: 4 },
+                    { type: "Bữa Tối", foodId: 8, fallbackName: "Cơm gạo lứt ức gà", calories: 350, protein: 35, carbs: 40, fat: 5 }
+                ],
+                wed: [
+                    { type: "Bữa Sáng", foodId: 17, fallbackName: "Granola sữa chua", calories: 320, protein: 10, carbs: 45, fat: 10 },
+                    { type: "Bữa Trưa", foodId: 22, fallbackName: "Bò áp chảo khoai lang", calories: 450, protein: 38, carbs: 40, fat: 10 },
+                    { type: "Bữa Phụ", foodId: 18, fallbackName: "Sữa chua Hy Lạp trái cây", calories: 200, protein: 15, carbs: 25, fat: 4 },
+                    { type: "Bữa Tối", foodId: 31, fallbackName: "Cá ngừ áp chảo", calories: 310, protein: 32, carbs: 10, fat: 12 }
+                ],
+                thu: [
+                    { type: "Bữa Sáng", foodId: 52, fallbackName: "Overnight Oats", calories: 300, protein: 12, carbs: 45, fat: 8 },
+                    { type: "Bữa Trưa", foodId: 48, fallbackName: "Healthy Chicken Bowl", calories: 450, protein: 40, carbs: 42, fat: 8 },
+                    { type: "Bữa Phụ", foodId: 53, fallbackName: "Sinh tố chuối", calories: 200, protein: 5, carbs: 40, fat: 2 },
+                    { type: "Bữa Tối", foodId: 20, fallbackName: "Cơm bò rau củ", calories: 480, protein: 36, carbs: 42, fat: 12 }
+                ],
+                fri: [
+                    { type: "Bữa Sáng", foodId: 14, fallbackName: "Trứng & bánh mì nguyên cám", calories: 300, protein: 18, carbs: 28, fat: 12 },
+                    { type: "Bữa Trưa", foodId: 21, fallbackName: "Bò lúc lắc rau củ", calories: 420, protein: 35, carbs: 30, fat: 14 },
+                    { type: "Bữa Phụ", foodId: 55, fallbackName: "Sinh tố bơ", calories: 300, protein: 6, carbs: 30, fat: 18 },
+                    { type: "Bữa Tối", foodId: 10, fallbackName: "Cá hồi rau củ", calories: 380, protein: 30, carbs: 20, fat: 16 }
+                ],
+                sat: [
+                    { type: "Bữa Sáng", foodId: 43, fallbackName: "Khoai lang + trứng", calories: 250, protein: 14, carbs: 35, fat: 6 },
+                    { type: "Bữa Trưa", foodId: 9, fallbackName: "Cơm gạo lứt bò áp chảo", calories: 400, protein: 32, carbs: 38, fat: 10 },
+                    { type: "Bữa Phụ", foodId: 7, fallbackName: "Ức gà áp chảo", calories: 165, protein: 31, carbs: 0, fat: 4 },
+                    { type: "Bữa Tối", foodId: 34, fallbackName: "Pasta ức gà", calories: 450, protein: 36, carbs: 48, fat: 9 }
+                ],
+                sun: [
+                    { type: "Bữa Sáng", foodId: 51, fallbackName: "Fruit Yogurt Bowl", calories: 250, protein: 8, carbs: 40, fat: 5 },
+                    { type: "Bữa Trưa", foodId: 49, fallbackName: "Beef Nutrition Bowl", calories: 520, protein: 42, carbs: 40, fat: 14 },
+                    { type: "Bữa Phụ", foodId: 18, fallbackName: "Sữa chua Hy Lạp trái cây", calories: 200, protein: 15, carbs: 25, fat: 4 },
+                    { type: "Bữa Tối", foodId: 27, fallbackName: "Cá hồi sốt chanh", calories: 360, protein: 32, carbs: 15, fat: 15 }
+                ]
+            },
+            // Văn Phòng / Cân Bằng Năng Lượng
+            "van-phong": {
+                mon: [
+                    { type: "Bữa Trưa", foodId: 19, fallbackName: "Cơm gà Healthy", calories: 450, protein: 38, carbs: 45, fat: 8 },
+                    { type: "Bữa Phụ", foodId: 56, fallbackName: "Nước ép trái cây", calories: 120, protein: 2, carbs: 28, fat: 0.5 },
+                    { type: "Bữa Tối", foodId: 12, fallbackName: "Salad cá ngừ", calories: 280, protein: 28, carbs: 14, fat: 8 }
+                ],
+                tue: [
+                    { type: "Bữa Trưa", foodId: 20, fallbackName: "Cơm bò rau củ", calories: 480, protein: 36, carbs: 42, fat: 12 },
+                    { type: "Bữa Phụ", foodId: 18, fallbackName: "Sữa chua Hy Lạp trái cây", calories: 200, protein: 15, carbs: 25, fat: 4 },
+                    { type: "Bữa Tối", foodId: 46, fallbackName: "Wrap ức gà", calories: 320, protein: 26, carbs: 32, fat: 8 }
+                ],
+                wed: [
+                    { type: "Bữa Trưa", foodId: 8, fallbackName: "Cơm gạo lứt ức gà", calories: 350, protein: 35, carbs: 40, fat: 5 },
+                    { type: "Bữa Phụ", foodId: 55, fallbackName: "Sinh tố bơ", calories: 300, protein: 6, carbs: 30, fat: 18 },
+                    { type: "Bữa Tối", foodId: 10, fallbackName: "Cá hồi rau củ", calories: 380, protein: 30, carbs: 20, fat: 16 }
+                ],
+                thu: [
+                    { type: "Bữa Trưa", foodId: 34, fallbackName: "Pasta ức gà", calories: 450, protein: 36, carbs: 48, fat: 9 },
+                    { type: "Bữa Phụ", foodId: 56, fallbackName: "Nước ép trái cây", calories: 120, protein: 2, carbs: 28, fat: 0.5 },
+                    { type: "Bữa Tối", foodId: 11, fallbackName: "Salad ức gà", calories: 250, protein: 30, carbs: 12, fat: 6 }
+                ],
+                fri: [
+                    { type: "Bữa Trưa", foodId: 21, fallbackName: "Bò lúc lắc rau củ", calories: 420, protein: 35, carbs: 30, fat: 14 },
+                    { type: "Bữa Phụ", foodId: 17, fallbackName: "Granola sữa chua", calories: 320, protein: 10, carbs: 45, fat: 10 },
+                    { type: "Bữa Tối", foodId: 29, fallbackName: "Cá thu nướng", calories: 320, protein: 30, carbs: 8, fat: 14 }
+                ],
+                sat: [
+                    { type: "Bữa Trưa", foodId: 48, fallbackName: "Healthy Chicken Bowl", calories: 450, protein: 40, carbs: 42, fat: 8 },
+                    { type: "Bữa Phụ", foodId: 52, fallbackName: "Overnight Oats", calories: 300, protein: 12, carbs: 45, fat: 8 },
+                    { type: "Bữa Tối", foodId: 13, fallbackName: "Salad trứng", calories: 220, protein: 16, carbs: 15, fat: 10 }
+                ],
+                sun: [
+                    { type: "Bữa Trưa", foodId: 9, fallbackName: "Cơm gạo lứt bò áp chảo", calories: 400, protein: 32, carbs: 38, fat: 10 },
+                    { type: "Bữa Phụ", foodId: 55, fallbackName: "Sinh tố bơ", calories: 300, protein: 6, carbs: 30, fat: 18 },
+                    { type: "Bữa Tối", foodId: 33, fallbackName: "Tôm áp chảo", calories: 240, protein: 28, carbs: 8, fat: 6 }
+                ]
+            },
+            // Eat Clean / Detox
+            "eat-clean": {
+                mon: [
+                    { type: "Bữa Sáng", foodId: 52, fallbackName: "Overnight Oats", calories: 300, protein: 12, carbs: 45, fat: 8 },
+                    { type: "Bữa Trưa", foodId: 8, fallbackName: "Cơm gạo lứt ức gà", calories: 350, protein: 35, carbs: 40, fat: 5 },
+                    { type: "Bữa Tối", foodId: 13, fallbackName: "Salad trứng", calories: 220, protein: 16, carbs: 15, fat: 10 }
+                ],
+                tue: [
+                    { type: "Bữa Sáng", foodId: 18, fallbackName: "Sữa chua Hy Lạp trái cây", calories: 200, protein: 15, carbs: 25, fat: 4 },
+                    { type: "Bữa Trưa", foodId: 11, fallbackName: "Salad ức gà", calories: 250, protein: 30, carbs: 12, fat: 6 },
+                    { type: "Bữa Tối", foodId: 10, fallbackName: "Cá hồi rau củ", calories: 380, protein: 30, carbs: 20, fat: 16 }
+                ],
+                wed: [
+                    { type: "Bữa Sáng", foodId: 17, fallbackName: "Granola sữa chua", calories: 320, protein: 10, carbs: 45, fat: 10 },
+                    { type: "Bữa Trưa", foodId: 12, fallbackName: "Salad cá ngừ", calories: 280, protein: 28, carbs: 14, fat: 8 },
+                    { type: "Bữa Tối", foodId: 46, fallbackName: "Wrap ức gà", calories: 320, protein: 26, carbs: 32, fat: 8 }
+                ],
+                thu: [
+                    { type: "Bữa Sáng", foodId: 51, fallbackName: "Fruit Yogurt Bowl", calories: 250, protein: 8, carbs: 40, fat: 5 },
+                    { type: "Bữa Trưa", foodId: 27, fallbackName: "Cá hồi sốt chanh", calories: 360, protein: 32, carbs: 15, fat: 15 },
+                    { type: "Bữa Tối", foodId: 33, fallbackName: "Tôm áp chảo", calories: 240, protein: 28, carbs: 8, fat: 6 }
+                ],
+                fri: [
+                    { type: "Bữa Sáng", foodId: 55, fallbackName: "Sinh tố bơ", calories: 300, protein: 6, carbs: 30, fat: 18 },
+                    { type: "Bữa Trưa", foodId: 8, fallbackName: "Cơm gạo lứt ức gà", calories: 350, protein: 35, carbs: 40, fat: 5 },
+                    { type: "Bữa Tối", foodId: 47, fallbackName: "Salad ngũ sắc tôm", calories: 260, protein: 26, carbs: 15, fat: 6 }
+                ],
+                sat: [
+                    { type: "Bữa Sáng", foodId: 14, fallbackName: "Trứng & bánh mì nguyên cám", calories: 300, protein: 18, carbs: 28, fat: 12 },
+                    { type: "Bữa Trưa", foodId: 31, fallbackName: "Cá ngừ áp chảo", calories: 310, protein: 32, carbs: 10, fat: 12 },
+                    { type: "Bữa Tối", foodId: 12, fallbackName: "Salad cá ngừ", calories: 280, protein: 28, carbs: 14, fat: 8 }
+                ],
+                sun: [
+                    { type: "Bữa Sáng", foodId: 52, fallbackName: "Overnight Oats", calories: 300, protein: 12, carbs: 45, fat: 8 },
+                    { type: "Bữa Trưa", foodId: 28, fallbackName: "Cá hồi áp chảo", calories: 350, protein: 34, carbs: 10, fat: 16 },
+                    { type: "Bữa Tối", foodId: 13, fallbackName: "Salad trứng", calories: 220, protein: 16, carbs: 15, fat: 10 }
+                ]
+            }
+        };
+
+        let currentActivePlans = [...STANDARD_MEAL_PLANS];
+        let currentModalPlan = null;
+        let selectedDayTab = 'mon';
+
+        // Resolve real food info from database
+        function resolveMealItem(mealDef) {
+            const defaultImg = 'https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=500&q=80';
+            const dbFood = allDatabaseFoods.find(f => (f.id === mealDef.foodId || f.foodId === mealDef.foodId));
+
+            if (dbFood) {
+                return {
+                    foodId: dbFood.id || dbFood.foodId || mealDef.foodId,
+                    type: mealDef.type,
+                    name: dbFood.name || mealDef.fallbackName,
+                    imageUrl: dbFood.imageUrl || defaultImg,
+                    calories: dbFood.calories !== undefined ? dbFood.calories : mealDef.calories,
+                    protein: dbFood.protein !== undefined ? dbFood.protein : mealDef.protein,
+                    carbs: dbFood.carbs !== undefined ? dbFood.carbs : mealDef.carbs,
+                    fat: dbFood.fat !== undefined ? dbFood.fat : mealDef.fat
+                };
+            }
+
+            return {
+                foodId: mealDef.foodId,
+                type: mealDef.type,
+                name: mealDef.fallbackName,
+                imageUrl: defaultImg,
+                calories: mealDef.calories,
+                protein: mealDef.protein,
+                carbs: mealDef.carbs,
+                fat: mealDef.fat
+            };
+        }
+
+        // Open Food Detail in new tab
+        function openFoodDetail(foodId) {
+            if (!foodId) return;
+            window.open('food-detail.html?id=' + foodId, '_blank');
+        }
+
+        // DOM Initializer
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (typeof checkAuth === 'function') checkAuth();
+            if (typeof updateCartCount === 'function') updateCartCount();
+            if (typeof initSmartStickyNavbar === 'function') initSmartStickyNavbar();
+            await loadMealPlans();
+        });
+
+        // Header Direct Search
+        function handleHeaderSearch() {
+            const input = document.getElementById('quick-search-input');
+            const q = input ? input.value.trim() : '';
+            if (q) {
+                window.location.href = `menu.html?q=${encodeURIComponent(q)}`;
+            } else {
+                window.location.href = 'menu.html';
+            }
+        }
+
+        // Load Meal Plans & URL parameter processing
+        async function loadMealPlans() {
+            try {
+                let apiPlans = [];
+                try {
+                    const [resPlans, resFoods] = await Promise.allSettled([
+                        apiFetch('/MealPlans'),
+                        apiFetch('/Foods')
+                    ]);
+                    if (resPlans.status === 'fulfilled' && Array.isArray(resPlans.value)) {
+                        apiPlans = resPlans.value;
+                    }
+                    if (resFoods.status === 'fulfilled' && Array.isArray(resFoods.value)) {
+                        allDatabaseFoods = resFoods.value;
+                    }
+                } catch (e) {
+                    console.warn('Backend call failed or empty, fallback to rich defaults:', e);
+                }
+
+                currentActivePlans = STANDARD_MEAL_PLANS.map((std) => {
+                    const match = apiPlans.find(p => p.name && (p.name.toLowerCase().includes(std.name.toLowerCase()) || std.name.toLowerCase().includes(p.name.toLowerCase())));
+                    if (match) {
+                        return {
+                            ...std,
+                            id: match.id || std.id,
+                            price: match.price || std.price,
+                            caloriesPerDay: match.caloriesPerDay || std.caloriesPerDay,
+                            durationDays: match.durationDays || std.durationDays,
+                            mealsPerDay: match.mealsPerDay || std.mealsPerDay
+                        };
+                    }
+                    return std;
+                });
+
+                // Check URL query param ?goal=...
+                const urlParams = new URLSearchParams(window.location.search);
+                const goalParam = urlParams.get('goal');
+                if (goalParam) {
+                    let targetGoal = 'all';
+                    const lower = goalParam.toLowerCase();
+                    if (lower.includes('giảm') || lower.includes('giam')) targetGoal = 'giam-can';
+                    else if (lower.includes('tăng') || lower.includes('tang')) targetGoal = 'tang-co';
+                    else if (lower.includes('clean') || lower.includes('chay') || lower.includes('detox')) targetGoal = 'eat-clean';
+                    else if (lower.includes('cân') || lower.includes('can') || lower.includes('bang') || lower.includes('bằng') || lower.includes('duy') || lower.includes('trì')) targetGoal = 'can-bang';
+                    else if (lower.includes('phòng') || lower.includes('phong') || lower.includes('văn')) targetGoal = 'van-phong';
+
+                    const targetBtn = document.querySelector(`.nb-plan-pill-btn[data-goal="${targetGoal}"]`);
+                    if (targetBtn) {
+                        filterPlansByGoal(targetGoal, targetBtn, true);
+                        return;
+                    }
+                }
+
+                renderPlans(currentActivePlans);
+
+            } catch (err) {
+                console.error('Error in loadMealPlans:', err);
+                renderPlans(STANDARD_MEAL_PLANS);
+            }
+        }
+
+        // Filter by Goal Tabs
+        function filterPlansByGoal(goalKey, btnEl, shouldHighlight = false) {
+            document.querySelectorAll('.nb-plan-pill-btn').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+
+            let plansToRender = currentActivePlans;
+            if (goalKey !== 'all') {
+                plansToRender = currentActivePlans.filter(p => p.goalKey === goalKey);
+                if (plansToRender.length === 0) plansToRender = currentActivePlans;
+            }
+
+            renderPlans(plansToRender);
+
+            if (shouldHighlight) {
+                setTimeout(() => {
+                    const firstCard = document.querySelector('.nb-plan-card');
+                    if (firstCard) {
+                        firstCard.classList.add('plan-highlight');
+                        firstCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                }, 200);
+            }
+        }
+
+        // Render Plans to Bento Grid
+        function renderPlans(plans) {
+            const grid = document.getElementById('plans-grid');
+            if (!grid) return;
+
+            if (!plans || plans.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 1rem; background: #fff; border-radius: 20px; border: 1.5px dashed #CBD5E1;">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">🥗</div>
+                        <h3 style="font-size: 1.3rem; font-weight: 800; color: #0F172A;">Hiện chưa có gói ăn phù hợp</h3>
+                        <p style="color: #64748B; margin-bottom: 1.5rem;">Hãy thử chuyển sang danh mục khác hoặc liên hệ NutriBite để được thiết kế gói ăn riêng.</p>
+                        <button type="button" class="nb-btn-pill-primary" onclick="filterPlansByGoal('all', document.querySelector('[data-goal=all]'))">
+                            Xem tất cả gói ăn
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = plans.map(p => {
+                const priceFormatted = Number(p.price).toLocaleString('vi-VN') + ' đ';
+
+                return `
+                    <div class="nb-plan-card" id="plan-card-${p.id}">
+                        ${p.isFeatured ? '<div class="nb-plan-featured-ribbon">⭐ Được yêu thích nhất</div>' : ''}
+
+                        <!-- Media Frame -->
+                        <div class="nb-plan-media">
+                            <img src="${p.imageUrl}" alt="${p.name}" class="nb-plan-img" loading="lazy">
+                            <div class="nb-plan-overlay"></div>
+                            <div class="nb-plan-badges-bottom">
+                                <span class="nb-plan-badge-duration">⏳ ${p.durationDays} Ngày</span>
+                                <span class="nb-plan-badge-goal">${p.goalBadge}</span>
+                            </div>
+                        </div>
+
+                        <!-- Card Body -->
+                        <div class="nb-plan-body">
+                            <h3 class="nb-plan-title">${p.name}</h3>
+                            <p class="nb-plan-desc">${p.description}</p>
+
+                            <!-- Metric Pills -->
+                            <div class="nb-plan-metrics-row">
+                                <span class="nb-plan-metric-pill">
+                                    <i class="fa-solid fa-fire"></i> ~${p.caloriesPerDay} Kcal/ngày
+                                </span>
+                                <span class="nb-plan-metric-pill">
+                                    <i class="fa-solid fa-utensils"></i> ${p.mealsPerDay} bữa/ngày
+                                </span>
+                                <span class="nb-plan-metric-pill" style="color: #047857;">
+                                    <i class="fa-solid fa-bullseye"></i> ${p.goalText}
+                                </span>
+                            </div>
+
+                            <!-- Feature Checklist -->
+                            <ul class="nb-plan-checklist">
+                                ${p.features.map(f => `
+                                    <li>
+                                        <i class="fa-solid fa-circle-check"></i>
+                                        <span>${f}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+
+                            <!-- Pricing Footer -->
+                            <div class="nb-plan-footer">
+                                <div class="nb-plan-price-wrap">
+                                    <div>
+                                        <span class="nb-plan-price-main">${priceFormatted}</span>
+                                    </div>
+                                    <span class="nb-plan-price-sub">${p.pricePerMealText}</span>
+                                </div>
+
+                                <div class="nb-plan-btn-group">
+                                    <button type="button" class="nb-btn-plan-detail" onclick="openPlanModal(${p.id})">
+                                        <i class="fa-regular fa-eye"></i> Chi tiết
+                                    </button>
+                                    <button type="button" class="nb-btn-plan-order" onclick="handleOrderPlan(${p.id}, '${p.name}', ${p.price})">
+                                        <i class="fa-solid fa-arrow-right"></i> Đăng ký gói này
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Open Meal Plan Detail Modal
+        function openPlanModal(planId) {
+            const plan = currentActivePlans.find(p => p.id === planId) || STANDARD_MEAL_PLANS.find(p => p.id === planId);
+            if (!plan) return;
+
+            currentModalPlan = plan;
+            const modal = document.getElementById('plan-detail-modal');
+            const title = document.getElementById('modal-plan-title');
+            const goalBadge = document.getElementById('modal-plan-goal-badge');
+            const durationBadge = document.getElementById('modal-plan-duration-badge');
+            const mealsBadge = document.getElementById('modal-plan-meals-badge');
+            const commitment = document.getElementById('modal-plan-commitment');
+            const desc = document.getElementById('modal-plan-desc');
+            const price = document.getElementById('modal-plan-price');
+            const footerMacro = document.getElementById('modal-plan-footer-macro');
+            const orderBtn = document.getElementById('modal-btn-order');
+
+            if (title) title.innerText = plan.name;
+            if (goalBadge) goalBadge.innerText = plan.goalBadge || plan.goalText || 'Chuẩn y khoa';
+            if (durationBadge) durationBadge.innerText = `⏳ ${plan.durationDays} Ngày`;
+            if (mealsBadge) mealsBadge.innerText = `🍽️ ${plan.mealsPerDay} Bữa/ngày`;
+            if (commitment) commitment.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span>${plan.commitment}</span>`;
+            if (desc) desc.innerText = `${plan.description} Lộ trình được thiết kế cá nhân hóa theo mức năng lượng ~${Number(plan.caloriesPerDay).toLocaleString('vi-VN')} Kcal/ngày với ${plan.mealsPerDay} bữa nóng hổi giao tận nơi mỗi ngày.`;
+            if (price) price.innerText = Number(plan.price).toLocaleString('vi-VN') + ' đ';
+            if (footerMacro) footerMacro.innerHTML = `⚡ Trung bình: ~${Number(plan.caloriesPerDay).toLocaleString('vi-VN')} Kcal/ngày`;
+
+            if (orderBtn) {
+                orderBtn.onclick = () => {
+                    handleOrderPlan(plan.id, plan.name, plan.price);
+                    closePlanModal();
+                };
+            }
+
+            // Switch to Monday menu
+            switchDayMenu('mon', document.querySelector('#modal-day-tabs .nb-day-tab-btn:first-child'));
+
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePlanModal() {
+            const modal = document.getElementById('plan-detail-modal');
+            if (modal) modal.classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        // Switch Days in Modal Menu
+        function switchDayMenu(dayKey, btnEl) {
+            selectedDayTab = dayKey;
+            document.querySelectorAll('#modal-day-tabs .nb-day-tab-btn').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+
+            const container = document.getElementById('modal-day-schedule');
+            if (!container) return;
+
+            const goalKey = currentModalPlan ? (currentModalPlan.goalKey || 'default') : 'default';
+            const scheduleSet = MEAL_SCHEDULE_CONFIG[goalKey] || MEAL_SCHEDULE_CONFIG['default'];
+            const rawMeals = scheduleSet[dayKey] || scheduleSet['mon'] || [];
+
+            const resolvedMeals = rawMeals.map(resolveMealItem);
+            const defaultImg = 'https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=500&q=80';
+
+            container.innerHTML = resolvedMeals.map(m => {
+                let badgeTypeClass = 'breakfast';
+                let badgeStyle = 'background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A;';
+                if (m.type.includes('Trưa')) {
+                    badgeTypeClass = 'lunch';
+                    badgeStyle = 'background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE;';
+                } else if (m.type.includes('Tối')) {
+                    badgeTypeClass = 'dinner';
+                    badgeStyle = 'background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0;';
+                } else if (m.type.includes('Phụ') || m.type.includes('Xế')) {
+                    badgeTypeClass = 'snack';
+                    badgeStyle = 'background: #F3E8FF; color: #7E22CE; border: 1px solid #E9D5FF;';
+                }
+
+                return `
+                    <div class="nb-plan-meal-card" onclick="openFoodDetail(${m.foodId})" title="Nhấn để xem chi tiết món ${m.name}" role="button" tabindex="0"
+                         style="display: flex; align-items: center; gap: 14px; background: #FFFFFF; border: 1.5px solid #F1F5F9; border-radius: 16px; padding: 10px 14px; cursor: pointer; text-decoration: none; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03); transition: all 0.22s ease;">
+                        <div class="nb-plan-meal-thumb-wrap" style="width: 54px; height: 54px; min-width: 54px; max-width: 54px; border-radius: 12px; overflow: hidden; flex-shrink: 0; background: #E2E8F0; box-shadow: 0 2px 6px rgba(0,0,0,0.08);">
+                            <img src="${m.imageUrl}" alt="${m.name}" class="nb-plan-meal-thumb" loading="lazy"
+                                 style="width: 54px; height: 54px; object-fit: cover; display: block; border-radius: 12px;"
+                                 onerror="this.onerror=null; this.src='${defaultImg}';">
+                        </div>
+                        <div class="nb-plan-meal-info" style="flex: 1; min-width: 0;">
+                            <div class="nb-plan-meal-header-row" style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px; flex-wrap: wrap;">
+                                <span class="nb-meal-type-badge ${badgeTypeClass}" style="display: inline-block; font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.3px; white-space: nowrap; ${badgeStyle}">${m.type}</span>
+                                <div class="nb-plan-meal-name" style="font-size: 0.95rem; font-weight: 750; color: #0F172A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${m.name}</div>
+                            </div>
+                            <div class="nb-plan-meal-macro" style="font-size: 0.8rem; color: #64748B; font-weight: 600; line-height: 1.4;">
+                                🔥 ${m.calories} Kcal • P: ${m.protein}g • C: ${m.carbs}g • F: ${m.fat}g
+                            </div>
+                        </div>
+                        <div class="nb-plan-meal-action" style="display: flex; align-items: center; gap: 8px; color: #94A3B8; font-size: 0.82rem; font-weight: 650; flex-shrink: 0; margin-left: auto;">
+                            <span class="nb-plan-view-hint" style="display: inline-block;">Xem chi tiết</span>
+                            <span class="nb-plan-view-icon" style="width: 32px; height: 32px; border-radius: 50%; background: #F1F5F9; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; color: #64748B;"><i class="fa-solid fa-arrow-right"></i></span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ======================================================================
+        // BENTO SUBSCRIPTION MODAL CONTROLS & SUBMISSION
+        // ======================================================================
+        let currentSubPlan = null;
+        let selectedSubDuration = 7;
+        let selectedSubPayment = 'QR';
+
+        // Handle Order Plan with Authentication Protection
+        function handleOrderPlan(id, name, price) {
+            if (!getToken()) {
+                if (typeof showLoginRequiredModal === 'function') {
+                    showLoginRequiredModal();
+                } else if (typeof showToast === 'function') {
+                    showToast('Vui lòng đăng nhập để đăng ký gói ăn dinh dưỡng!', 'warning');
+                } else {
+                    alert('Vui lòng đăng nhập để đăng ký gói ăn dinh dưỡng!');
+                }
+                setTimeout(() => {
+                    window.location.href = 'login.html?redirect=meal-plans.html';
+                }, 800);
+                return;
+            }
+
+            // Tìm gói ăn tương ứng
+            const plan = currentActivePlans.find(p => p.id === id) || STANDARD_MEAL_PLANS.find(p => p.id === id) || { id, name, price, durationDays: 7, caloriesPerDay: 2000 };
+            openSubscriptionModal(plan);
+        }
+
+        async function openSubscriptionModal(plan) {
+            currentSubPlan = plan;
+            selectedSubDuration = plan.durationDays || 7;
+            selectedSubPayment = 'QR';
+
+            // Đóng modal chi tiết nếu đang mở
+            closePlanModal();
+
+            // Populate thông tin gói ăn
+            const nameEl = document.getElementById('sub-plan-name');
+            if (nameEl) nameEl.innerText = plan.name;
+
+            const badgeEl = document.getElementById('sub-plan-badge');
+            if (badgeEl) badgeEl.innerText = plan.goalBadge || plan.goalText || '🎯 Chuẩn Macro';
+
+            const cals = plan.caloriesPerDay || 2000;
+            const meals = plan.mealsPerDay || 3;
+            const calsEl = document.getElementById('sub-plan-cals');
+            if (calsEl) calsEl.innerText = `⚡ ~${Number(cals).toLocaleString('vi-VN')} Kcal/ngày`;
+
+            const mealsEl = document.getElementById('sub-plan-meals');
+            if (mealsEl) mealsEl.innerText = `🍱 ${meals} bữa nóng sốt/ngày`;
+
+            // Reset Duration pills
+            setSubDuration(selectedSubDuration, false);
+
+            // Set Ngày bắt đầu: Mặc định là Ngày mai, min là Ngày mai (không cho chọn ngày quá khứ)
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const tomorrowStr = tomorrow.toISOString().split('T')[0];
+
+            const startDateInput = document.getElementById('sub-start-date');
+            if (startDateInput) {
+                startDateInput.min = tomorrowStr;
+                startDateInput.value = tomorrowStr;
+            }
+            onSubStartDateChange();
+
+            // Reset Payment
+            setSubPayment('QR');
+
+            // Tự động điền thông tin người nhận từ hồ sơ người dùng
+            try {
+                let user = null;
+                if (typeof apiFetch === 'function') {
+                    user = await apiFetch('/Profile/me').catch(() => null);
+                }
+                if (!user) {
+                    const localName = localStorage.getItem('nutribite_user_name') || localStorage.getItem('user_name');
+                    const localPhone = localStorage.getItem('nutribite_user_phone') || localStorage.getItem('user_phone');
+                    const localAddr = localStorage.getItem('nutribite_user_address') || localStorage.getItem('user_address');
+                    user = { fullName: localName, phone: localPhone, shippingAddress: localAddr };
+                }
+
+                if (user) {
+                    if (user.fullName) {
+                        const nameInp = document.getElementById('sub-receiver-name');
+                        if (nameInp) nameInp.value = user.fullName;
+                    }
+                    if (user.phone) {
+                        const phoneInp = document.getElementById('sub-receiver-phone');
+                        if (phoneInp) phoneInp.value = user.phone;
+                    }
+                    const addr = user.shippingAddress || user.address || (user.defaultAddress ? user.defaultAddress.formattedAddress : '');
+                    if (addr) {
+                        const addrInp = document.getElementById('sub-receiver-address');
+                        if (addrInp) addrInp.value = addr;
+                    }
+                }
+            } catch (e) {
+                console.warn('Lỗi nạp thông tin user:', e);
+            }
+
+            const modal = document.getElementById('subscription-modal');
+            if (modal) {
+                modal.classList.add('show');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeSubscriptionModal() {
+            const modal = document.getElementById('subscription-modal');
+            if (modal) modal.classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        function setSubDuration(days, updateCalc = true) {
+            selectedSubDuration = Number(days);
+            [7, 14, 30].forEach(d => {
+                const btn = document.getElementById(`btn-duration-${d}`);
+                if (btn) btn.classList.toggle('active', d === selectedSubDuration);
+            });
+            if (updateCalc) {
+                onSubStartDateChange();
+            }
+        }
+
+        function calculateSubPrice(basePrice7Days, durationDays) {
+            const base = Number(basePrice7Days) || 1400000;
+            if (durationDays === 7) return base;
+            if (durationDays === 14) return Math.round(base * 2 * 0.95); // Giảm 5% cho 2 tuần
+            if (durationDays === 30) return Math.round(base * 4 * 0.90); // Giảm 10% cho 1 tháng
+            return Math.round((base / 7) * durationDays);
+        }
+
+        function onSubStartDateChange() {
+            const startDateVal = document.getElementById('sub-start-date').value;
+            const previewEl = document.getElementById('sub-end-date-preview');
+            const priceEl = document.getElementById('sub-total-price');
+
+            if (!startDateVal) {
+                if (previewEl) previewEl.innerHTML = `<i class="fa-regular fa-clock"></i> <span>Vui lòng chọn ngày bắt đầu</span>`;
+                return;
+            }
+
+            const startDate = new Date(startDateVal);
+            const endDate = new Date(startDate);
+            endDate.setDate(endDate.getDate() + selectedSubDuration - 1);
+
+            const dayNames = ['Chủ Nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+            const endDayName = dayNames[endDate.getDay()];
+            const endDateFormatted = `${String(endDate.getDate()).padStart(2, '0')}/${String(endDate.getMonth() + 1).padStart(2, '0')}/${endDate.getFullYear()}`;
+
+            if (previewEl) {
+                previewEl.innerHTML = `<i class="fa-solid fa-flag-checkered"></i> <span>Kết thúc dự kiến: <strong>${endDayName}, ${endDateFormatted}</strong> (${selectedSubDuration} ngày lộ trình)</span>`;
+            }
+
+            if (currentSubPlan && priceEl) {
+                const total = calculateSubPrice(currentSubPlan.price, selectedSubDuration);
+                priceEl.innerText = total.toLocaleString('vi-VN') + ' đ';
+            }
+        }
+
+        function setSubPayment(method) {
+            selectedSubPayment = method;
+            const qrCard = document.getElementById('pay-card-qr');
+            const codCard = document.getElementById('pay-card-cod');
+            if (qrCard) qrCard.classList.toggle('active', method === 'QR');
+            if (codCard) codCard.classList.toggle('active', method === 'COD');
+        }
+
+        async function handleSubscriptionFormSubmit(e) {
+            if (e && e.preventDefault) e.preventDefault();
+            if (!currentSubPlan) return;
+
+            const startDateVal = document.getElementById('sub-start-date').value;
+            const receiverName = document.getElementById('sub-receiver-name').value.trim();
+            const receiverPhone = document.getElementById('sub-receiver-phone').value.trim();
+            const deliveryAddress = document.getElementById('sub-receiver-address').value.trim();
+            const breakfastTime = document.getElementById('sub-time-breakfast').value;
+            const lunchTime = document.getElementById('sub-time-lunch').value;
+            const dinnerTime = document.getElementById('sub-time-dinner').value;
+            const note = document.getElementById('sub-note').value.trim();
+
+            if (!startDateVal) {
+                showToast('Vui lòng chọn ngày bắt đầu lộ trình!', 'warning');
+                return;
+            }
+            if (!receiverName) {
+                showToast('Vui lòng nhập họ tên người nhận!', 'warning');
+                return;
+            }
+            if (!receiverPhone) {
+                showToast('Vui lòng nhập số điện thoại người nhận!', 'warning');
+                return;
+            }
+            if (!deliveryAddress) {
+                showToast('Vui lòng nhập địa chỉ nhận gói ăn mỗi ngày!', 'warning');
+                return;
+            }
+
+            const startDate = new Date(startDateVal);
+            const endDate = new Date(startDate);
+            endDate.setDate(endDate.getDate() + selectedSubDuration - 1);
+            const endDateStr = endDate.toISOString().split('T')[0];
+
+            const totalPrice = calculateSubPrice(currentSubPlan.price, selectedSubDuration);
+
+            const submitBtn = document.getElementById('btn-submit-sub');
+            const originalBtnHtml = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang thiết lập lộ trình...';
+
+            const paymentMethodText = selectedSubPayment === 'QR' 
+                ? 'Chuyển khoản QR (VietQR/MoMo)' 
+                : 'Thanh toán khi nhận bữa đầu tiên (COD)';
+
+            const payload = {
+                planId: currentSubPlan.id,
+                planName: currentSubPlan.name,
+                durationDays: selectedSubDuration,
+                kcalPerDay: currentSubPlan.caloriesPerDay || 2000,
+                startDate: startDateVal,
+                endDate: endDateStr,
+                breakfastTime: breakfastTime,
+                lunchTime: lunchTime,
+                dinnerTime: dinnerTime,
+                receiverName: receiverName,
+                receiverPhone: receiverPhone,
+                deliveryAddress: deliveryAddress,
+                note: note,
+                paymentMethod: paymentMethodText,
+                totalPrice: totalPrice
+            };
+
+            // Lấy userId hiện tại
+            let userId = 1;
+            try {
+                const token = getToken();
+                if (token) {
+                    const payloadPart = JSON.parse(atob(token.split('.')[1]));
+                    userId = payloadPart.nameid || payloadPart.sub || payloadPart.UserId || 1;
+                }
+            } catch (err) {}
+
+            let serverSub = null;
+            try {
+                serverSub = await apiFetch('/MealPlans/subscribe', 'POST', payload);
+            } catch (err) {
+                console.warn('API /MealPlans/subscribe có lỗi, lưu dự phòng LocalStorage:', err);
+            }
+
+            const subId = (serverSub && serverSub.subscriptionId) ? serverSub.subscriptionId : `SUB-${Date.now().toString().slice(-5)}`;
+
+            const subscriptionRecord = {
+                subscriptionId: subId,
+                userId: userId,
+                planId: currentSubPlan.id,
+                planName: currentSubPlan.name,
+                durationDays: selectedSubDuration,
+                kcalPerDay: currentSubPlan.caloriesPerDay || 2000,
+                startDate: startDateVal,
+                endDate: endDateStr,
+                breakfastTime: breakfastTime,
+                lunchTime: lunchTime,
+                dinnerTime: dinnerTime,
+                receiverName: receiverName,
+                receiverPhone: receiverPhone,
+                deliveryAddress: deliveryAddress,
+                note: note,
+                paymentMethod: paymentMethodText,
+                totalPrice: totalPrice,
+                status: "Đang kích hoạt",
+                createdAt: new Date().toISOString()
+            };
+
+            // Lưu vào danh sách các gói ăn của người dùng
+            const storageKey = `nutribite_subscriptions_${userId}`;
+            let existingSubs = [];
+            try {
+                existingSubs = JSON.parse(localStorage.getItem(storageKey) || '[]');
+                if (!Array.isArray(existingSubs)) existingSubs = [];
+            } catch (err) { existingSubs = []; }
+
+            existingSubs.unshift(subscriptionRecord);
+            localStorage.setItem(storageKey, JSON.stringify(existingSubs));
+            localStorage.setItem(`nutribite_active_subscription_${userId}`, JSON.stringify(subscriptionRecord));
+            localStorage.setItem('nutribite_current_subscription', JSON.stringify(subscriptionRecord));
+
+            // Hiển thị toast thành công và điều hướng sang profile.html?tab=my-plans
+            showToast('Đăng ký gói ăn thành công! Đang chuyển đến mục Gói ăn của bạn...', 'success');
+
+            setTimeout(() => {
+                closeSubscriptionModal();
+                window.location.href = 'profile.html?tab=my-plans';
+            }, 800);
+        }
+
+        // Xuất các hàm ra window
+        window.openSubscriptionModal = openSubscriptionModal;
+        window.closeSubscriptionModal = closeSubscriptionModal;
+        window.setSubDuration = setSubDuration;
+        window.onSubStartDateChange = onSubStartDateChange;
+        window.setSubPayment = setSubPayment;
+        window.handleSubscriptionFormSubmit = handleSubscriptionFormSubmit;
+        window.handleOrderPlan = handleOrderPlan;
+    </script>
+    <script src="js/chat-widget.js?v=2"></script>
+</body>
+
+</html>

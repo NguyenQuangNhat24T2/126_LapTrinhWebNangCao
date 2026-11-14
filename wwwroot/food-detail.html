@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi Tiết Món Ăn Chuẩn Macro - NutriBite</title>
+    <meta name="description" content="Xem chi tiết hàm lượng Calo, tỷ lệ Macro Protein - Carbs - Fat, nguồn gốc nguyên liệu sạch GlobalGAP và hướng dẫn thưởng thức món ăn dinh dưỡng NutriBite.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Stylesheets (Đồng bộ theo thứ tự chuẩn) -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/nutribite-home.css?v=3.5">
+    <link rel="stylesheet" href="css/nutribite-detail.css?v=3.3">
+</head>
+
+<body>
+    <!-- ======================================================================
+         SECTION 1: HEADER & NAVIGATION (Đồng bộ 100% Navbar chuẩn từ index.html)
+         ====================================================================== -->
+    <header class="nb-navbar" id="nb-navbar">
+        <div class="nb-navbar-container">
+            <!-- Cụm 1 (Bên trái): Cụm Logo "NutriBite." -->
+            <a href="index.html" class="nb-logo" aria-label="NutriBite Home">
+                <div class="nb-logo-badge">
+                    <i class="fa-solid fa-utensils"></i>
+                </div>
+                <div class="nb-logo-text">
+                    <span class="nutri">Nutri</span><span class="bite">Bite</span><span class="dot">.</span>
+                </div>
+            </a>
+
+            <!-- Cụm 2 (Ở giữa): Menu điều hướng (Active Thực đơn) -->
+            <nav class="nb-nav-center">
+                <ul class="nb-nav-menu">
+                    <li><a href="index.html" class="nb-nav-link">Trang chủ</a></li>
+                    <li><a href="menu.html" class="nb-nav-link active">Thực đơn</a></li>
+                    <li><a href="meal-plans.html" class="nb-nav-link">Gói ăn</a></li>
+                    <li><a href="index.html#nutrition-news" class="nb-nav-link">Góc dinh dưỡng</a></li>
+                </ul>
+            </nav>
+
+            <!-- Cụm 3 (Bên phải): Thanh tìm kiếm trực tiếp + Cụm Auth -->
+            <div class="nb-nav-actions">
+                <!-- Quick Search Pill -->
+                <form class="nb-search-pill search-box" id="nb-header-search-form" onsubmit="event.preventDefault(); handleHeaderSearch();" title="Nhấn Enter để tìm trên thực đơn (Ctrl + K)">
+                    <i class="fa-solid fa-magnifying-glass fa fa-search"></i>
+                    <input type="text" id="quick-search-input" placeholder="Tìm món ăn, Kcal..." aria-label="Tìm kiếm món ăn">
+                    <kbd>Ctrl + K</kbd>
+                </form>
+
+                <!-- Auth Buttons -->
+                <div class="nb-auth-group" id="auth-buttons">
+                    <a href="login.html" class="nb-btn-ghost">Đăng nhập</a>
+                    <a href="register.html" class="nb-btn-pill-primary">Đăng ký</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ======================================================================
+         SECTION 2: MAIN DETAIL PAGE
+         ====================================================================== -->
+    <main class="nb-detail-page">
+        <!-- Breadcrumb Navigation -->
+        <div class="nb-breadcrumb-wrap">
+            <nav class="nb-breadcrumb" aria-label="Breadcrumb">
+                <a href="index.html"><i class="fa-solid fa-house" style="font-size:0.8rem; margin-right:2px;"></i> Trang chủ</a>
+                <i class="fa-solid fa-chevron-right"></i>
+                <a href="menu.html">Thực đơn</a>
+                <i class="fa-solid fa-chevron-right"></i>
+                <span class="current" id="breadcrumb-food-name">Chi tiết món ăn</span>
+            </nav>
+        </div>
+
+        <!-- Dynamic Product Content Area -->
+        <div id="detail-content-area">
+            <div class="nb-detail-loading-wrap">
+                <div class="nb-detail-loading-spinner"><i class="fa-solid fa-circle-notch fa-spin"></i></div>
+                <h3 style="color:#0F172A; font-weight:700;">Đang tải thông tin món ăn...</h3>
+                <p style="color:#64748B; font-size:0.92rem;">Dữ liệu định lượng Calo và tỷ lệ Macro đang được trích xuất.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- ======================================================================
+         SECTION 3: MEGA FOOTER (Đồng bộ toàn hệ thống NutriBite)
+         ====================================================================== -->
+    <footer class="nb-mega-footer">
+        <div class="nb-container">
+            <div class="nb-footer-grid">
+                <!-- Col 1: Brand & Philosophy -->
+                <div class="nb-footer-col">
+                    <div class="nb-logo-text" style="font-size: 2.1rem; color: #fff;">
+                        <span>Nutri</span><span class="bite" style="color: var(--nb-primary);">Bite</span><span class="dot" style="color: var(--nb-accent);">.</span>
+                    </div>
+                    <p class="nb-footer-brand-desc">
+                        Nền tảng ẩm thực cá nhân hóa theo Macro & Calo số 1 tại Việt Nam. Đồng hành cùng vóc dáng, sức khỏe và sự nghiệp của bạn mỗi ngày.
+                    </p>
+
+                    <!-- Certification Badges -->
+                    <div class="nb-cert-badges">
+                        <span class="nb-cert-badge"><i class="fa-solid fa-shield-halved"></i> GlobalGAP Certified</span>
+                        <span class="nb-cert-badge"><i class="fa-solid fa-check"></i> ISO 22000</span>
+                        <span class="nb-cert-badge"><i class="fa-solid fa-leaf"></i> 100% Eco Packaging</span>
+                    </div>
+
+                    <!-- Social Media Links -->
+                    <div class="nb-social-links">
+                        <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="nb-social-btn" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="nb-social-btn" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" class="nb-social-btn" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+                        <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="nb-social-btn" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                    </div>
+                </div>
+
+                <!-- Col 2: Thực đơn chuyên sâu -->
+                <div class="nb-footer-col">
+                    <h4>Thực đơn Dinh dưỡng</h4>
+                    <ul>
+                        <li><a href="meal-plans.html?goal=giam-can">Gói ăn Giảm mỡ (Deficit)</a></li>
+                        <li><a href="meal-plans.html?goal=tang-co">Gói ăn Tăng cơ (High Protein)</a></li>
+                        <li><a href="menu.html?category=eat-clean">Thực đơn Eat Clean & Vegan</a></li>
+                        <li><a href="meal-plans.html?goal=can-bang">Dinh dưỡng Cân bằng chuyển hóa</a></li>
+                        <li><a href="menu.html">Tất cả món ăn chuẩn Macro</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 3: Về NutriBite & Hỗ trợ -->
+                <div class="nb-footer-col">
+                    <h4>Về NutriBite & Hỗ trợ</h4>
+                    <ul>
+                        <li><a href="policy.html?tab=macro">Quy chuẩn định lượng Macro</a></li>
+                        <li><a href="index.html#our-chefs">Đội ngũ Chuyên gia & Đầu bếp</a></li>
+                        <li><a href="profile.html?tab=tdee">Công cụ tính TDEE / BMI</a></li>
+                        <li><a href="policy.html?tab=safety">Quy chuẩn An toàn Thực phẩm</a></li>
+                        <li><a href="policy.html?tab=faq">Câu hỏi thường gặp (FAQ)</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 4: Newsletter -->
+                <div class="nb-footer-col">
+                    <h4>Đăng ký Nhận Cẩm nang</h4>
+                    <p style="font-size: 0.92rem; margin: 0 0 1rem; color: #94A3B8;">
+                        Nhận ngay cẩm nang dinh dưỡng 7 ngày chuẩn Macro và mã ưu đãi 20% cho đơn đầu tiên.
+                    </p>
+
+                    <form class="nb-newsletter-form" onsubmit="event.preventDefault(); showToast('Cảm ơn bạn đã đăng ký! Thực đơn đã được gửi vào email.', 'success'); this.reset();">
+                        <div class="nb-newsletter-input-wrap">
+                            <input type="email" class="nb-newsletter-input" placeholder="Nhập email của bạn..." required>
+                        </div>
+                        <button type="submit" class="nb-newsletter-btn">
+                            Nhận thực đơn miễn phí <i class="fa-solid fa-paper-plane" style="margin-left: 6px;"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Bottom Copyright Bar -->
+            <div class="nb-footer-bottom">
+                <p>&copy; 2026 NutriBite Platform. Tất cả quyền được bảo lưu.</p>
+                <div style="display: flex; gap: 1.5rem;">
+                    <a href="policy.html?tab=terms">Điều khoản sử dụng</a>
+                    <a href="policy.html?tab=privacy">Chính sách bảo mật</a>
+                    <a href="policy.html?tab=safety">Quy chuẩn an toàn thực phẩm</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/app.js?v=2.4"></script>
+    <script>
+        const DEFAULT_FOOD_IMG = 'https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=800&q=80';
+        let currentFood = null;
+
+        // Rich Ingredients Helper chuẩn theo từng món
+        function getRichIngredients(name) {
+            const n = (name || '').toLowerCase();
+            if (n.includes('bò') || n.includes('beef')) {
+                return 'Thịt bò nạc loại 1 nhập khẩu (200g), Măng tây xanh Đà Lạt, Cà rốt baby hữu cơ, Tỏi tím Lý Sơn, Dầu oliu Extra Virgin ép lạnh, Tiêu đen Phú Quốc, Muối hồng Himalaya, Xốt tiêu đen thảo mộc';
+            }
+            if (n.includes('gà') || n.includes('ức')) {
+                return 'Ức gà nạc nuôi thả tự nhiên giàu đạm sạch (250g), Súp lơ xanh organic, Gạo lứt huyết rồng dẻo, Xốt Teriyaki tự nấu không đường tinh luyện, Hạt mè rang thơm, Dầu mè đen nguyên chất, Ớt chuông Đà Lạt';
+            }
+            if (n.includes('hồi') || n.includes('cá')) {
+                return 'Cá hồi tươi phi lê Na Uy (160g), Măng tây xanh áp chảo, Chanh vàng Mỹ, Bơ lạt thảo mộc cao cấp, Xốt chanh dây tươi mật ong hoa cà phê, Cà chua bi chùm hữu cơ, Hương thảo tươi';
+            }
+            if (n.includes('salad') || n.includes('rau')) {
+                return 'Xà lách Romaine hữu cơ, Xà lách Lollo Rossa, Cà chua bi chùm hữu cơ, Dưa leo Nhật giòn ngọt, Bơ sáp Đắk Lắk béo ngậy, Hạt óc chó, Trứng gà ta luộc lòng đào, Xốt mè rang Nhật Bản';
+            }
+            if (n.includes('trà') || n.includes('nước') || n.includes('uống') || n.includes('cam') || n.includes('táo') || n.includes('ép') || n.includes('sinh tố')) {
+                return 'Cam sành Hàm Yên mọng nước, Táo xanh New Zealand, Cần tây hữu cơ, Cà rốt Đà Lạt, Chanh vàng, Mật ong hoa cà phê nguyên chất, Bạc hà tươi';
+            }
+            return 'Nguồn đạm tươi sạch chọn lọc trong ngày, Gạo lứt nảy mầm dẻo thơm, Rau củ quả canh tác theo tiêu chuẩn GlobalGAP, Dầu hạt cải tinh khiết, Thảo mộc tự nhiên, Muối hồng Himalaya';
+        }
+
+        // Tối ưu hóa lấy danh sách nguyên liệu đầy đặn
+        function getFinalIngredients(f) {
+            const raw = (f.ingredients || '').trim();
+            const fallback = getRichIngredients(f.name);
+            if (!raw) return fallback;
+
+            const parts = raw.split(/[,;\n\r•]+/).map(s => s.trim()).filter(s => s.length > 1);
+            const lower = raw.toLowerCase();
+
+            // Nếu chỉ có 1-2 từ ngữ chung chung như "nguyên liệu tươi sạch, rau củ hữu cơ"
+            if (parts.length <= 2 || lower.includes('nguyên liệu tươi sạch') || lower === 'nguyên liệu' || lower === 'rau củ') {
+                return fallback;
+            }
+            return raw;
+        }
+
+        // Tách danh sách thành phần thành các Tag nhỏ bo tròn (Không icon, nền xanh bạc hà tinh tế)
+        function renderIngredientTags(text) {
+            if (!text) return '';
+            const parts = text.split(/[,;\n\r•]+/).map(s => s.trim()).filter(s => s.length > 1);
+            if (parts.length === 0) {
+                return `<span class="nb-ingredient-tag">Nguyên liệu hữu cơ GlobalGAP</span>`;
+            }
+            return parts.map(part => {
+                const clean = part.replace(/[.]+$/, '');
+                return `<span class="nb-ingredient-tag">${escapeHtml(clean)}</span>`;
+            }).join('');
+        }
+
+        // Xử lý logic Alert Box Thông tin Dị Ứng / An Toàn Thông Minh
+        function renderAllergenBox(f) {
+            const n = (f.name || '').toLowerCase();
+            const cat = (f.categoryName || f.category?.name || '').toLowerCase();
+            const ingr = (f.ingredients || '').toLowerCase();
+            const allergenRaw = (f.allergens || '').trim();
+            const allergenLower = allergenRaw.toLowerCase();
+
+            const isDrink = cat.includes('uống') || cat.includes('nước') || cat.includes('drink') || cat.includes('trà') ||
+                            n.includes('nước') || n.includes('trà') || n.includes('sinh tố') || n.includes('ép') ||
+                            n.includes('detox') || n.includes('juice');
+
+            let specificAllergen = '';
+
+            // Nếu trong DB có lưu chất dị ứng cụ thể và không phải là chữ "không có"
+            if (allergenRaw && allergenLower !== 'không có' && allergenLower !== 'không' && allergenLower !== 'none' && allergenRaw.length > 3) {
+                specificAllergen = allergenRaw;
+            } else if (n.includes('hồi') || ingr.includes('hồi') || n.includes('cá') || ingr.includes('cá phi lê')) {
+                specificAllergen = 'Cá hồi tươi & bơ lạt (nguồn gốc từ sữa)';
+            } else if (n.includes('tôm') || ingr.includes('tôm') || n.includes('cua') || n.includes('hải sản')) {
+                specificAllergen = 'Hải sản tươi (tôm, động vật giáp xác)';
+            } else if (n.includes('trứng') || ingr.includes('trứng')) {
+                specificAllergen = 'Trứng gà ta & hạt mè rang';
+            } else if (ingr.includes('đậu phộng') || ingr.includes('lạc') || ingr.includes('óc chó')) {
+                specificAllergen = 'Hạt dinh dưỡng (óc chó / đậu phộng)';
+            }
+
+            // Đối với Đồ uống / Sinh tố / Nước ép hoặc món thuần thực vật, không có chất dị ứng
+            if (isDrink || !specificAllergen) {
+                return `
+                    <div class="nb-allergen-badge-safe">
+                        <span class="nb-allergen-icon-safe">🛡️</span>
+                        <div class="nb-allergen-content-safe">
+                            <strong>Thông tin dị ứng:</strong>
+                            <p>Sản phẩm 100% tự nhiên, thuần thực vật, không chứa Gluten, Lactose hay chất bảo quản công nghiệp.</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Đối với món có thành phần đặc thù (hải sản, trứng, bơ sữa, hạt)
+            return `
+                <div class="nb-allergen-badge-warn">
+                    <span class="nb-allergen-icon-warn">⚠️</span>
+                    <div class="nb-allergen-content-warn">
+                        <strong>Lưu ý dị ứng:</strong>
+                        <p>Có chứa <strong>${escapeHtml(specificAllergen)}</strong>. Khách hàng có cơ địa mẫn cảm với thành phần này vui lòng lưu ý khi đặt món.</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Xử lý logic Bảo Quản & Thưởng Thức Thông Minh Theo Loại Món
+        function renderHealthAndGuide(f) {
+            const n = (f.name || '').toLowerCase();
+            const cat = (f.categoryName || f.category?.name || '').toLowerCase();
+
+            const isDrink = cat.includes('uống') || cat.includes('nước') || cat.includes('drink') || cat.includes('trà') ||
+                            n.includes('nước') || n.includes('trà') || n.includes('sinh tố') || n.includes('ép') ||
+                            n.includes('detox') || n.includes('juice');
+
+            const isSalad = n.includes('salad') || n.includes('gỏi') || n.includes('rau') || cat.includes('salad');
+
+            let box1Title = "Bảo quản mát 2 - 6°C";
+            let box1Desc = "Thưởng thức ngon nhất trong vòng 24h.";
+            let box1Icon = "❄️";
+
+            let box2Title = "";
+            let box2Desc = "";
+            let box2Icon = "";
+
+            if (isDrink) {
+                // ĐỒ UỐNG / SINH TỐ / NƯỚC ÉP: Tuyệt đối không hiển thị hâm nóng
+                box1Title = "Bảo quản mát 2 - 6°C";
+                box1Desc = "Giữ ngăn mát tủ lạnh, thưởng thức ngon nhất trong 24h.";
+                box1Icon = "❄️";
+
+                box2Title = "Thưởng thức ngon nhất";
+                box2Desc = "Uống ngon hơn khi dùng lạnh, lắc đều chai trước khi mở nắp.";
+                box2Icon = "🧊";
+            } else if (isSalad) {
+                // SALAD / MÓN ĂN LẠNH
+                box1Title = "Bảo quản ngăn mát 2 - 6°C";
+                box1Desc = "Thưởng thức trọn vẹn độ tươi giòn trong vòng 24h.";
+                box1Icon = "❄️";
+
+                box2Title = "Thưởng thức tươi mát";
+                box2Desc = "Rưới đều nước xốt mè rang & lắc nhẹ khi dùng. Không quay lò vi sóng.";
+                box2Icon = "🥗";
+            } else {
+                // MÓN MẶN / CƠM / WRAP / GÀ / BÒ / NÓNG
+                box1Title = "Bảo quản ngăn mát 2 - 6°C";
+                box1Desc = "Giữ nguyên độ dinh dưỡng trong 24 - 36h.";
+                box1Icon = "❄️";
+
+                box2Title = "Hâm nóng khi dùng";
+                box2Desc = "Quay lò vi sóng mức Medium 2 - 3 phút hoặc áp chảo lửa nhỏ 3 phút.";
+                box2Icon = "♨️";
+            }
+
+            return `
+                <div class="storage-section nb-bento-card-bottom">
+                    <h4>🛡️ Hướng dẫn bảo quản & thưởng thức:</h4>
+                    <div class="storage-grid nb-guide-grid">
+                        <div class="storage-item nb-guide-item">
+                            <span class="icon nb-guide-icon">${box1Icon}</span>
+                            <div>
+                                <strong>${box1Title}</strong>
+                                <p>${box1Desc}</p>
+                            </div>
+                        </div>
+                        <div class="storage-item nb-guide-item">
+                            <span class="icon nb-guide-icon">${box2Icon}</span>
+                            <div>
+                                <strong>${box2Title}</strong>
+                                <p>${box2Desc}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Badge mục tiêu sức khỏe thông minh
+        function getGoalBadge(f) {
+            const p = f.protein || 0;
+            const calo = f.calories || 0;
+            const n = (f.name || '').toLowerCase();
+
+            if (p >= 28 || n.includes('bò') || n.includes('cá hồi') || n.includes('ức gà') || n.includes('beef')) {
+                return {
+                    text: 'Mục Tiêu: Tăng Cơ & Siết Nét',
+                    icon: 'fa-solid fa-dumbbell',
+                    theme: 'goal-protein'
+                };
+            }
+            if (calo <= 400 || n.includes('salad') || n.includes('rau') || n.includes('nước ép') || n.includes('detox')) {
+                return {
+                    text: 'Mục Tiêu: Giảm Mỡ & Thon Gọn',
+                    icon: 'fa-solid fa-fire',
+                    theme: 'goal-deficit'
+                };
+            }
+            return {
+                text: 'Mục Tiêu: Cân Bằng Trao Đổi Chất',
+                icon: 'fa-solid fa-scale-balanced',
+                theme: 'goal-balance'
+            };
+        }
+
+        // Đoạn mô tả chi tiết, kích thích vị giác dựa trên nguyên liệu
+        function getRichDescription(f) {
+            const rawDesc = (f.description || '').trim();
+            const n = (f.name || '').toLowerCase();
+
+            let tasteProfile = '';
+            if (n.includes('bò') || n.includes('beef')) {
+                tasteProfile = 'Từng thớ thịt bò nạc loại 1 được áp chảo ở nhiệt độ chuẩn xác, giữ trọn độ mềm mọng và vị ngọt tự nhiên đậm đà. Hòa quyện cùng xốt thảo mộc sóng sánh và măng tây xanh giòn ngọt, món ăn không chỉ kích thích vị giác mạnh mẽ mà còn cung cấp hàm lượng Protein vượt trội cho quá trình phục hồi và kiến tạo cơ bắp lý tưởng sau giờ tập luyện.';
+            } else if (n.includes('gà') || n.includes('ức')) {
+                tasteProfile = 'Ức gà tươi thả tự nhiên được ướp thảo mộc và chế biến theo công nghệ sous-vide hiện đại, giúp thớ thịt ẩm mượt, ngọt thơm mà hoàn toàn không hề khô xác. Kết hợp cùng rau củ GlobalGAP giòn ngọt và xốt thanh nhẹ, mang lại bữa ăn no lâu, ít calo và hỗ trợ siết mỡ tối đa.';
+            } else if (n.includes('hồi') || n.includes('cá')) {
+                tasteProfile = 'Phi lê cá hồi Na Uy hảo hạng được áp chảo xém vàng lớp da giòn rụm trong khi phần thịt bên trong vẫn giữ nguyên độ béo ngậy, ngọt thanh đặc trưng. Xốt chanh mật ong chua dịu cân bằng hoàn hảo, bổ sung lượng Axit béo Omega-3 dồi dào cho hệ tim mạch và làn da tươi sáng.';
+            } else if (n.includes('salad') || n.includes('rau')) {
+                tasteProfile = 'Bản hòa ca giòn mát của các loại xà lách hữu cơ cùng cà chua bi mọng nước, quyện trong vị béo bùi của bơ sáp Đắk Lắk và trứng gà ta lòng đào béo ngậy. Nước xốt mè rang thơm lừng đánh thức mọi giác quan, cung cấp trọn vẹn chất xơ hòa tan giúp thanh lọc cơ thể và nhẹ bụng suốt ngày dài.';
+            } else if (n.includes('trà') || n.includes('nước') || n.includes('uống') || n.includes('sinh tố') || n.includes('ép')) {
+                tasteProfile = 'Chiết xuất 100% từ trái cây tươi organic ép lạnh công nghệ chậm giữ nguyên enzyme sống và vitamin tự nhiên. Hương vị thanh mát, ngọt dịu tự nhiên không pha đường tinh luyện, giúp cấp nước tức thì và bừng sáng năng lượng cho cả ngày làm việc.';
+            } else {
+                tasteProfile = 'Chế biến tươi nóng mỗi ngày từ nguyên liệu hữu cơ chuẩn GlobalGAP, kết hợp cùng kỹ thuật nấu giữ trọn vẹn vitamin và vị ngọt nguyên bản. Khẩu phần cân bằng hoàn hảo giữa protein tinh khiết và carb chuyển hóa chậm, giúp bạn tràn đầy năng lượng mà vẫn chuẩn chỉ mục tiêu vóc dáng.';
+            }
+
+            if (rawDesc && rawDesc.length >= 60) {
+                return `${rawDesc} ${tasteProfile}`;
+            }
+            if (rawDesc && rawDesc.length > 0 && !tasteProfile.toLowerCase().includes(rawDesc.toLowerCase())) {
+                return `${rawDesc}. ${tasteProfile}`;
+            }
+            return tasteProfile;
+        }
+
+        // Health Benefits Helper
+        function getHealthBenefits(name) {
+            const n = (name || '').toLowerCase();
+            if (n.includes('salad') || n.includes('rau') || n.includes('ép') || n.includes('nước')) {
+                return 'Cung cấp lượng lớn chất xơ hòa tan, Vitamin C và E tự nhiên. Giúp thanh lọc chuyển hóa, tăng sinh lợi khuẩn đường ruột và duy trì làn da tươi sáng. Tối ưu cho lộ trình siết mỡ nhẹ nhàng.';
+            }
+            if (n.includes('bò') || n.includes('beef')) {
+                return 'Cung cấp hàm lượng Protein cao cùng Sắt và Kẽm sinh học. Hỗ trợ tối đa quá trình tái tạo mô cơ, ngăn ngừa tình trạng mất cơ và tăng cường năng lượng bền bỉ cho người vận động thể thao.';
+            }
+            if (n.includes('hồi') || n.includes('cá')) {
+                return 'Dồi dào axit béo Omega-3 (EPA & DHA) tự nhiên. Hỗ trợ tim mạch khỏe mạnh, tăng độ nhạy insulin và giảm viêm sau tập luyện. Thích hợp cho bữa tối thanh nhẹ, dễ tiêu hóa.';
+            }
+            if (n.includes('gà') || n.includes('ức')) {
+                return 'Nguồn đạm trắng tinh khiết với lượng Cholesterol cực thấp. Giúp no lâu 4-5 tiếng, ổn định đường huyết và thúc đẩy thâm hụt calo an toàn mà không gây cảm giác mệt mỏi, uể oải.';
+            }
+            return 'Tỷ lệ cân đối vàng giữa nhóm chất đa lượng (Đạm - Tinh bột tốt - Chất béo lành mạnh). Giúp duy trì chỉ số đường huyết ổn định và cung cấp năng lượng sạch kéo dài suốt ngày dài làm việc.';
+        }
+
+        // Load Food Detail from API
+        async function loadDetail() {
+            const container = document.getElementById('detail-content-area');
+            const breadcrumbName = document.getElementById('breadcrumb-food-name');
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('id');
+
+            if (!id) {
+                container.innerHTML = `
+                    <div class="nb-detail-empty-box">
+                        <div style="font-size:3rem; margin-bottom:1rem;">🔍</div>
+                        <h3 style="color:#0F172A; font-weight:800; font-size:1.5rem; margin-bottom:0.5rem;">Không tìm thấy món ăn</h3>
+                        <p style="color:#64748B; font-size:0.95rem;">Đường dẫn không hợp lệ hoặc món ăn đã ngừng kinh doanh.</p>
+                        <a href="menu.html" class="nb-btn-back-menu">
+                            <i class="fa-solid fa-arrow-left"></i> Quay lại thực đơn
+                        </a>
+                    </div>
+                `;
+                return;
+            }
+
+            try {
+                const f = await apiFetch(`/Foods/${id}`);
+                if (!f) throw new Error('Không có dữ liệu');
+
+                currentFood = f;
+
+                // Update Page Title & Breadcrumb
+                document.title = `${f.name} - Chuẩn Macro | NutriBite`;
+                if (breadcrumbName) breadcrumbName.innerText = f.name;
+
+                const img = f.imageUrl || DEFAULT_FOOD_IMG;
+                const calo = Math.round(f.calories || 360);
+                const p = Math.round(f.protein || 28);
+                const c = Math.round(f.carbs || 35);
+                const fat = Math.round(f.fat || 10);
+                const price = Number(f.price || 0);
+                const originalPrice = Math.round(price * 1.2);
+                const categoryName = f.categoryName || f.category?.name || 'Món Dinh Dưỡng';
+                const goal = getGoalBadge(f);
+                const richDesc = getRichDescription(f);
+
+                // Macro bar percentages
+                const totalMacro = (p + c + fat) || 1;
+                const pctP = Math.round((p / totalMacro) * 100);
+                const pctC = Math.round((c / totalMacro) * 100);
+                const pctF = Math.max(0, 100 - pctP - pctC);
+
+                const finalIngredients = getFinalIngredients(f);
+                const ingredientTagsHtml = renderIngredientTags(finalIngredients);
+                const allergenHtml = renderAllergenBox(f);
+                const guideHtml = renderHealthAndGuide(f);
+
+                container.innerHTML = `
+                    <!-- SHOWCASE SECTION (2 Cột Cân Đối) -->
+                    <section class="nb-product-showcase">
+                        <!-- Cột Trái: Ảnh Món Ăn Tỷ lệ 1:1, Viền kính & 3 Cam kết nhỏ -->
+                        <div class="nb-product-media-column">
+                            <div class="nb-product-media-card">
+                                <img src="${img}" alt="${escapeHtml(f.name)}" class="nb-product-img" onerror="this.onerror=null; this.src='${DEFAULT_FOOD_IMG}';">
+                                <div class="nb-media-badge-left">
+                                    <i class="fa-solid fa-bolt"></i> ${calo} Kcal
+                                </div>
+                                <div class="nb-media-badge-right">
+                                    <i class="fa-solid fa-leaf"></i> Chuẩn ${escapeHtml(categoryName)}
+                                </div>
+                            </div>
+
+                            <!-- 3 cam kết nhỏ dạng pill badge nằm ngang bên dưới ảnh chính -->
+                            <div class="nb-media-commitments">
+                                <div class="nb-commit-pill"><span class="pill-icon">🌿</span> 100% Tươi sạch</div>
+                                <div class="nb-commit-pill"><span class="pill-icon">⏱️</span> Giao nhanh 30-45 phút</div>
+                                <div class="nb-commit-pill"><span class="pill-icon">🛡️</span> Đóng hộp bã mía tự hủy</div>
+                            </div>
+                        </div>
+
+                        <!-- Cột Phải: Thông tin chi tiết, Macro & Cụm Đặt hàng -->
+                        <div class="nb-product-info-col">
+                            <!-- Category Badge + Mục tiêu Badge -->
+                            <div class="nb-detail-header-meta">
+                                <span class="nb-detail-category-badge">
+                                    <i class="fa-solid fa-seedling"></i> ${escapeHtml(categoryName)}
+                                </span>
+                                <span class="nb-goal-badge ${goal.theme}">
+                                    <i class="${goal.icon}"></i> ${goal.text}
+                                </span>
+                            </div>
+
+                            <!-- Tên món ăn to bản, đậm nét -->
+                            <h1 class="nb-product-name">${escapeHtml(f.name)}</h1>
+
+                            <!-- Rating Row -->
+                            <div class="nb-product-rating-row">
+                                <span class="nb-stars">★★★★★</span>
+                                <span class="nb-rating-score">4.9</span>
+                                <span class="nb-rating-reviews">(120+ khách hàng tin dùng • Đánh giá 5 sao chuẩn chuyên gia)</span>
+                            </div>
+
+                            <!-- Price Row -->
+                            <div class="nb-product-price-row">
+                                <span class="nb-product-price">${price.toLocaleString('vi-VN')} đ</span>
+                                <span class="nb-product-price-original">${originalPrice.toLocaleString('vi-VN')} đ</span>
+                                <span class="nb-price-discount-tag">-20% ƯU ĐÃI THÀNH VIÊN</span>
+                            </div>
+
+                            <!-- Đoạn mô tả chi tiết, kích thích vị giác -->
+                            <p class="nb-product-desc">
+                                ${escapeHtml(richDesc)}
+                            </p>
+
+                            <!-- KHỐI NUTRITION FACT CARD LIỀN MẠCH -->
+                            <div class="nb-macro-showcase-card">
+                                <div class="nb-macro-chart-header">
+                                    <span class="nb-macro-chart-title">
+                                        <i class="fa-solid fa-chart-pie" style="color: #059669;"></i> Phân Tích Dinh Dưỡng Chuẩn Macro
+                                    </span>
+                                    <span class="nb-macro-chart-total">🔥 ${calo} Kcal / Khẩu phần</span>
+                                </div>
+
+                                <!-- 4 ô chỉ số bọc trong các thẻ bo góc màu sắc tương ứng -->
+                                <div class="nb-macro-boxes-grid">
+                                    <div class="nb-macro-stat-box box-calo" title="Năng lượng cung cấp">
+                                        <div class="nb-macro-stat-label">Năng Lượng</div>
+                                        <div class="nb-macro-stat-val">${calo} <span class="unit">Kcal</span></div>
+                                    </div>
+                                    <div class="nb-macro-stat-box box-p" title="Đạm sinh học hỗ trợ cơ bắp">
+                                        <div class="nb-macro-stat-label">Đạm (Protein)</div>
+                                        <div class="nb-macro-stat-val">${p}g</div>
+                                    </div>
+                                    <div class="nb-macro-stat-box box-c" title="Carbs chuyển hóa chậm duy trì năng lượng">
+                                        <div class="nb-macro-stat-label">Tinh Bột (Carbs)</div>
+                                        <div class="nb-macro-stat-val">${c}g</div>
+                                    </div>
+                                    <div class="nb-macro-stat-box box-f" title="Chất béo tốt lành mạnh cho tim mạch">
+                                        <div class="nb-macro-stat-label">Béo Tốt (Fat)</div>
+                                        <div class="nb-macro-stat-val">${fat}g</div>
+                                    </div>
+                                </div>
+
+                                <!-- Thanh tỷ lệ Macro phân bổ % đa sắc nằm ngay sát bên dưới 4 ô này -->
+                                <div class="nb-detail-macro-bar-wrap">
+                                    <div class="nb-macro-multi-bar" title="Đạm: ${pctP}% | Tinh bột: ${pctC}% | Chất béo: ${pctF}%">
+                                        <div class="nb-bar-segment-p" style="width: ${pctP}%;"></div>
+                                        <div class="nb-bar-segment-c" style="width: ${pctC}%;"></div>
+                                        <div class="nb-bar-segment-f" style="width: ${pctF}%;"></div>
+                                    </div>
+                                    <div class="nb-macro-legend">
+                                        <span class="legend-item"><span class="dot dot-p"></span> Đạm: <strong>${pctP}%</strong></span>
+                                        <span class="legend-item"><span class="dot dot-c"></span> Tinh bột: <strong>${pctC}%</strong></span>
+                                        <span class="legend-item"><span class="dot dot-f"></span> Béo tốt: <strong>${pctF}%</strong></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- CỤM TĂNG GIẢM SỐ LƯỢNG & ĐẶT HÀNG (CÙNG CHIỀU CAO 50PX) -->
+                            <div class="nb-action-cluster">
+                                <div class="nb-qty-selector">
+                                    <button type="button" class="nb-qty-btn-dec" onclick="changeQty(-1)" aria-label="Giảm số lượng">−</button>
+                                    <input type="number" class="nb-qty-input" id="food-qty-input" value="1" min="1" max="99" readonly>
+                                    <button type="button" class="nb-qty-btn-inc" onclick="changeQty(1)" aria-label="Tăng số lượng">+</button>
+                                </div>
+
+                                <button 
+                                    type="button" 
+                                    class="nb-btn-add-detail" 
+                                    onclick="handleAddWithQty()" 
+                                    ${!f.isAvailable ? 'disabled style="opacity:0.6; cursor:not-allowed;"' : ''}>
+                                    <i class="fa-solid fa-cart-plus"></i>
+                                    <span>${f.isAvailable ? 'Thêm Vào Giỏ Hàng Ngay' : 'Tạm Thời Hết Món'}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- KHỐI THÔNG TIN BỔ SUNG (2 Khung Bento 2 Cột Cân Xứng Tuyệt Đối) -->
+                    <section class="nb-detail-bento-section">
+                        <div class="nb-detail-bento-grid nb-bento-grid">
+                            <!-- Khung 1: Thành phần & Lưu ý dị ứng -->
+                            <div class="bento-info-card nb-bento-card">
+                                <div class="nb-bento-card-top">
+                                    <div class="card-header-flex nb-bento-header">
+                                        <div class="icon-circle nb-bento-icon-badge" style="background:#ECFDF5; color:#059669;">
+                                            <i class="fa-solid fa-carrot"></i>
+                                        </div>
+                                        <div>
+                                            <h3>Thành Phần & Lưu Ý Dị Ứng</h3>
+                                            <p class="sub-text">Nguồn nguyên liệu GlobalGAP tươi mới trong ngày</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Dãy Tag nhỏ bo tròn (Bỏ icon lá, nền xanh bạc hà tinh tế) -->
+                                    <div class="benefit-section nb-bento-block">
+                                        <h4>🌿 Danh sách thành phần sạch:</h4>
+                                        <div class="nb-ingredient-tags-wrap">
+                                            ${ingredientTagsHtml}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Phần lưu ý dị ứng thông minh (Safe xanh 🛡️ hoặc Warn cam ⚠️) NẰM TRỌN TRONG CARD -->
+                                <div class="storage-section allergen-section nb-bento-card-bottom">
+                                    ${allergenHtml}
+                                </div>
+                            </div>
+
+                            <!-- Khung 2: Lợi ích sức khỏe & Thưởng thức (CHUẨN CẤU TRÚC HTML USER YÊU CẦU) -->
+                            <div class="bento-info-card nb-bento-card">
+                                <div class="nb-bento-card-top">
+                                    <!-- Header của Card -->
+                                    <div class="card-header-flex nb-bento-header">
+                                        <div class="icon-circle nb-bento-icon-badge" style="background:#FEF3C7; color:#D97706;">
+                                            <i class="fa-solid fa-heart-pulse"></i>
+                                        </div>
+                                        <div>
+                                            <h3>Lợi Ích Sức Khỏe & Thưởng Thức</h3>
+                                            <p class="sub-text">Dinh dưỡng khoa học tối ưu hóa chuyển hóa</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Phần 1: Lợi ích vóc dáng -->
+                                    <div class="benefit-section nb-bento-block">
+                                        <h4>🏆 Lợi ích thể trạng & vóc dáng:</h4>
+                                        <p>${getHealthBenefits(f.name)}</p>
+                                    </div>
+                                </div>
+
+                                <!-- Phần 2: Hướng dẫn bảo quản (NẰM TRỌN TRONG CARD) -->
+                                ${guideHtml}
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- SECTION GỢI Ý MÓN ĂN KÈM BỔ SUNG MACRO -->
+                    <section class="nb-related-foods-section" id="related-foods-section">
+                        <div class="nb-related-header">
+                            <span class="nb-related-badge"><i class="fa-solid fa-sparkles"></i> MENU BỔ SUNG</span>
+                            <h2 class="nb-related-title">Gợi Ý Món Ăn Kèm Bổ Sung Macro</h2>
+                            <p class="nb-related-subtitle">Hoàn thiện khẩu phần dinh dưỡng toàn diện và cân bằng tỷ lệ Calo cho ngày dài tràn đầy sức sống.</p>
+                        </div>
+                        <div class="nb-related-grid" id="related-foods-grid">
+                            <div style="grid-column: 1 / -1; text-align: center; color: #94A3B8; padding: 2rem;">
+                                <i class="fa-solid fa-spinner fa-spin"></i> Đang tải các món gợi ý...
+                            </div>
+                        </div>
+                    </section>
+                `;
+
+                // Tải danh sách món gợi ý đi kèm
+                loadRelatedFoods(f);
+
+            } catch (err) {
+                console.error('Error loading food detail:', err);
+                container.innerHTML = `
+                    <div class="nb-detail-empty-box">
+                        <div style="font-size:3rem; margin-bottom:1rem; color:#EF4444;">⚠️</div>
+                        <h3 style="color:#0F172A; font-weight:800; font-size:1.5rem; margin-bottom:0.5rem;">Không thể tải dữ liệu món ăn</h3>
+                        <p style="color:#64748B; font-size:0.95rem;">Máy chủ tạm thời bận hoặc kết nối mạng bị gián đoạn.</p>
+                        <button type="button" class="nb-btn-back-menu" onclick="loadDetail()">
+                            <i class="fa-solid fa-rotate"></i> Thử tải lại
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        // Tải 3-4 món liên quan / ăn kèm
+        async function loadRelatedFoods(current) {
+            const container = document.getElementById('related-foods-grid');
+            if (!container) return;
+
+            try {
+                const allFoods = await apiFetch('/Foods');
+                if (!Array.isArray(allFoods) || allFoods.length === 0) {
+                    document.getElementById('related-foods-section')?.remove();
+                    return;
+                }
+
+                // Loại trừ món hiện tại
+                let others = allFoods.filter(item => item.id !== current.id);
+                if (others.length === 0) {
+                    document.getElementById('related-foods-section')?.remove();
+                    return;
+                }
+
+                // Ưu tiên món cùng danh mục hoặc lấy 4 món phong phú
+                const sameCategory = others.filter(item => item.categoryId === current.categoryId);
+                let selected = [];
+                if (sameCategory.length >= 4) {
+                    selected = sameCategory.slice(0, 4);
+                } else {
+                    selected = [...sameCategory];
+                    const remaining = others.filter(item => item.categoryId !== current.categoryId);
+                    selected.push(...remaining.slice(0, 4 - selected.length));
+                }
+
+                container.innerHTML = selected.map(rf => {
+                    const rfImg = rf.imageUrl || DEFAULT_FOOD_IMG;
+                    const rfCalo = Math.round(rf.calories || 350);
+                    const rfP = Math.round(rf.protein || 25);
+                    const rfC = Math.round(rf.carbs || 30);
+                    const rfFat = Math.round(rf.fat || 10);
+                    const rfPrice = Number(rf.price || 0);
+                    const goalInfo = getGoalBadge(rf);
+                    const shortGoal = goalInfo.text.replace('Mục Tiêu: ', '').split('&')[0].trim();
+
+                    return `
+                        <div class="nb-related-card">
+                            <div class="nb-related-media" onclick="goToFoodDetail(${rf.id})" style="cursor: pointer;" title="Xem chi tiết ${escapeHtml(rf.name)}">
+                                <img src="${rfImg}" alt="${escapeHtml(rf.name)}" class="nb-related-img" loading="lazy" onerror="this.onerror=null; this.src='${DEFAULT_FOOD_IMG}';">
+                                <span class="nb-related-badge-calo">🔥 ${rfCalo} Kcal</span>
+                                <span class="nb-related-badge-macro">${shortGoal}</span>
+                            </div>
+                            <div class="nb-related-body">
+                                <h4 class="nb-related-name" onclick="goToFoodDetail(${rf.id})" style="cursor: pointer;">
+                                    <a href="food-detail.html?id=${rf.id}" title="${escapeHtml(rf.name)}">${escapeHtml(rf.name)}</a>
+                                </h4>
+                                <div class="nb-related-macros">
+                                    <span class="macro-tag p" title="Đạm (Protein)">P: ${rfP}g</span>
+                                    <span class="macro-tag c" title="Tinh bột (Carbs)">C: ${rfC}g</span>
+                                    <span class="macro-tag f" title="Chất béo tốt">F: ${rfFat}g</span>
+                                </div>
+                                <div class="nb-related-footer">
+                                    <div class="nb-related-price">${rfPrice.toLocaleString('vi-VN')} đ</div>
+                                    <button type="button" class="nb-related-add-btn" onclick="addRelatedToCart(${rf.id}, '${escapeHtml(rf.name)}', ${rfPrice}, '${rfImg}', ${rfCalo}, ${rfP}, ${rfC}, ${rfFat})" title="Thêm vào giỏ">
+                                        <i class="fa-solid fa-cart-plus"></i> + Thêm
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+            } catch (e) {
+                console.warn('Could not load related foods:', e);
+                document.getElementById('related-foods-section')?.remove();
+            }
+        }
+
+        // Thêm món gợi ý nhanh vào giỏ
+        function addRelatedToCart(foodId, name, price, img, calo, p, c, fat) {
+            const extra = {
+                calories: calo,
+                protein: p,
+                carbs: c,
+                fat: fat,
+                imageUrl: img
+            };
+            if (typeof addToCart === 'function') {
+                addToCart(foodId, name, price, 1, extra);
+            } else {
+                alert(`Đã thêm 1 phần ${name} vào giỏ hàng!`);
+            }
+        }
+
+        // Chuyển tới chi tiết món ăn
+        function goToFoodDetail(id) {
+            window.location.href = `food-detail.html?id=${id}`;
+        }
+
+        // Quantity Selector Controls
+        function changeQty(delta) {
+            const input = document.getElementById('food-qty-input');
+            if (!input) return;
+            let val = parseInt(input.value || '1', 10) + delta;
+            if (val < 1) val = 1;
+            if (val > 99) val = 99;
+            input.value = val;
+        }
+
+        // Add to Cart with Selected Quantity
+        function handleAddWithQty() {
+            if (!currentFood) return;
+
+            const input = document.getElementById('food-qty-input');
+            const qty = Math.max(1, parseInt(input?.value || '1', 10));
+
+            const img = currentFood.imageUrl || DEFAULT_FOOD_IMG;
+            const extra = {
+                calories: currentFood.calories || 360,
+                protein: currentFood.protein || 28,
+                carbs: currentFood.carbs || 35,
+                fat: currentFood.fat || 10,
+                imageUrl: img
+            };
+
+            if (typeof addToCart === 'function') {
+                addToCart(currentFood.id, currentFood.name, currentFood.price || 0, qty, extra);
+            } else if (typeof showToast === 'function') {
+                showToast(`Đã thêm ${qty} phần ${currentFood.name} vào giỏ hàng!`, 'success');
+            }
+        }
+
+        // Quick Search From Navbar
+        function handleHeaderSearch() {
+            const input = document.getElementById('quick-search-input');
+            if (input && input.value.trim()) {
+                window.location.href = `menu.html?search=${encodeURIComponent(input.value.trim())}`;
+            }
+        }
+
+        // Keyboard Shortcut Ctrl+K
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                const search = document.getElementById('quick-search-input');
+                if (search) search.focus();
+            }
+        });
+
+        // Initialize on DOM load
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof checkAuth === 'function') {
+                checkAuth();
+            }
+            if (typeof updateCartCount === 'function') {
+                updateCartCount();
+            }
+            loadDetail();
+        });
+
+        // Helper Escape
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quy Chuẩn Định Lượng & Chính Sách Minh Bạch - NutriBite</title>
+
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700;1,800&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Base & Shared Stylesheets -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/nutribite-home.css?v=3.8">
+    <link rel="stylesheet" href="css/nutribite-policy.css?v=1.0">
+</head>
+
+<body>
+
+    <!-- ======================================================================
+         SECTION 1: HEADER & NAVIGATION (Sticky Floating Bar đồng bộ NutriBite)
+         ====================================================================== -->
+    <header class="nb-navbar" id="nb-navbar">
+        <div class="nb-navbar-container">
+            <!-- Cụm 1: Logo "NutriBite." -->
+            <a href="index.html" class="nb-logo" aria-label="NutriBite Home">
+                <div class="nb-logo-badge">
+                    <i class="fa-solid fa-utensils"></i>
+                </div>
+                <div class="nb-logo-text">
+                    <span class="nutri">Nutri</span><span class="bite">Bite</span><span class="dot">.</span>
+                </div>
+            </a>
+
+            <!-- Cụm 2: Menu điều hướng -->
+            <nav class="nb-nav-center">
+                <ul class="nb-nav-menu">
+                    <li><a href="index.html" class="nb-nav-link">Trang chủ</a></li>
+                    <li><a href="menu.html" class="nb-nav-link">Thực đơn</a></li>
+                    <li><a href="meal-plans.html" class="nb-nav-link">Gói ăn</a></li>
+                    <li><a href="index.html#nutrition-news" class="nb-nav-link">Góc dinh dưỡng</a></li>
+                </ul>
+            </nav>
+
+            <!-- Cụm 3: Search Pill + Auth Cluster -->
+            <div class="nb-nav-actions">
+                <form class="nb-search-pill search-box" id="nb-header-search-form" onsubmit="event.preventDefault(); handleHeaderSearch();" title="Nhấn Enter để tìm trên thực đơn (Ctrl + K)">
+                    <i class="fa-solid fa-magnifying-glass fa fa-search"></i>
+                    <input type="text" id="quick-search-input" placeholder="Tìm món ăn, Kcal..." aria-label="Tìm kiếm món ăn">
+                    <kbd>Ctrl + K</kbd>
+                </form>
+
+                <div class="nb-auth-group" id="auth-buttons">
+                    <a href="login.html" class="nb-btn-ghost">Đăng nhập</a>
+                    <a href="register.html" class="nb-btn-pill-primary">Đăng ký</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ======================================================================
+         SECTION 2: POLICY HERO BANNER
+         ====================================================================== -->
+    <section class="nb-policy-hero">
+        <div class="nb-policy-hero-content">
+            <div class="nb-policy-hero-badge">
+                <i class="fa-solid fa-certificate"></i> MINH BẠCH & QUY CHUẨN KHOA HỌC
+            </div>
+            <h1 class="nb-policy-hero-title">Trung Tâm Quy Chuẩn & Chính Sách</h1>
+            <p class="nb-policy-hero-desc">
+                Minh bạch tuyệt đối về định lượng Macro, kiểm định vệ sinh an toàn thực phẩm GlobalGAP, điều khoản vận hành dịch vụ và chính sách bảo mật thông tin khách hàng.
+            </p>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 3: MAIN TABS & POLICY PANELS
+         ====================================================================== -->
+    <section class="nb-policy-section">
+        <div class="nb-container">
+            <div class="nb-policy-layout">
+                <!-- Left Sticky Navigation -->
+                <aside class="nb-policy-nav">
+                    <div class="nb-policy-nav-title">Danh mục quy chuẩn</div>
+                    <button type="button" class="nb-policy-tab-btn active" data-tab="macro" onclick="switchPolicyTab('macro')">
+                        <i class="fa-solid fa-scale-balanced"></i>
+                        <span>Định lượng Macro</span>
+                    </button>
+                    <button type="button" class="nb-policy-tab-btn" data-tab="safety" onclick="switchPolicyTab('safety')">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>An toàn & GlobalGAP</span>
+                    </button>
+                    <button type="button" class="nb-policy-tab-btn" data-tab="terms" onclick="switchPolicyTab('terms')">
+                        <i class="fa-solid fa-file-contract"></i>
+                        <span>Điều khoản sử dụng</span>
+                    </button>
+                    <button type="button" class="nb-policy-tab-btn" data-tab="privacy" onclick="switchPolicyTab('privacy')">
+                        <i class="fa-solid fa-user-shield"></i>
+                        <span>Chính sách bảo mật</span>
+                    </button>
+                    <button type="button" class="nb-policy-tab-btn" data-tab="faq" onclick="switchPolicyTab('faq')">
+                        <i class="fa-solid fa-circle-question"></i>
+                        <span>Câu hỏi thường gặp</span>
+                    </button>
+                </aside>
+
+                <!-- Right Content Panels -->
+                <main class="nb-policy-content-panel">
+
+                    <!-- TAB 1: QUY CHUẨN ĐỊNH LƯỢNG MACRO -->
+                    <div class="nb-tab-pane active" id="pane-macro">
+                        <div class="nb-pane-header">
+                            <span class="nb-pane-badge"><i class="fa-solid fa-calculator"></i> Khoa học Dinh dưỡng</span>
+                            <h2 class="nb-pane-title">Quy Chuẩn Định Lượng Macro & Calo</h2>
+                            <p class="nb-pane-desc">Mỗi gam thực phẩm tại NutriBite đều được cân đo chuẩn xác và tính toán theo cơ chế chuyển hóa năng lượng thực tế.</p>
+                        </div>
+
+                        <div class="nb-policy-block">
+                            <h3><i class="fa-solid fa-weight-scale"></i> 1. Định lượng theo gram thực tế sau khi nấu chín</h3>
+                            <p>
+                                Khác với các phương pháp ước lượng nguyên liệu thô trước chế biến (thường bị hao hụt 20–35% trọng lượng do mất nước), 
+                                <strong>toàn bộ món ăn NutriBite được định lượng trên cân điện tử phân giải 0.1g ngay sau khi đã nấu chín hoàn tất</strong>:
+                            </p>
+                            <ul>
+                                <li><strong>Nguồn Đạm (Protein):</strong> Ức gà nạc, thăn bò, phi lê cá hồi, tôm sú được cân chính xác sau khi áp chảo/hấp chín, đảm bảo giữ nguyên hàm lượng axit amin sinh học.</li>
+                                <li><strong>Nguồn Carb chuyển hóa chậm:</strong> Gạo lứt huyết rồng, quinoa, khoai lang mật, yến mạch được định lượng sau khi nấu nở đạt tỷ lệ hấp thu lý tưởng.</li>
+                                <li><strong>Chất xơ & Vi chất:</strong> Bông cải xanh, măng tây, ớt chuông, cà chua bi, xà lách Romaine hữu cơ được sơ chế vô trùng và kiểm soát khẩu phần chuẩn từng đĩa.</li>
+                            </ul>
+                        </div>
+
+                        <div class="nb-policy-block">
+                            <h3><i class="fa-solid fa-chart-pie"></i> 2. Kiểm soát sai số Calo dưới ±5%</h3>
+                            <p>
+                                NutriBite ứng dụng thuật toán phân tích dinh dưỡng tiêu chuẩn từ <strong>USDA FoodData Central</strong> kết hợp trực tiếp với <strong>Bảng Thành Phần Thực Phẩm Việt Nam (Viện Dinh Dưỡng Quốc Gia)</strong>:
+                            </p>
+                            <div class="nb-policy-grid-3">
+                                <div class="nb-policy-card-item">
+                                    <div class="nb-policy-card-icon"><i class="fa-solid fa-bullseye"></i></div>
+                                    <h4>Sai số tối đa ±5%</h4>
+                                    <p>Đảm bảo mức thâm hụt hoặc thặng dư Calo của bạn luôn chính xác theo đúng kế hoạch thể hình.</p>
+                                </div>
+                                <div class="nb-policy-card-item">
+                                    <div class="nb-policy-card-icon"><i class="fa-solid fa-database"></i></div>
+                                    <h4>CSDL Chuẩn Hóa</h4>
+                                    <p>Tích hợp hệ số điều chỉnh nhiệt phân cho từng nhóm gia vị thảo mộc và dầu ăn cao cấp.</p>
+                                </div>
+                                <div class="nb-policy-card-item">
+                                    <div class="nb-policy-card-icon"><i class="fa-solid fa-dna"></i></div>
+                                    <h4>Tỷ Lệ Macro Độc Lập</h4>
+                                    <p>Từng khẩu phần hiển thị chi tiết số gram Protein, Carbohydrate và Fat trên tem nhãn hộp.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="nb-policy-block">
+                            <h3><i class="fa-solid fa-seedling"></i> 3. Tỷ lệ hấp thu chuẩn & Nguyên liệu sạch</h3>
+                            <p>
+                                Chúng tôi cam kết loại trừ hoàn toàn các tác nhân gây tích mỡ và viêm mạn tính:
+                            </p>
+                            <ul>
+                                <li><strong>100% không đường tinh luyện:</strong> Vị ngọt tự nhiên được tạo từ quả chà là, cỏ ngọt Stevia, mật ong hoa nhãn và nước hầm củ quả tự nhiên.</li>
+                                <li><strong>Chất béo chưa bão hòa (Healthy Fats):</strong> Chỉ sử dụng dầu ô-liu nguyên chất Extra Virgin, dầu bơ ép lạnh và các loại hạt (hạnh nhân, óc chó, hạt điều).</li>
+                                <li><strong>Carb chỉ số GI thấp:</strong> Tối ưu đường huyết, giúp duy trì năng lượng bền bỉ và ngăn chặn cơn đói đột ngột sau bữa ăn.</li>
+                            </ul>
+                        </div>
+
+                        <div class="nb-policy-callout">
+                            <h4><i class="fa-solid fa-circle-check"></i> Cam kết từ Chuyên gia Dinh dưỡng NutriBite</h4>
+                            <p>Nếu bảng chỉ số dinh dưỡng in trên hộp lệch quá 5% so với cam kết thực tế trong phòng thí nghiệm, NutriBite hoàn tiền 100% cho toàn bộ gói ăn của bạn.</p>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: QUY CHUẨN AN TOÀN THỰC PHẨM & GLOBALGAP -->
+                    <div class="nb-tab-pane" id="pane-safety">
+                        <div class="nb-pane-header">
+                            <span class="nb-pane-badge"><i class="fa-solid fa-shield-virus"></i> Vệ Sinh Tuyệt Đối</span>
+                            <h2 class="nb-pane-title">Quy Chuẩn An Toàn Thực Phẩm & GlobalGAP</h2>
+                            <p class="nb-pane-desc">Sức khỏe của khách hàng là ưu tiên số 1. Mọi quy trình bếp đều tuân thủ hệ thống kiểm soát quốc tế nghiêm ngặt nhất.</p>
+                        </div>
+
+                        <div class="nb-policy-block">
+                            <h3><i class="fa-solid fa-wheat-awn"></i> 1. 100% Nguyên liệu đạt chứng nhận GlobalGAP & VietGAP</h3>
+                            <p>
+                                NutriBite chỉ hợp tác với các hợp tác xã nông nghiệp hữu cơ được chứng nhận tại Đà Lạt, Mộc Châu và đồng bằng sông Cửu Long:
+                            </p>
+                            <ul>
+                                <li><strong>Thịt sạch chăn nuôi nhân đạo:</strong> Không hormone tăng trưởng, không dư lượng kháng sinh, có chứng nhận truy xuất nguồn gốc kiểm dịch thú y.</li>
+                                <li><strong>Cá hồi Na-uy nhập khẩu đường hàng không:</strong> Đạt tiêu chuẩn ăn sống sashimi, giàu hàm lượng Omega-3 tinh khiết.</li>
+                                <li><strong>Rau củ quả tươi trong ngày:</strong> Thu hoạch lúc 04:00 sáng và vận chuyển xe lạnh chuyên dụng về trung tâm chế biến NutriBite trước 07:00 sáng mỗi ngày.</li>
+                            </ul>
+                        </div>
+
+                        <div class="nb-policy-block">
+                            <h3><i class="fa-solid fa-arrows-split-up-and-left"></i> 2. Quy trình Bếp một chiều chuẩn ISO 22000:2018</h3>
+                            <div class="nb-policy-grid-3">
+                                <div class="nb-policy-card-item">
+                                    <div class="nb-policy-card-icon"><i class="fa-solid fa-sink"></i></div>
+                                    <h4>Khu Tiếp Nhận & Sơ Chế</h4>
+                                    <p>Khử khuẩn ozone và rửa rau củ bằng nước ion kiềm, tuyệt đối không lây nhiễm chéo vi sinh vật.</p>
+                                </div>
+                                <div class="nb-policy-card-item">
+                                    <div class="nb-policy-card-icon"><i class="fa-solid fa-fire-burner"></i></div>
+                                    <h4>Khu Chế Biến Nhiệt</h4>
+                                    <p>Ứng dụng công nghệ Sous-vide nhiệt độ thấp và lò hấp nướng đối lưu giữ trọn vẹn 98% vitamin.</p>
+                                </div>
+                                <div class="nb-policy-card-item">
+                                    <div class="nb-policy-card-icon"><i class="fa-solid fa-box-open"></i></div>
+                                    <h4>Khu Đóng Gói Tiệt Trùng</h4>
+                                    <p>Phòng sạch áp lực dương chuẩn y tế, tia cực tím UV-C diệt khuẩn trước khi dán màng niêm phong.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="nb-policy-block">
+                            <h3><i class="fa-solid fa-leaf"></i> 3. Hộp bã mía sinh học tự hủy & An toàn lò vi sóng (120°C)</h3>
+                            <p>
+                                NutriBite kiên quyết nói <strong>KHÔNG với hộp xốp và hộp nhựa dùng một lần</strong>:
+                            </p>
+                            <ul>
+                                <li><strong>Chất liệu bã mía 100% tự nhiên:</strong> Tự phân hủy sinh học trong đất sau 45–60 ngày, thân thiện tuyệt đối với môi trường.</li>
+                                <li><strong>Chịu nhiệt vượt trội từ -20°C đến 120°C:</strong> Dễ dàng quay trong lò vi sóng từ 2–3 phút mà không phát sinh hạt vi nhựa, BPA hay dioxin độc hại vào thức ăn.</li>
+                                <li><strong>Màng dán nhiệt thực phẩm an toàn:</strong> Ngăn chặn hoàn toàn tràn nước sốt và không cho vi khuẩn xâm nhập trong quá trình vận chuyển.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: ĐIỀU KHOẢN SỬ DỤNG DỊCH VỤ -->
+                    <div class="nb-tab-pane" id="pane-terms">
+                        <div class="nb-pane-header">
+                            <span class="nb-pane-badge"><i class="fa-solid fa-handshake"></i> Hợp Tác Rõ Ràng</span>
+                            <h2 class="nb-pane-title">Điều Khoản Sử Dụng Dịch Vụ</h2>
+                            <p class="nb-pane-desc">Các quy định rõ ràng nhằm đảm bảo quyền lợi tốt nhất cho khách hàng và cam kết dịch vụ từ NutriBite.</p>
+                        </div>
+
+                        <div class="nb-policy-block">
+                            <h3><i class="fa-solid fa-calendar-check"></i> 1. Quy định đặt hàng & Đổi món / Tạm hoãn</h3>
+                            <ul>
+                                <li><strong>Hình thức đặt:</strong> Khách hàng có thể đặt bữa ăn đơn lẻ theo thực đơn trong ngày hoặc đăng ký gói ăn định kỳ (5 ngày, 7 ngày, 14 ngày, 30 ngày).</li>
+                                <li><strong>Hạn chốt đổi món hoặc hoãn lịch:</strong> Để bếp trung tâm kịp chuẩn bị nguyên liệu hữu cơ tươi mới, <strong>mọi yêu cầu đổi món, tạm hoãn hoặc dời lịch giao phải được thực hiện trước 20:00 của ngày hôm trước</strong> (thông qua website, ứng dụng hoặc hotline hỗ trợ).</li>
+                                <li><strong>Chính sách bảo lưu gói ăn:</strong> Khách hàng có chuyến công tác hoặc việc bận đột xuất có thể bảo lưu phần ăn còn lại lên đến 14 ngày mà không mất phí.</li>
+                            </ul>
+                        </div>
+
+                        <div class="nb-policy-block">
+                            <h3><i class="fa-solid fa-truck-fast"></i> 2. Trách nhiệm của NutriBite</h3>
+                            <ul>
+                                <li><strong>Cam kết đúng giờ:</strong> Thức ăn được giao đúng khung giờ hẹn (khung trưa 11:00 – 12:00, khung tối 17:30 – 18:30). Trễ hẹn quá 20 phút do lỗi chủ quan, quý khách nhận ngay mã giảm giá 50.000đ cho đơn tiếp theo.</li>
+                                <li><strong>Tiêu chuẩn nhiệt độ:</strong> Suất ăn nóng được giữ trong túi cách nhiệt chuyên dụng, cam kết nhiệt độ khi nhận đạt chuẩn ấm nóng trên 60°C.</li>
+                                <li><strong>Xử lý sự cố:</strong> Trường hợp món ăn bị xô lệch, rách màng hoặc không đúng thành phần ghi chú, NutriBite giao bù suất mới miễn phí trong vòng 30 phút.</li>
+                            </ul>
+                        </div>
+
+                        <div class="nb-policy-block">
+                            <h3><i class="fa-solid fa-user-check"></i> 3. Trách nhiệm của khách hàng</h3>
+                            <ul>
+                                <li><strong>Cung cấp thông tin dị ứng chính xác:</strong> Khách hàng có trách nhiệm khai báo đầy đủ các chất gây dị ứng thực phẩm (hải sản, trứng, đậu phộng, sữa, gluten...) trong phần ghi chú cá nhân khi tạo tài khoản hoặc đặt đơn.</li>
+                                <li><strong>Địa chỉ & Điện thoại nhận hàng:</strong> Đảm bảo số điện thoại liên lạc luôn hoạt động trong khung giờ giao nhận để tài xế kết nối kịp thời.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- TAB 4: CHÍNH SÁCH BẢO MẬT THÔNG TIN -->
+                    <div class="nb-tab-pane" id="pane-privacy">
+                        <div class="nb-pane-header">
+                            <span class="nb-pane-badge"><i class="fa-solid fa-lock"></i> Bảo Mật Dữ Liệu</span>
+                            <h2 class="nb-pane-title">Chính Sách Bảo Mật Quyền Riêng Tư</h2>
+                            <p class="nb-pane-desc">Cam kết bảo vệ 100% dữ liệu thể trạng và thông tin giao dịch tài chính của bạn theo chuẩn mã hóa quốc tế.</p>
+                        </div>
+
+                        <div class="nb-policy-block">
+                            <h3><i class="fa-solid fa-heart-pulse"></i> 1. Bảo mật dữ liệu thể trạng & dinh dưỡng</h3>
+                            <p>
+                                NutriBite thu thập các chỉ số cơ thể bao gồm Chiều cao, Cân nặng, Độ tuổi, Giới tính, TDEE, BMR và Mục tiêu thể hình nhằm mục đích duy nhất là tính toán khẩu phần dinh dưỡng cá nhân:
+                            </p>
+                            <ul>
+                                <li><strong>Không bán hoặc chia sẻ cho bên thứ ba:</strong> Dữ liệu sức khỏe của bạn là tài sản tuyệt mật, không bao giờ được chia sẻ cho các đơn vị tiếp thị hay bảo hiểm.</li>
+                                <li><strong>Quyền xóa dữ liệu:</strong> Bạn có quyền yêu cầu xóa vĩnh viễn hồ sơ dinh dưỡng của mình trên hệ thống bất cứ lúc nào thông qua trang quản lý tài khoản.</li>
+                            </ul>
+                        </div>
+
+                        <div class="nb-policy-block">
+                            <h3><i class="fa-solid fa-credit-card"></i> 2. Mã hóa giao dịch thanh toán chuẩn quốc tế</h3>
+                            <p>
+                                Mọi thao tác thanh toán trực tuyến qua thẻ tín dụng (Visa, Mastercard), ví điện tử (MoMo, ZaloPay) và chuyển khoản mã QR ngân hàng VietQR đều được bảo vệ nghiêm ngặt:
+                            </p>
+                            <ul>
+                                <li><strong>Giao thức mã hóa SSL/TLS 256-bit:</strong> Bảo vệ luồng dữ liệu truyền tải giữa trình duyệt của bạn và máy chủ thanh toán.</li>
+                                <li><strong>Không lưu số thẻ ngân hàng:</strong> NutriBite không trực tiếp lưu trữ mã CVV hay số thẻ của bạn trên cơ sở dữ liệu nội bộ mà được xử lý qua cổng thanh toán được cấp phép PCI-DSS cấp độ 1.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- TAB 5: CÂU HỎI THƯỜNG GẶP (FAQ) -->
+                    <div class="nb-tab-pane" id="pane-faq">
+                        <div class="nb-pane-header">
+                            <span class="nb-pane-badge"><i class="fa-solid fa-comments"></i> Hỗ Trợ 24/7</span>
+                            <h2 class="nb-pane-title">Câu Hỏi Thường Gặp (FAQ)</h2>
+                            <p class="nb-pane-desc">Giải đáp nhanh các thắc mắc phổ biến nhất của hội viên NutriBite khi sử dụng bữa ăn và gói ăn định kỳ.</p>
+                        </div>
+
+                        <div class="nb-policy-block">
+                            <!-- Question 1 -->
+                            <div class="nb-faq-item active">
+                                <button type="button" class="nb-faq-question" onclick="toggleFaq(this)">
+                                    <span>Q1: Đồ ăn giao đến có còn nóng không và bảo quản thế nào?</span>
+                                    <i class="fa-solid fa-chevron-down"></i>
+                                </button>
+                                <div class="nb-faq-answer">
+                                    <p>Suất ăn được đóng gói trong hộp bã mía dán màng nhiệt và đặt trong túi giữ nhiệt chuyên dụng của tài xế NutriBite. Khi giao tới nơi, món ăn vẫn giữ được độ ấm nóng thơm ngon để quý khách dùng ngay.</p>
+                                    <p style="margin-top: 8px;">Nếu quý khách đặt sớm cho bữa tối hoặc để dành cho ngày hôm sau: Vui lòng bảo quản nguyên hộp trong <strong>ngăn mát tủ lạnh (ở nhiệt độ từ 2°C - 5°C, tối đa 24-36 tiếng)</strong>. Khi ăn, chỉ cần mở hé màng nắp và <strong>quay trong lò vi sóng từ 2 đến 3 phút ở công suất 800W</strong>.</p>
+                                </div>
+                            </div>
+
+                            <!-- Question 2 -->
+                            <div class="nb-faq-item">
+                                <button type="button" class="nb-faq-question" onclick="toggleFaq(this)">
+                                    <span>Q2: Nếu tôi bị dị ứng hải sản hoặc đậu phộng thì có chọn món được không?</span>
+                                    <i class="fa-solid fa-chevron-down"></i>
+                                </button>
+                                <div class="nb-faq-answer">
+                                    <p>Hoàn toàn được! NutriBite tôn trọng tuyệt đối thể trạng riêng biệt của từng khách hàng. Trong quá trình đặt món hoặc đăng ký gói ăn, quý khách chỉ cần điền vào ô <strong>"Ghi chú dị ứng / Kiêng kỵ"</strong> hoặc kích hoạt bộ lọc loại trừ thành phần gây dị ứng trên menu.</p>
+                                    <p style="margin-top: 8px;">Bếp trưởng sẽ thay thế nguyên liệu đó bằng một nguồn đạm hoặc chất béo tương đương về chỉ số Macro mà không phát sinh thêm bất kỳ chi phí nào.</p>
+                                </div>
+                            </div>
+
+                            <!-- Question 3 -->
+                            <div class="nb-faq-item">
+                                <button type="button" class="nb-faq-question" onclick="toggleFaq(this)">
+                                    <span>Q3: Tôi có thể tạm ngưng nhận đồ ăn vài ngày nếu đi công tác không?</span>
+                                    <i class="fa-solid fa-chevron-down"></i>
+                                </button>
+                                <div class="nb-faq-answer">
+                                    <p>Có, chính sách của NutriBite vô cùng linh hoạt. Đối với các gói ăn theo tuần hoặc theo tháng, quý khách có thể tạm hoãn nhận đồ ăn và bảo lưu số bữa còn lại tối đa từ <strong>7 đến 14 ngày</strong>.</p>
+                                    <p style="margin-top: 8px;">Quý khách chỉ cần thông báo cho bộ phận chăm sóc khách hàng qua Hotline/Zalo hoặc thao tác trực tiếp trên mục "Quản lý gói ăn" <strong>trước 20:00 của ngày hôm trước</strong>. Lịch giao sẽ được tự động dời sang các ngày kế tiếp khi bạn trở về.</p>
+                                </div>
+                            </div>
+
+                            <!-- Question 4 -->
+                            <div class="nb-faq-item">
+                                <button type="button" class="nb-faq-question" onclick="toggleFaq(this)">
+                                    <span>Q4: Có được tùy chọn khung giờ giao cố định tại tòa nhà văn phòng không?</span>
+                                    <i class="fa-solid fa-chevron-down"></i>
+                                </button>
+                                <div class="nb-faq-answer">
+                                    <p>Được. Đối với khách hàng văn phòng, tài xế NutriBite cam kết giao tận sảnh tòa nhà hoặc bàn làm việc đúng khung giờ bạn đã đăng ký (ví dụ: 11:15 - 11:30 hàng ngày từ Thứ 2 đến Thứ 6), đảm bảo bữa trưa của bạn luôn sẵn sàng trước giờ nghỉ trưa.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </main>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 4: MEGA FOOTER (Đồng bộ 100% với NutriBite Design System)
+         ====================================================================== -->
+    <footer class="nb-mega-footer">
+        <div class="nb-container">
+            <div class="nb-footer-grid">
+                <!-- Col 1: Brand & Philosophy -->
+                <div class="nb-footer-col">
+                    <div class="nb-logo-text" style="font-size: 2.1rem; color: #fff;">
+                        <span>Nutri</span><span class="bite" style="color: var(--nb-primary);">Bite</span><span class="dot" style="color: var(--nb-accent);">.</span>
+                    </div>
+                    <p class="nb-footer-brand-desc">
+                        Nền tảng ẩm thực cá nhân hóa theo Macro & Calo số 1 tại Việt Nam. Đồng hành cùng vóc dáng, sức khỏe và sự nghiệp của bạn mỗi ngày.
+                    </p>
+
+                    <div class="nb-cert-badges">
+                        <span class="nb-cert-badge"><i class="fa-solid fa-shield-halved"></i> GlobalGAP Certified</span>
+                        <span class="nb-cert-badge"><i class="fa-solid fa-check"></i> ISO 22000</span>
+                        <span class="nb-cert-badge"><i class="fa-solid fa-leaf"></i> 100% Eco Packaging</span>
+                    </div>
+
+                    <div class="nb-social-links">
+                        <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="nb-social-btn" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="nb-social-btn" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" class="nb-social-btn" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+                        <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="nb-social-btn" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                    </div>
+                </div>
+
+                <!-- Col 2: Thực đơn chuyên sâu -->
+                <div class="nb-footer-col">
+                    <h4>Thực đơn Dinh dưỡng</h4>
+                    <ul>
+                        <li><a href="meal-plans.html?goal=giam-can">Gói ăn Giảm mỡ (Deficit)</a></li>
+                        <li><a href="meal-plans.html?goal=tang-co">Gói ăn Tăng cơ (High Protein)</a></li>
+                        <li><a href="menu.html?category=eat-clean">Thực đơn Eat Clean & Vegan</a></li>
+                        <li><a href="meal-plans.html?goal=can-bang">Dinh dưỡng Cân bằng chuyển hóa</a></li>
+                        <li><a href="menu.html">Tất cả món ăn chuẩn Macro</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 3: Về NutriBite & Hỗ trợ -->
+                <div class="nb-footer-col">
+                    <h4>Về NutriBite & Hỗ trợ</h4>
+                    <ul>
+                        <li><a href="policy.html?tab=macro">Quy chuẩn định lượng Macro</a></li>
+                        <li><a href="index.html#our-chefs">Đội ngũ Chuyên gia & Đầu bếp</a></li>
+                        <li><a href="profile.html?tab=tdee">Công cụ tính TDEE / BMI</a></li>
+                        <li><a href="policy.html?tab=safety">Quy chuẩn An toàn Thực phẩm</a></li>
+                        <li><a href="policy.html?tab=faq">Câu hỏi thường gặp (FAQ)</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 4: Newsletter -->
+                <div class="nb-footer-col">
+                    <h4>Đăng ký Nhận Cẩm nang</h4>
+                    <p style="font-size: 0.92rem; margin: 0 0 1rem; color: #94A3B8;">Nhận ngay cẩm nang dinh dưỡng 7 ngày chuẩn Macro và mã ưu đãi 20% cho đơn đầu tiên.</p>
+
+                    <form class="nb-newsletter-form" onsubmit="event.preventDefault(); showToast('Cảm ơn bạn đã đăng ký! Thực đơn đã được gửi vào email.', 'success'); this.reset();">
+                        <div class="nb-newsletter-input-wrap">
+                            <input type="email" class="nb-newsletter-input" placeholder="Nhập email của bạn..." required>
+                        </div>
+                        <button type="submit" class="nb-newsletter-btn">
+                            Nhận thực đơn miễn phí <i class="fa-solid fa-paper-plane" style="margin-left: 6px;"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Bottom Copyright Bar -->
+            <div class="nb-footer-bottom">
+                <p>&copy; 2026 NutriBite Platform. Tất cả quyền được bảo lưu.</p>
+                <div style="display: flex; gap: 1.5rem;">
+                    <a href="policy.html?tab=terms">Điều khoản sử dụng</a>
+                    <a href="policy.html?tab=privacy">Chính sách bảo mật</a>
+                    <a href="policy.html?tab=safety">Quy chuẩn an toàn thực phẩm</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Core App JS -->
+    <script src="js/app.js?v=2.4"></script>
+
+    <script>
+        // Switch Tabs Logic with URL Synchronization
+        function switchPolicyTab(tabKey, shouldScroll = false) {
+            // Update active state in sidebar
+            document.querySelectorAll('.nb-policy-tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-tab') === tabKey);
+            });
+
+            // Update active content pane
+            document.querySelectorAll('.nb-tab-pane').forEach(pane => {
+                pane.classList.remove('active');
+            });
+            const targetPane = document.getElementById(`pane-${tabKey}`);
+            if (targetPane) {
+                targetPane.classList.add('active');
+            }
+
+            // Sync URL query parameter without full reload
+            const newUrl = new URL(window.location);
+            newUrl.searchParams.set('tab', tabKey);
+            window.history.replaceState({}, '', newUrl);
+
+            // Optional smooth scroll to panel on mobile
+            if (shouldScroll) {
+                targetPane.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // Toggle FAQ Accordion
+        function toggleFaq(btn) {
+            const item = btn.closest('.nb-faq-item');
+            if (item) {
+                const isActive = item.classList.contains('active');
+                // Close other items
+                document.querySelectorAll('.nb-faq-item').forEach(i => i.classList.remove('active'));
+                if (!isActive) {
+                    item.classList.add('active');
+                }
+            }
+        }
+
+        // Header Direct Search
+        function handleHeaderSearch() {
+            const input = document.getElementById('quick-search-input');
+            const q = input ? input.value.trim() : '';
+            if (q) {
+                window.location.href = `menu.html?q=${encodeURIComponent(q)}`;
+            }
+        }
+
+        // Initialize on DOM load
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof checkAuth === 'function') checkAuth();
+            if (typeof updateCartCount === 'function') updateCartCount();
+
+            // Read ?tab=... parameter or #hash
+            const urlParams = new URLSearchParams(window.location.search);
+            let tabParam = urlParams.get('tab');
+            if (!tabParam && window.location.hash) {
+                tabParam = window.location.hash.replace('#', '');
+            }
+
+            const validTabs = ['macro', 'safety', 'terms', 'privacy', 'faq'];
+            if (tabParam && validTabs.includes(tabParam.toLowerCase())) {
+                switchPolicyTab(tabParam.toLowerCase());
+            } else {
+                switchPolicyTab('macro');
+            }
+        });
+    </script>
+</body>
+
+</html>

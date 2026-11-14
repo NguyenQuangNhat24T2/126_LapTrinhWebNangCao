@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập - NutriBite | Nền tảng Dinh dưỡng Cá nhân hóa</title>
+
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700;1,800&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Modern Split-Screen Authentication Styles -->
+    <link rel="stylesheet" href="css/nutribite-auth.css?v=1.0">
+</head>
+<body>
+
+    <main class="nb-auth-layout">
+        <!-- ==================================================================
+             LEFT COLUMN: FORM & BRANDING
+             ================================================================== -->
+        <section class="nb-auth-left">
+            <!-- Top Bar: Back to Home -->
+            <div class="nb-auth-top-bar">
+                <a href="index.html" class="nb-back-link" title="Trở lại trang chủ">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Quay về Trang chủ</span>
+                </a>
+            </div>
+
+            <!-- Central Form Container -->
+            <div class="nb-auth-card">
+                <!-- Brand Logo NutriBite. -->
+                <a href="index.html" class="nb-auth-logo" aria-label="NutriBite Home">
+                    <div class="nb-logo-badge">
+                        <i class="fa-solid fa-leaf"></i>
+                    </div>
+                    <div class="nb-logo-text">
+                        <span class="nutri">Nutri</span><span class="bite">Bite</span><span class="dot">.</span>
+                    </div>
+                </a>
+
+                <!-- Form Header -->
+                <div class="nb-auth-header">
+                    <h1 class="nb-auth-title">Chào mừng trở lại! 👋</h1>
+                    <p class="nb-auth-subtitle">Đăng nhập để theo dõi chỉ số dinh dưỡng và quản lý thực đơn của bạn.</p>
+                </div>
+
+                <!-- Alert Feedback Box -->
+                <div id="login-alert" class="nb-auth-alert" role="alert" aria-live="polite"></div>
+
+                <!-- Login Form -->
+                <form id="login-form" novalidate>
+                    <!-- Email or Phone Field -->
+                    <div class="nb-form-group">
+                        <label for="account" class="nb-form-label">Email hoặc Số điện thoại</label>
+                        <div class="nb-input-box" id="account-box">
+                            <i class="fa-regular fa-envelope nb-input-icon" id="account-icon"></i>
+                            <input 
+                                type="text" 
+                                id="account" 
+                                name="account" 
+                                placeholder="name@example.com hoặc 0912345678" 
+                                required 
+                                autocomplete="username"
+                                autofocus>
+                        </div>
+                        <div class="nb-field-error" id="account-error"></div>
+                    </div>
+
+                    <!-- Password Field with Toggle Eye -->
+                    <div class="nb-form-group">
+                        <label for="password" class="nb-form-label">Mật khẩu</label>
+                        <div class="nb-input-box" id="password-box">
+                            <i class="fa-solid fa-lock nb-input-icon"></i>
+                            <input 
+                                type="password" 
+                                id="password" 
+                                name="password" 
+                                placeholder="Nhập mật khẩu của bạn" 
+                                required 
+                                autocomplete="current-password">
+                            <button 
+                                type="button" 
+                                id="btn-toggle-password" 
+                                class="nb-btn-toggle-eye" 
+                                aria-label="Hiện hoặc ẩn mật khẩu" 
+                                tabindex="-1">
+                                <i class="fa-regular fa-eye" id="eye-icon"></i>
+                            </button>
+                        </div>
+                        <div class="nb-field-error" id="password-error"></div>
+                    </div>
+
+                    <!-- Utilities: Remember Me & Forgot Password -->
+                    <div class="nb-form-utils">
+                        <label class="nb-checkbox-wrap" for="remember-me">
+                            <input type="checkbox" id="remember-me">
+                            <span>Ghi nhớ đăng nhập</span>
+                        </label>
+                        <a href="#" class="nb-forgot-link" onclick="handleForgotPassword(event)">Quên mật khẩu?</a>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" id="btn-login-submit" class="nb-btn-auth-submit">
+                        <span id="btn-login-text">Đăng nhập</span>
+                        <i class="fa-solid fa-arrow-right" id="btn-login-icon"></i>
+                    </button>
+                </form>
+
+                <!-- Footer Switch Link -->
+                <div class="nb-auth-footer">
+                    <span>Chưa có tài khoản?</span>
+                    <a href="register.html">Đăng ký ngay</a>
+                </div>
+            </div>
+
+            <!-- Bottom Copyright Note -->
+            <div class="nb-auth-bottom-note">
+                &copy; 2026 NutriBite Platform. Ăn đúng nhu cầu &bull; Sống chuẩn nhịp.
+            </div>
+        </section>
+
+        <!-- ==================================================================
+             RIGHT COLUMN: VISUAL BANNER & INSPIRATIONAL STATEMENT
+             ================================================================== -->
+        <section class="nb-auth-right">
+            <!-- High-Res Fresh Nutrition Background Image -->
+            <img 
+                src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=1600&q=85" 
+                alt="NutriBite Fresh Nutrition Meals" 
+                class="nb-auth-banner-img">
+
+            <!-- Gradient Darkening Overlay -->
+            <div class="nb-auth-overlay"></div>
+
+            <!-- Inspirational Text Content -->
+            <div class="nb-auth-right-content">
+                <!-- Floating Glassmorphism Metric Card -->
+                <div class="nb-auth-glass-metric">
+                    <div class="nb-metric-icon">🔥</div>
+                    <div class="nb-metric-text">Hơn 15.000+ thực đơn Macro đã được cá nhân hóa</div>
+                </div>
+
+                <!-- Quote Heading -->
+                <blockquote class="nb-auth-quote">
+                    "Dinh dưỡng đúng cách là nền tảng của một cơ thể khỏe mạnh và một tâm trí sắc bén."
+                </blockquote>
+
+                <div class="nb-auth-quote-author">
+                    <i class="fa-solid fa-circle-check" style="color: #10B981;"></i>
+                    <span>Chuyên gia dinh dưỡng lâm sàng NutriBite</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Global App Helpers & Authentication Logic -->
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const accountInput = document.getElementById('account');
+            const passInput = document.getElementById('password');
+            const rememberCheckbox = document.getElementById('remember-me');
+            const accountIcon = document.getElementById('account-icon');
+
+            // Restore remembered account if available
+            const savedAccount = localStorage.getItem('nb_remember_account') || localStorage.getItem('nb_remember_email');
+            if (savedAccount) {
+                if (accountInput) {
+                    accountInput.value = savedAccount;
+                    updateAccountIcon(savedAccount);
+                }
+                if (rememberCheckbox) rememberCheckbox.checked = true;
+                passInput?.focus();
+            }
+
+            // Realtime Icon switcher & realtime error clearing
+            if (accountInput) {
+                accountInput.addEventListener('input', () => {
+                    updateAccountIcon(accountInput.value);
+                    if (accountInput.value.trim().length > 0) {
+                        clearFieldError('account');
+                    }
+                });
+            }
+
+            if (passInput) {
+                passInput.addEventListener('input', () => {
+                    if (passInput.value.length >= 6) {
+                        clearFieldError('password');
+                    }
+                });
+            }
+
+            // Eye Toggle Password Visibility
+            const btnToggle = document.getElementById('btn-toggle-password');
+            const eyeIcon = document.getElementById('eye-icon');
+
+            if (btnToggle && passInput && eyeIcon) {
+                btnToggle.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const isPass = passInput.getAttribute('type') === 'password';
+                    passInput.setAttribute('type', isPass ? 'text' : 'password');
+                    eyeIcon.className = isPass ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+                });
+            }
+        });
+
+        // Dynamic icon update based on typed input
+        function updateAccountIcon(val) {
+            const icon = document.getElementById('account-icon');
+            if (!icon) return;
+            const clean = val.trim();
+            if (!clean) {
+                icon.className = 'fa-regular fa-envelope nb-input-icon';
+            } else if (/^[0-9+]/.test(clean)) {
+                icon.className = 'fa-solid fa-phone nb-input-icon';
+            } else {
+                icon.className = 'fa-regular fa-envelope nb-input-icon';
+            }
+        }
+
+        // Inline Field Error UI Helpers
+        function setFieldError(field, message) {
+            const box = document.getElementById(`${field}-box`);
+            const errEl = document.getElementById(`${field}-error`);
+            if (box) box.classList.add('has-error');
+            if (errEl) {
+                errEl.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> ${message}`;
+                errEl.classList.add('show');
+            }
+        }
+
+        function clearFieldError(field) {
+            const box = document.getElementById(`${field}-box`);
+            const errEl = document.getElementById(`${field}-error`);
+            if (box) box.classList.remove('has-error');
+            if (errEl) {
+                errEl.textContent = '';
+                errEl.classList.remove('show');
+            }
+        }
+
+        // Validator Regex
+        function isValidEmail(val) {
+            return /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(val);
+        }
+
+        function isValidPhone(val) {
+            const clean = val.replace(/[\s.-]/g, '');
+            // Vietnam phone numbers: 10 digits starting with 03, 05, 07, 08, 09 or +84...
+            return /^(0|\+84)(3|5|7|8|9)[0-9]{8}$/.test(clean);
+        }
+
+        // Form Submit Handler with comprehensive Validation
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const accountInput = document.getElementById('account');
+            const passInput = document.getElementById('password');
+            const rememberCheckbox = document.getElementById('remember-me');
+            const alertBox = document.getElementById('login-alert');
+            const submitBtn = document.getElementById('btn-login-submit');
+            const submitText = document.getElementById('btn-login-text');
+            const submitIcon = document.getElementById('btn-login-icon');
+
+            const account = accountInput.value.trim();
+            const password = passInput.value;
+
+            // Reset alerts & inline errors
+            alertBox.style.display = 'none';
+            alertBox.className = 'nb-auth-alert';
+            alertBox.innerHTML = '';
+            clearFieldError('account');
+            clearFieldError('password');
+
+            let hasError = false;
+            let firstErrorElement = null;
+
+            // 1. Validate Account (Email or Phone)
+            if (!account) {
+                setFieldError('account', 'Vui lòng nhập Email hoặc Số điện thoại.');
+                hasError = true;
+                firstErrorElement = firstErrorElement || accountInput;
+            } else {
+                const looksLikePhone = /^[0-9+]/.test(account);
+                const hasAtSign = account.includes('@');
+
+                if (hasAtSign) {
+                    if (!isValidEmail(account)) {
+                        setFieldError('account', 'Email không đúng định dạng (Ví dụ: name@example.com).');
+                        hasError = true;
+                        firstErrorElement = firstErrorElement || accountInput;
+                    }
+                } else if (looksLikePhone) {
+                    if (!isValidPhone(account)) {
+                        setFieldError('account', 'Số điện thoại không hợp lệ (10 số, ví dụ: 0912345678).');
+                        hasError = true;
+                        firstErrorElement = firstErrorElement || accountInput;
+                    }
+                } else {
+                    // Chứa chữ cái nhưng không có @ hợp lệ
+                    setFieldError('account', 'Vui lòng nhập địa chỉ Email hoặc Số điện thoại hợp lệ.');
+                    hasError = true;
+                    firstErrorElement = firstErrorElement || accountInput;
+                }
+            }
+
+            // 2. Validate Password
+            if (!password) {
+                setFieldError('password', 'Vui lòng nhập mật khẩu của bạn.');
+                hasError = true;
+                firstErrorElement = firstErrorElement || passInput;
+            } else if (password.length < 6) {
+                setFieldError('password', 'Mật khẩu phải chứa ít nhất 6 ký tự.');
+                hasError = true;
+                firstErrorElement = firstErrorElement || passInput;
+            }
+
+            // If any validation failed, abort and focus
+            if (hasError) {
+                alertBox.className = 'nb-auth-alert error';
+                alertBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Vui lòng kiểm tra lại thông tin đăng nhập được đánh dấu đỏ.';
+                alertBox.style.display = 'flex';
+                if (firstErrorElement) firstErrorElement.focus();
+                return;
+            }
+
+            // Remember me logic
+            if (rememberCheckbox && rememberCheckbox.checked) {
+                localStorage.setItem('nb_remember_account', account);
+            } else {
+                localStorage.removeItem('nb_remember_account');
+                localStorage.removeItem('nb_remember_email');
+            }
+
+            // Show Loading State on Button
+            submitBtn.disabled = true;
+            submitText.innerText = 'Đang xử lý đăng nhập...';
+            submitIcon.className = 'fa-solid fa-spinner fa-spin';
+
+            try {
+                // Call API with account as email payload (handled on backend for both email & phone)
+                const res = await apiFetch('/Auth/login', 'POST', { email: account, password });
+
+                if (res && res.token) {
+                    setToken(res.token);
+                    if (res.fullName) localStorage.setItem('nutribite_user_name', res.fullName);
+                    if (res.email) localStorage.setItem('nutribite_user_email', res.email);
+
+                    alertBox.className = 'nb-auth-alert success';
+                    alertBox.innerHTML = '<i class="fa-solid fa-circle-check"></i> Đăng nhập thành công! Đang chuyển hướng...';
+                    alertBox.style.display = 'flex';
+
+                    // Role-based redirection logic
+                    const role = res.role;
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const redirectUrl = urlParams.get('redirect');
+
+                    setTimeout(() => {
+                        if (role === 'Admin' || role === 'Manager') {
+                            window.location.href = 'admin/index.html';
+                        } else if (role === 'KitchenStaff') {
+                            window.location.href = 'kitchen/index.html';
+                        } else if (role === 'DeliveryStaff') {
+                            window.location.href = 'delivery/index.html';
+                        } else if (redirectUrl) {
+                            window.location.href = redirectUrl;
+                        } else {
+                            window.location.href = 'index.html';
+                        }
+                    }, 650);
+                } else {
+                    throw new Error('Dữ liệu phản hồi từ máy chủ không hợp lệ.');
+                }
+            } catch (err) {
+                alertBox.className = 'nb-auth-alert error';
+                let message = err.message || 'Tài khoản hoặc mật khẩu không chính xác.';
+                if (message.includes('Failed to fetch') || message.includes('Lỗi kết nối')) {
+                    message = 'Không thể kết nối đến máy chủ. Vui lòng kiểm tra đường truyền.';
+                }
+                alertBox.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${message}`;
+                alertBox.style.display = 'flex';
+
+                // Reset button state
+                submitBtn.disabled = false;
+                submitText.innerText = 'Đăng nhập';
+                submitIcon.className = 'fa-solid fa-arrow-right';
+            }
+        });
+
+        function handleForgotPassword(e) {
+            e.preventDefault();
+            if (typeof showToast === 'function') {
+                showToast('Vui lòng liên hệ ban quản trị NutriBite để cấp lại mật khẩu!', 'warning');
+            } else {
+                alert('Vui lòng liên hệ quản trị viên NutriBite để được hỗ trợ cấp lại mật khẩu.');
+            }
+        }
+    </script>
+</body>
+</html>

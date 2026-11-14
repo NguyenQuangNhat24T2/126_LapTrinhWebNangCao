@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Chi tiết gói ăn - NutriBite</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .page-banner {
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.8)), url('https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1920&q=80') center/cover fixed;
+            padding: 10rem 5% 8rem;
+            text-align: center;
+            color: #fff;
+        }
+        .page-banner h1 { font-size: 3.5rem; font-weight: 900; margin-bottom: 1rem; text-shadow: 0 4px 20px rgba(0,0,0,0.5); }
+        .page-banner p { font-size: 1.3rem; max-width: 800px; margin: 0 auto; line-height: 1.6; opacity: 0.9; }
+
+        .detail-wrapper { max-width: 1400px; margin: -5rem auto 4rem; padding: 0 2rem; position: relative; z-index: 10; }
+        .detail-card { background: #fff; border-radius: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.1); padding: 3rem; }
+        
+        .detail-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 4rem; align-items: start; }
+        .detail-img-wrapper { position: relative; border-radius: 20px; overflow: hidden; box-shadow: 0 15px 35px rgba(0,0,0,0.15); }
+        .detail-img { width: 100%; height: 100%; min-height: 550px; object-fit: cover; transition: transform 0.7s ease; }
+        .detail-img-wrapper:hover .detail-img { transform: scale(1.05); }
+        
+        .tag { background: linear-gradient(135deg, var(--primary-color), #209351); color: #fff; padding: 0.5rem 1.5rem; border-radius: 30px; font-weight: 700; font-size: 1rem; text-transform: uppercase; letter-spacing: 1px; display: inline-block; margin-bottom: 1rem; box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3); }
+        
+        .macros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin: 2.5rem 0; }
+        .macro-box { background: #f8fdfa; text-align: center; padding: 1.5rem 1rem; border-radius: 16px; border: 1px solid #eef7f2; transition: 0.4s; }
+        .macro-box:hover { transform: translateY(-8px); box-shadow: 0 12px 24px rgba(39, 174, 96, 0.15); border-color: var(--primary-color); }
+        .macro-box h4 { margin: 0; color: #6b7280; font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; }
+        .macro-box span { display: block; font-size: 1.6rem; font-weight: 900; color: var(--primary-color); }
+        
+        .info-section { margin-top: 4rem; display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+        .info-card { background: #f9fafb; padding: 3rem; border-radius: 20px; border-left: 6px solid var(--primary-color); transition: 0.3s; }
+        .info-card:hover { background: #fff; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        .info-card h3 { color: #111827; font-size: 1.6rem; margin-bottom: 1.5rem; font-weight: 800; }
+        .info-card p, .info-card ul { color: #4b5563; line-height: 1.8; font-size: 1.15rem; }
+        .info-card ul { padding-left: 1.5rem; }
+        .info-card ul li { margin-bottom: 0.8rem; }
+        
+        /* Timeline */
+        .timeline-item { position: relative; padding-left: 30px; margin-bottom: 1.5rem; }
+        .timeline-item::before { content: ''; position: absolute; left: 0; top: 5px; width: 12px; height: 12px; border-radius: 50%; background: var(--primary-color); box-shadow: 0 0 0 4px rgba(39,174,96,0.2); }
+        .timeline-item::after { content: ''; position: absolute; left: 5px; top: 20px; bottom: -15px; width: 2px; background: #e5e7eb; }
+        .timeline-item:last-child::after { display: none; }
+        .timeline-item h4 { margin: 0 0 0.5rem 0; color: #111; font-size: 1.2rem; }
+        .timeline-item p { margin: 0; font-size: 1rem; }
+
+        .reveal { opacity: 0; transform: translateY(40px); transition: all 0.8s cubic-bezier(0.5, 0, 0, 1); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        .delay-1 { transition-delay: 0.1s; }
+        .delay-2 { transition-delay: 0.2s; }
+        
+        @media (max-width: 1024px) { .detail-grid { grid-template-columns: 1fr; } .detail-img { min-height: 400px; } .info-section { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo"><a href="index.html" style="text-decoration:none; color:var(--primary-color); font-size: 2rem; font-weight: 900; letter-spacing: -1px;">NutriBite<span style="color:#f39c12">.</span></a></div>
+        <nav>
+            <ul style="display:flex; gap:2.5rem; list-style:none; margin:0; padding:0; align-items:center;">
+                <li><a href="index.html" style="color:#333; font-weight:500; text-decoration:none; font-size:1.1rem; transition:0.3s;" onmouseover="this.style.color='var(--primary-color)'" onmouseout="this.style.color='#333'">Trang chủ</a></li>
+                <li><a href="menu.html" style="color:#333; font-weight:500; text-decoration:none; font-size:1.1rem; transition:0.3s;" onmouseover="this.style.color='var(--primary-color)'" onmouseout="this.style.color='#333'">Thực đơn</a></li>
+                <li><a href="meal-plans.html" style="color:var(--primary-color); font-weight:700; text-decoration:none; font-size:1.1rem;">Gói ăn</a></li>
+                <li><a href="dinein.html" style="color:#333; font-weight:500; text-decoration:none; font-size:1.1rem; transition:0.3s;" onmouseover="this.style.color='var(--primary-color)'" onmouseout="this.style.color='#333'">Đặt bàn</a></li>
+            </ul>
+        </nav>
+        <div class="auth-buttons" id="auth-buttons"></div>
+    </header>
+
+    <div class="page-banner reveal">
+        <h1>Chi Tiết Gói Ăn</h1>
+        <p>Lộ trình dinh dưỡng được cá nhân hóa hoàn toàn. Chúng tôi đã tính toán thay bạn, việc của bạn chỉ là thưởng thức và đạt được mục tiêu.</p>
+    </div>
+
+    <div class="detail-wrapper reveal delay-1">
+        <div class="detail-card" id="detail-content">
+            <p style="text-align:center; font-size:1.2rem; padding: 4rem;">Đang tải thông tin gói ăn...</p>
+        </div>
+    </div>
+
+    <footer style="background:#111827; color:#fff; padding: 4rem 2rem 2rem; margin-top:2rem;">
+        <div style="text-align:center; color:#9CA3AF;">
+            <h2 style="color:var(--primary-color); font-size:2rem; margin-bottom:1rem; font-weight:900;">NutriBite.</h2>
+            <p>&copy; 2026 NutriBite Platform. All rights reserved. Ăn đúng nhu cầu. Sống đúng nhịp.</p>
+        </div>
+    </footer>
+
+    <script src="js/app.js"></script>
+    <script>
+        async function loadDetail() {
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('id');
+            if(!id) {
+                document.getElementById('detail-content').innerHTML = '<p style="text-align:center;color:red;font-size:1.2rem;">Không tìm thấy gói ăn!</p>';
+                return;
+            }
+
+            try {
+                const p = await apiFetch(`/MealPlans/${id}`);
+                const img = p.imageUrl || 'https://images.unsplash.com/photo-1498837167922-41c46b66c07f?auto=format&fit=crop&w=800&q=80';
+                
+                let html = `
+                    <div class="detail-grid">
+                        <div class="detail-img-wrapper reveal delay-1">
+                            <img src="${img}" alt="${p.name}" class="detail-img">
+                        </div>
+                        <div class="reveal delay-2">
+                            <span class="tag">Dành cho mục tiêu: ${p.goal}</span>
+                            <h1 style="font-size:3rem; margin-top:1rem; margin-bottom:1rem; color:#111; font-weight:900; line-height:1.2;">${p.name}</h1>
+                            
+                            <div class="price" style="font-size:2.5rem; margin-bottom:1.5rem; color:#e74c3c; font-weight:800;">
+                                ${p.price.toLocaleString()} đ
+                                <span style="font-size:1.1rem; color:#6b7280; font-weight:500; margin-left:10px;">/ Trọn gói lộ trình</span>
+                            </div>
+                            
+                            <p style="color:#4b5563; line-height:1.8; font-size:1.2rem; margin-bottom:2.5rem;">
+                                ${p.description || 'Gói ăn đặc biệt được thiết kế dựa trên các chỉ số khoa học để giúp bạn đạt được vóc dáng lý tưởng trong thời gian ngắn nhất mà không phải nhịn đói hay tính toán vất vả.'}
+                            </p>
+
+                            <div class="macros">
+                                <div class="macro-box"><h4>Thời lượng lộ trình</h4><span>${p.durationDays} ngày</span></div>
+                                <div class="macro-box"><h4>Kcal trung bình</h4><span>${p.caloriesPerDay} /ngày</span></div>
+                                <div class="macro-box"><h4>Phân bổ bữa ăn</h4><span>${p.mealsPerDay} bữa/ngày</span></div>
+                            </div>
+
+                            <button onclick="alert('Tính năng thanh toán mua gói đang được hoàn thiện! Cảm ơn bạn.')" class="btn btn-primary" style="width:100%; padding:1.2rem; font-size:1.3rem; font-weight:800; border-radius:12px; box-shadow: 0 10px 25px rgba(39, 174, 96, 0.4); text-transform:uppercase; letter-spacing:1px; transition:0.4s;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='none'">
+                                Đăng Ký Lộ Trình Ngay
+                            </button>
+                            <p style="text-align:center; margin-top:1rem; color:#6b7280; font-size:0.95rem;">Tư vấn miễn phí 1-1 với chuyên gia dinh dưỡng khi đăng ký</p>
+                        </div>
+                    </div>
+
+                    <div class="info-section">
+                        <div class="info-card reveal delay-1" style="grid-column: 1 / -1;">
+                            <h3>Lộ trình chi tiết từng ngày</h3>
+                            <p style="margin-bottom:2rem; font-size:1.1rem; color:#666;">Thực đơn mẫu minh họa cho những gì bạn sẽ nhận được. Chúng tôi sẽ cá nhân hóa lại một lần nữa dựa trên sở thích và dị ứng của bạn.</p>
+                            <div id="schedule-container" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:1.5rem;">
+                                <!-- Auto generated schedule -->
+                            </div>
+                        </div>
+
+                        <div class="info-card reveal delay-1">
+                            <h3>Lợi ích độc quyền khi đăng ký</h3>
+                            <ul>
+                                <li><strong>Tiết kiệm thời gian:</strong> Không còn đau đầu nghĩ "Hôm nay ăn gì?", đi chợ, nấu nướng và dọn dẹp.</li>
+                                <li><strong>Kiểm soát Macros chính xác 100%:</strong> Bữa ăn được cân đo đong đếm lượng gram thịt cá rau củ chuẩn đến từng milligram.</li>
+                                <li><strong>Thay đổi thực đơn không giới hạn:</strong> Hàng trăm món ăn khác nhau được luân phiên thay đổi để bạn không bao giờ thấy ngán.</li>
+                                <li><strong>Khay bã mía thân thiện:</strong> Sử dụng khay phân hủy sinh học, có thể quay lò vi sóng an toàn cho sức khỏe.</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="info-card reveal delay-2">
+                            <h3>Quy trình giao nhận</h3>
+                            <div class="timeline-item">
+                                <h4>Bước 1: Xác nhận và Tùy biến</h4>
+                                <p>Đội ngũ chuyên gia sẽ gọi điện xác nhận chỉ số cơ thể, loại bỏ các nguyên liệu bạn dị ứng hoặc không thích ăn.</p>
+                            </div>
+                            <div class="timeline-item">
+                                <h4>Bước 2: Nấu mới mỗi sáng</h4>
+                                <p>Bếp hoạt động từ 4h sáng. Nguyên liệu tươi nhập mới mỗi ngày, nấu xong đóng hộp kín giữ nhiệt.</p>
+                            </div>
+                            <div class="timeline-item">
+                                <h4>Bước 3: Giao hàng tận cửa</h4>
+                                <p>Shipper NutriBite sẽ giao toàn bộ khẩu phần của ngày vào khung giờ 6:30 - 8:30 sáng hoặc giao theo bữa linh hoạt.</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('detail-content').innerHTML = html;
+                
+                // Generate Schedule
+                const scheduleContainer = document.getElementById('schedule-container');
+                let scheduleHtml = '';
+                const maxDays = Math.min(p.durationDays, 14); // Limit preview to 14 days to save DOM
+                const mealTypes = p.mealsPerDay === 2 ? ['Bữa Trưa', 'Bữa Tối'] : ['Bữa Sáng', 'Bữa Trưa', 'Bữa Tối'];
+                if(p.mealsPerDay > 3) mealTypes.push('Bữa Phụ');
+                
+                const getFoodMock = (day, mealType, goal) => {
+                    const isBreakfast = mealType === 'Bữa Sáng';
+                    const isSnack = mealType === 'Bữa Phụ';
+                    const g = goal.toLowerCase();
+                    if(isBreakfast) {
+                        return g.includes('tăng cơ') ? 'Bánh mì đen lúa mạch trứng chần & bơ sáp' : (g.includes('giảm') ? 'Yến mạch sữa hạt & Salad trái cây' : 'Phở gạo lứt ức gà nấm');
+                    }
+                    if(isSnack) return 'Sữa chua Hy Lạp & Hạt dinh dưỡng Granola';
+                    
+                    const proteins = ['Ức gà ta', 'Thịt bò Úc', 'Cá hồi Na Uy', 'Tôm sú', 'Mực ống', 'Thăn heo nạc'];
+                    const carbs = ['Cơm gạo lứt huyết rồng', 'Khoai lang mật nướng', 'Mì Ý nguyên cám', 'Bún gạo lứt', 'Quinoa'];
+                    const veggies = ['Súp lơ xanh hấp', 'Salad cà chua dưa leo', 'Măng tây áp chảo', 'Đậu cô ve luộc', 'Canh củ quả'];
+                    const p1 = proteins[(day + mealType.length) % proteins.length];
+                    const c1 = g.includes('giảm') ? 'Salad Mix' : carbs[(day * 2) % carbs.length];
+                    const v1 = veggies[(day + 3) % veggies.length];
+                    return `${p1} xốt đặc biệt, ${c1}, ${v1}`;
+                };
+
+                for(let d = 1; d <= maxDays; d++) {
+                    let mealsHtml = '';
+                    mealTypes.forEach(m => {
+                        mealsHtml += `<div style="margin-bottom:0.8rem;"><span style="color:var(--primary-color); font-weight:700; font-size:0.9rem;">${m}:</span> <br><span style="color:#444; font-size:0.95rem;">${getFoodMock(d, m, p.goal)}</span></div>`;
+                    });
+                    scheduleHtml += `
+                        <div style="background:#fff; border:1px solid #eee; border-radius:12px; padding:1.5rem; box-shadow:0 4px 15px rgba(0,0,0,0.03);">
+                            <h4 style="border-bottom:2px solid var(--primary-color); padding-bottom:0.5rem; margin-bottom:1rem; color:#111;">Ngày ${d}</h4>
+                            ${mealsHtml}
+                        </div>
+                    `;
+                }
+                scheduleContainer.innerHTML = scheduleHtml;
+
+                initObserver();
+
+            } catch(e) {
+                document.getElementById('detail-content').innerHTML = '<p style="text-align:center;color:red;font-size:1.2rem;">Lỗi kết nối khi tải gói ăn.</p>';
+            }
+        }
+
+        function initObserver() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('active'); });
+            }, { threshold: 0.1, rootMargin: "0px 0px -50px 0px" });
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initObserver();
+            loadDetail();
+        });
+    </script>
+</body>
+</html>

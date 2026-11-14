@@ -1,0 +1,394 @@
+/* ==========================================================================
+   NutriBite Policy & Transparency Center Stylesheet (nutribite-policy.css)
+   ========================================================================== */
+
+.nb-policy-hero {
+    background: linear-gradient(135deg, #0F172A 0%, #1E293B 60%, #064E3B 100%);
+    padding: 9rem 1.5rem 5rem;
+    color: #FFFFFF;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.nb-policy-hero::before {
+    content: '';
+    position: absolute;
+    top: -30%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 650px;
+    height: 650px;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.22) 0%, rgba(16, 185, 129, 0) 70%);
+    pointer-events: none;
+}
+
+.nb-policy-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 18px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    color: #34D399;
+    font-size: 0.86rem;
+    font-weight: 750;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+}
+
+.nb-policy-hero-title {
+    font-size: 3rem;
+    font-weight: 850;
+    line-height: 1.2;
+    margin: 0 0 1rem;
+    letter-spacing: -1px;
+}
+
+.nb-policy-hero-desc {
+    max-width: 780px;
+    margin: 0 auto;
+    font-size: 1.15rem;
+    color: #94A3B8;
+    line-height: 1.7;
+}
+
+/* Policy Content Container */
+.nb-policy-section {
+    padding: 4rem 0 7rem;
+    background: #F8FAFC;
+    min-height: 60vh;
+}
+
+.nb-policy-layout {
+    display: grid;
+    grid-template-columns: 290px 1fr;
+    gap: 2.5rem;
+    align-items: start;
+}
+
+/* Sidebar Navigation Tabs */
+.nb-policy-nav {
+    background: #FFFFFF;
+    border-radius: 20px;
+    padding: 1.5rem 1rem;
+    border: 1px solid #E2E8F0;
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.05);
+    position: sticky;
+    top: 110px;
+}
+
+.nb-policy-nav-title {
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #94A3B8;
+    letter-spacing: 0.8px;
+    padding: 0.5rem 1rem 0.8rem;
+    border-bottom: 1px solid #F1F5F9;
+    margin-bottom: 0.6rem;
+}
+
+.nb-policy-tab-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: none;
+    background: transparent;
+    color: #475569;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 650;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    margin-bottom: 4px;
+}
+
+.nb-policy-tab-btn i {
+    width: 20px;
+    text-align: center;
+    font-size: 1.05rem;
+    color: #94A3B8;
+    transition: color 0.25s ease;
+}
+
+.nb-policy-tab-btn:hover {
+    background: #F1F5F9;
+    color: #0F172A;
+}
+
+.nb-policy-tab-btn:hover i {
+    color: var(--nb-primary);
+}
+
+.nb-policy-tab-btn.active {
+    background: #ECFDF5;
+    color: #065F46;
+    font-weight: 750;
+}
+
+.nb-policy-tab-btn.active i {
+    color: #059669;
+}
+
+/* Main Content Panels */
+.nb-policy-content-panel {
+    background: #FFFFFF;
+    border-radius: 24px;
+    border: 1px solid #E2E8F0;
+    padding: 3rem;
+    box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.04);
+}
+
+.nb-tab-pane {
+    display: none;
+    animation: fadeInTab 0.35s ease;
+}
+
+.nb-tab-pane.active {
+    display: block;
+}
+
+@keyframes fadeInTab {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.nb-pane-header {
+    margin-bottom: 2.2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1.5px solid #F1F5F9;
+}
+
+.nb-pane-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: #ECFDF5;
+    color: #047857;
+    font-size: 0.8rem;
+    font-weight: 750;
+    text-transform: uppercase;
+    margin-bottom: 0.6rem;
+}
+
+.nb-pane-title {
+    font-size: 2rem;
+    font-weight: 850;
+    color: #0F172A;
+    margin: 0 0 0.5rem;
+    letter-spacing: -0.5px;
+}
+
+.nb-pane-desc {
+    color: #64748B;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* Policy Content Blocks */
+.nb-policy-block {
+    margin-bottom: 2.5rem;
+}
+
+.nb-policy-block h3 {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #0F172A;
+    margin: 0 0 1rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.nb-policy-block h3 i {
+    color: var(--nb-primary);
+    font-size: 1.2rem;
+}
+
+.nb-policy-block p, .nb-policy-block li {
+    font-size: 0.98rem;
+    line-height: 1.75;
+    color: #334155;
+}
+
+.nb-policy-block ul {
+    padding-left: 1.5rem;
+    margin: 0.8rem 0;
+}
+
+.nb-policy-block li {
+    margin-bottom: 0.5rem;
+}
+
+/* Feature Grid inside Policy */
+.nb-policy-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin: 1.8rem 0;
+}
+
+.nb-policy-card-item {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+}
+
+.nb-policy-card-item:hover {
+    border-color: #A7F3D0;
+    background: #F0FDF4;
+    transform: translateY(-3px);
+}
+
+.nb-policy-card-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #ECFDF5;
+    color: #059669;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+}
+
+.nb-policy-card-item h4 {
+    font-size: 1.08rem;
+    font-weight: 750;
+    color: #0F172A;
+    margin: 0 0 0.5rem;
+}
+
+.nb-policy-card-item p {
+    font-size: 0.9rem;
+    color: #64748B;
+    line-height: 1.55;
+    margin: 0;
+}
+
+/* Highlight Callout Box */
+.nb-policy-callout {
+    background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
+    border-left: 4px solid var(--nb-primary);
+    border-radius: 0 16px 16px 0;
+    padding: 1.4rem 1.8rem;
+    margin: 1.8rem 0;
+    color: #064E3B;
+}
+
+.nb-policy-callout h4 {
+    margin: 0 0 0.4rem;
+    font-size: 1.1rem;
+    font-weight: 800;
+}
+
+.nb-policy-callout p {
+    margin: 0;
+    font-size: 0.94rem;
+    line-height: 1.6;
+    color: #065F46;
+}
+
+/* FAQ Accordion Styling */
+.nb-faq-item {
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    margin-bottom: 1.2rem;
+    overflow: hidden;
+    background: #FFFFFF;
+    transition: all 0.25s ease;
+}
+
+.nb-faq-item.active {
+    border-color: #10B981;
+    box-shadow: 0 4px 16px rgba(16, 185, 129, 0.12);
+}
+
+.nb-faq-question {
+    width: 100%;
+    padding: 1.4rem 1.6rem;
+    background: transparent;
+    border: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    font-size: 1.08rem;
+    font-weight: 750;
+    color: #0F172A;
+}
+
+.nb-faq-question i {
+    font-size: 0.9rem;
+    color: #94A3B8;
+    transition: transform 0.3s ease, color 0.3s ease;
+}
+
+.nb-faq-item.active .nb-faq-question i {
+    transform: rotate(180deg);
+    color: var(--nb-primary);
+}
+
+.nb-faq-answer {
+    padding: 0 1.6rem 1.4rem;
+    display: none;
+    font-size: 0.96rem;
+    line-height: 1.7;
+    color: #475569;
+    border-top: 1px dashed #F1F5F9;
+    margin-top: 4px;
+    padding-top: 1rem;
+}
+
+.nb-faq-item.active .nb-faq-answer {
+    display: block;
+    animation: fadeInTab 0.3s ease;
+}
+
+/* Responsive Rules */
+@media (max-width: 992px) {
+    .nb-policy-layout {
+        grid-template-columns: 1fr;
+    }
+    .nb-policy-nav {
+        position: static;
+        display: flex;
+        overflow-x: auto;
+        padding: 0.8rem;
+        gap: 8px;
+    }
+    .nb-policy-nav-title {
+        display: none;
+    }
+    .nb-policy-tab-btn {
+        white-space: nowrap;
+        width: auto;
+    }
+    .nb-policy-grid-3 {
+        grid-template-columns: 1fr;
+    }
+    .nb-policy-content-panel {
+        padding: 2rem 1.5rem;
+    }
+}

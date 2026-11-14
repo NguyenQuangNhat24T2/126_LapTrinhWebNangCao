@@ -1,0 +1,736 @@
+/* ==========================================================================
+   NUTRIBITE NUTRITION CALCULATOR (TDEE & MACRO) - MODERN HEALTH-TECH STYLES
+   ========================================================================== */
+
+/* Main Container */
+.nb-calc-page {
+    background-color: #F8FAFC;
+    min-height: calc(100vh - 72px);
+    padding: 2.5rem 0 5rem;
+}
+
+/* Banner Section */
+.nb-calc-hero {
+    text-align: center;
+    max-width: 800px;
+    margin: 0 auto 2.5rem;
+    padding: 0 1.5rem;
+}
+
+.nb-calc-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #ECFDF5;
+    color: #047857;
+    border: 1px solid #A7F3D0;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 999px;
+    margin-bottom: 0.85rem;
+}
+
+.nb-calc-title {
+    font-size: 2.25rem;
+    font-weight: 850;
+    color: #0F172A;
+    letter-spacing: -0.5px;
+    margin: 0 0 0.65rem;
+}
+
+.nb-calc-desc {
+    font-size: 1rem;
+    color: #64748B;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* Two Column Layout */
+.nb-calc-grid {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.25rem;
+    align-items: start;
+}
+
+@media (min-width: 992px) {
+    .nb-calc-grid {
+        grid-template-columns: 0.95fr 1.05fr;
+        gap: 2.5rem;
+    }
+}
+
+/* Base Card */
+.nb-calc-card {
+    background: #FFFFFF;
+    border-radius: 20px;
+    border: 1px solid #E2E8F0;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    padding: 28px;
+    transition: box-shadow 0.25s ease;
+}
+
+.nb-calc-card:hover {
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+}
+
+.nb-card-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #F1F5F9;
+}
+
+.nb-card-header-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #ECFDF5;
+    color: #10B981;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.15);
+}
+
+.nb-card-header-icon i {
+    color: #10B981;
+    font-size: 1.25rem;
+}
+
+.nb-card-title {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #0F172A;
+    margin: 0;
+}
+
+/* Form Groups & Inputs */
+.nb-form-group {
+    margin-bottom: 1.25rem;
+}
+
+.nb-form-label {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 8px;
+}
+
+.nb-form-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+}
+
+@media (min-width: 480px) {
+    .nb-form-row.two-cols {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+/* Gender Toggle Buttons */
+.nb-gender-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.nb-gender-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 12px;
+    border: 2px solid #E2E8F0;
+    background: #F8FAFC;
+    color: #475569;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.nb-gender-btn:hover {
+    border-color: #CBD5E1;
+    background: #F1F5F9;
+}
+
+.nb-gender-btn.active {
+    border-color: #059669;
+    background: #ECFDF5;
+    color: #065F46;
+    box-shadow: 0 2px 8px rgba(5, 150, 105, 0.12);
+}
+
+/* Number Input with Unit Suffix */
+.nb-input-unit-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.nb-form-input {
+    width: 100%;
+    padding: 11px 48px 11px 14px;
+    border-radius: 12px;
+    border: 1.5px solid #CBD5E1;
+    background: #F8FAFC;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 650;
+    color: #0F172A;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.nb-form-input:focus {
+    border-color: #10B981;
+    background: #FFFFFF;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+}
+
+.nb-input-unit {
+    position: absolute;
+    right: 14px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #64748B;
+    pointer-events: none;
+}
+
+/* Activity Level Cards (5 Options) */
+.nb-activity-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.nb-activity-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1.5px solid #E2E8F0;
+    background: #FFFFFF;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.nb-activity-card:hover {
+    border-color: #CBD5E1;
+    background: #F8FAFC;
+}
+
+.nb-activity-card.active {
+    border-color: #059669;
+    background: #ECFDF5;
+    box-shadow: 0 2px 8px rgba(5, 150, 105, 0.1);
+}
+
+.nb-activity-radio {
+    accent-color: #059669;
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
+.nb-activity-icon {
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.nb-activity-info {
+    flex: 1;
+}
+
+.nb-activity-title {
+    font-size: 0.88rem;
+    font-weight: 750;
+    color: #0F172A;
+    margin-bottom: 2px;
+}
+
+.nb-activity-card.active .nb-activity-title {
+    color: #065F46;
+}
+
+.nb-activity-desc {
+    font-size: 0.76rem;
+    color: #64748B;
+}
+
+/* Goal Toggle Buttons (3 Options) */
+.nb-goal-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.nb-goal-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 8px;
+    border-radius: 12px;
+    border: 2px solid #E2E8F0;
+    background: #F8FAFC;
+    color: #475569;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+}
+
+.nb-goal-btn .emoji {
+    font-size: 1.3rem;
+    margin-bottom: 4px;
+}
+
+.nb-goal-btn .label {
+    font-size: 0.82rem;
+    font-weight: 750;
+    line-height: 1.3;
+}
+
+.nb-goal-btn:hover {
+    border-color: #CBD5E1;
+    background: #F1F5F9;
+}
+
+.nb-goal-btn.active {
+    border-color: #059669;
+    background: #ECFDF5;
+    color: #065F46;
+    box-shadow: 0 2px 8px rgba(5, 150, 105, 0.12);
+}
+
+/* Submit Calculate Button */
+.nb-btn-calc-submit {
+    width: 100%;
+    padding: 15px 24px;
+    border-radius: 14px;
+    border: none;
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 1.05rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px -3px rgba(5, 150, 105, 0.35);
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    margin-top: 1.5rem;
+}
+
+.nb-btn-calc-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 25px -4px rgba(5, 150, 105, 0.45);
+    background: linear-gradient(135deg, #047857 0%, #064E3B 100%);
+}
+
+.nb-btn-calc-submit:active {
+    transform: translateY(0);
+}
+
+/* Right Column: Results & Macro */
+.nb-calc-results-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* Primary Metric Hero Card */
+.nb-result-hero-card {
+    background: linear-gradient(135deg, #064E3B 0%, #065F46 50%, #0F172A 100%);
+    border-radius: 20px;
+    color: #FFFFFF;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(6, 78, 59, 0.25);
+}
+
+.nb-result-hero-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at top right, rgba(16, 185, 129, 0.3), transparent 60%);
+    pointer-events: none;
+}
+
+.nb-hero-metric-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.25rem;
+    position: relative;
+    z-index: 1;
+}
+
+.nb-hero-badge {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #A7F3D0;
+    font-size: 0.78rem;
+    font-weight: 750;
+    padding: 4px 12px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.nb-target-calorie-wrap {
+    text-align: center;
+    margin: 1rem 0 1.5rem;
+    position: relative;
+    z-index: 1;
+}
+
+.nb-target-calorie-sub {
+    font-size: 0.9rem;
+    color: #D1FAE5;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.nb-target-calorie-val {
+    font-size: 3.25rem;
+    font-weight: 900;
+    color: #FFFFFF;
+    line-height: 1.1;
+    letter-spacing: -1px;
+}
+
+.nb-target-calorie-val span {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #6EE7B7;
+}
+
+.nb-target-goal-badge {
+    display: inline-block;
+    background: rgba(16, 185, 129, 0.25);
+    border: 1px solid #10B981;
+    color: #6EE7B7;
+    font-size: 0.84rem;
+    font-weight: 750;
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-top: 8px;
+}
+
+/* Sub Metrics Row (BMR, TDEE, BMI) */
+.nb-hero-submetrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    padding-top: 1.25rem;
+    position: relative;
+    z-index: 1;
+    text-align: center;
+}
+
+.nb-submetric-box {
+    display: flex;
+    flex-direction: column;
+}
+
+.nb-submetric-label {
+    font-size: 0.74rem;
+    color: #A7F3D0;
+    font-weight: 650;
+    margin-bottom: 2px;
+}
+
+.nb-submetric-val {
+    font-size: 1.25rem;
+    font-weight: 850;
+    color: #FFFFFF;
+}
+
+/* Macro Breakdown Card */
+.nb-macro-card {
+    background: #FFFFFF;
+    border-radius: 20px;
+    border: 1px solid #E2E8F0;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    padding: 28px;
+}
+
+/* Macro Progress Bar */
+.nb-macro-progress-bar {
+    display: flex;
+    height: 12px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: #E2E8F0;
+    margin: 1.25rem 0 1.5rem;
+}
+
+.nb-macro-bar-p { background: #3B82F6; transition: width 0.4s ease; }
+.nb-macro-bar-c { background: #F59E0B; transition: width 0.4s ease; }
+.nb-macro-bar-f { background: #10B981; transition: width 0.4s ease; }
+
+/* 3 Macro Cards (Protein, Carbs, Fat) */
+.nb-macro-three-cols {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+}
+
+@media (min-width: 540px) {
+    .nb-macro-three-cols {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+.nb-macro-col-card {
+    border-radius: 14px;
+    padding: 16px 14px;
+    text-align: center;
+    border: 1.5px solid transparent;
+    transition: transform 0.2s ease;
+}
+
+.nb-macro-col-card:hover {
+    transform: translateY(-2px);
+}
+
+.nb-macro-col-card.col-p {
+    background: #EFF6FF;
+    border-color: #BFDBFE;
+}
+
+.nb-macro-col-card.col-c {
+    background: #FFFBEB;
+    border-color: #FDE68A;
+}
+
+.nb-macro-col-card.col-f {
+    background: #ECFDF5;
+    border-color: #A7F3D0;
+}
+
+.nb-macro-col-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 0.84rem;
+    font-weight: 750;
+    margin-bottom: 6px;
+}
+
+.nb-macro-col-card.col-p .nb-macro-col-header { color: #1D4ED8; }
+.nb-macro-col-card.col-c .nb-macro-col-header { color: #B45309; }
+.nb-macro-col-card.col-f .nb-macro-col-header { color: #047857; }
+
+.nb-macro-col-grams {
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: #0F172A;
+    line-height: 1.1;
+    margin-bottom: 2px;
+}
+
+.nb-macro-col-cals {
+    font-size: 0.78rem;
+    color: #64748B;
+    font-weight: 600;
+}
+
+/* Action Buttons (Explore Menu & Save Profile) */
+.nb-calc-action-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 1.5rem;
+}
+
+@media (min-width: 540px) {
+    .nb-calc-action-buttons {
+        flex-direction: row;
+    }
+}
+
+.nb-btn-explore-menu {
+    flex: 1.1;
+    padding: 14px 20px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    color: #FFFFFF;
+    font-weight: 750;
+    font-size: 0.95rem;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 4px 15px rgba(5, 150, 105, 0.25);
+    transition: all 0.2s ease;
+}
+
+.nb-btn-explore-menu:hover {
+    background: linear-gradient(135deg, #047857 0%, #064E3B 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(5, 150, 105, 0.35);
+}
+
+.nb-btn-save-profile {
+    flex: 0.9;
+    padding: 14px 20px;
+    border-radius: 12px;
+    border: 1.5px solid #CBD5E1;
+    background: #FFFFFF;
+    color: #0F172A;
+    font-family: inherit;
+    font-weight: 750;
+    font-size: 0.92rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+}
+
+.nb-btn-save-profile:hover {
+    background: #F1F5F9;
+    border-color: #94A3B8;
+}
+
+/* Prompt Auth Modal */
+.nb-auth-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(6px);
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+}
+
+.nb-auth-modal-backdrop.show {
+    display: flex;
+    animation: nbFadeIn 0.3s ease;
+}
+
+.nb-auth-modal-box {
+    background: #FFFFFF;
+    border-radius: 24px;
+    max-width: 480px;
+    width: 100%;
+    padding: 2.25rem 2rem;
+    text-align: center;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    position: relative;
+    animation: nbSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nb-auth-modal-icon {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: #ECFDF5;
+    color: #059669;
+    font-size: 2rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.25rem;
+}
+
+.nb-auth-modal-title {
+    font-size: 1.45rem;
+    font-weight: 850;
+    color: #0F172A;
+    margin: 0 0 0.5rem;
+}
+
+.nb-auth-modal-desc {
+    font-size: 0.92rem;
+    color: #64748B;
+    line-height: 1.6;
+    margin: 0 0 1.5rem;
+}
+
+.nb-auth-modal-actions {
+    display: flex;
+    gap: 12px;
+    flex-direction: column;
+}
+
+@media (min-width: 440px) {
+    .nb-auth-modal-actions {
+        flex-direction: row;
+    }
+}
+
+.nb-btn-modal-login {
+    flex: 1;
+    padding: 12px 18px;
+    border-radius: 12px;
+    background: #059669;
+    color: #FFFFFF;
+    font-weight: 750;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.2s ease;
+}
+
+.nb-btn-modal-login:hover {
+    background: #047857;
+}
+
+.nb-btn-modal-close {
+    flex: 1;
+    padding: 12px 18px;
+    border-radius: 12px;
+    background: #F1F5F9;
+    color: #475569;
+    border: none;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.nb-btn-modal-close:hover {
+    background: #E2E8F0;
+    color: #0F172A;
+}
+
+@keyframes nbFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes nbSlideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}

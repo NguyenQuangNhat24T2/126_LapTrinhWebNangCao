@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cổng Giao Hàng - NutriBite Delivery</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Leaflet.js CSS for Interactive OpenStreetMap -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    
+    <style>
+        :root {
+            --primary: #10B981;
+            --primary-dark: #059669;
+            --primary-light: #ECFDF5;
+            --primary-border: #A7F3D0;
+            --bg: #F8FAFC;
+            --text-main: #0F172A;
+            --text-muted: #64748B;
+            --card-border: #E2E8F0;
+            --accent-orange: #F59E0B;
+            --accent-blue: #0284C7;
+            --accent-purple: #8B5CF6;
+            --danger: #EF4444;
+            --white: #FFFFFF;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+        body { background: var(--bg); display: flex; min-height: 100vh; overflow-x: hidden; color: var(--text-main); }
+
+        /* Sidebar (SPA Navigation) */
+        .sidebar { width: 270px; background: #0F172A; color: #fff; padding: 1.6rem 1.2rem; display: flex; flex-direction: column; transition: 0.3s; flex-shrink: 0; }
+        .sidebar-brand { font-size: 1.65rem; font-weight: 900; color: var(--primary); margin-bottom: 1.8rem; text-align: center; letter-spacing: -0.5px; }
+        .sidebar-brand span { color: #94A3B8; font-size: 0.76rem; display: block; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; margin-top: 4px; }
+        
+        .nav-links { list-style: none; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+        .nav-links a { display: flex; align-items: center; gap: 11px; padding: 11px 16px; color: #94A3B8; text-decoration: none; border-radius: 12px; font-weight: 600; transition: all 0.2s ease; cursor: pointer; font-size: 14px; user-select: none; }
+        .nav-links a:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+        .nav-links a.active { background: rgba(16, 185, 129, 0.12); color: #10B981; font-weight: 700; border-left: 3px solid #10B981; border-radius: 0 12px 12px 0; }
+        
+        .driver-card { background: rgba(255, 255, 255, 0.05); padding: 1.1rem 1rem; border-radius: 16px; text-align: center; margin-top: auto; border: 1px solid rgba(255, 255, 255, 0.08); backdrop-filter: blur(10px); }
+        .driver-card img { width: 56px; height: 56px; border-radius: 50%; border: 2.5px solid var(--primary); margin-bottom: 8px; object-fit: cover; }
+        .driver-card h4 { font-size: 0.98rem; font-weight: 800; color: #fff; margin-bottom: 3px; }
+        .driver-card .driver-role { font-size: 0.8rem; color: var(--primary); font-weight: 700; margin-bottom: 3px; }
+        .driver-card .driver-plate { font-size: 0.78rem; color: #94A3B8; margin-bottom: 10px; }
+        .driver-card .driver-plate strong { color: #E2E8F0; }
+        .logout-btn { background: #DC2626; color: #fff; border: none; padding: 0.65rem; width: 100%; border-radius: 10px; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 0.85rem; }
+        .logout-btn:hover { background: #B91C1C; }
+
+        /* Main Content */
+        .main-wrapper { flex: 1; display: flex; flex-direction: column; height: 100vh; overflow-y: auto; }
+        .topbar { background: var(--white); padding: 1.25rem 2.5rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.03); border-bottom: 1px solid var(--card-border); position: sticky; top: 0; z-index: 100; }
+        .topbar-left h1 { font-size: 1.5rem; font-weight: 900; color: #0F172A; letter-spacing: -0.5px; }
+        .topbar-left p { font-size: 0.85rem; color: var(--text-muted); margin-top: 2px; }
+        
+        /* Online / Offline Toggle Button */
+        .status-toggle-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 20px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            user-select: none;
+            outline: none;
+        }
+        .status-toggle-btn.status-online {
+            background: #ECFDF5;
+            color: #059669;
+            border-color: #A7F3D0;
+            box-shadow: 0 2px 10px rgba(16, 185, 129, 0.15);
+        }
+        .status-toggle-btn.status-online:hover { background: #D1FAE5; transform: translateY(-1px); }
+        .status-toggle-btn.status-offline { background: #F1F5F9; color: #64748B; border-color: #CBD5E1; }
+        .status-toggle-btn.status-offline:hover { background: #E2E8F0; }
+        .status-pulse-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; position: relative; }
+        .status-online .status-pulse-dot { background: #10B981; }
+        .status-online .status-pulse-dot::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            background: rgba(16, 185, 129, 0.4);
+            animation: pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        .status-offline .status-pulse-dot { background: #94A3B8; }
+        @keyframes pulse-ring { 0% { transform: scale(0.8); opacity: 0.8; } 100% { transform: scale(2.2); opacity: 0; } }
+
+        .content { padding: 2.2rem 2.5rem; max-width: 1600px; width: 100%; margin: 0 auto; }
+        
+        /* Stats Grid (4 Bento Cards) */
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; margin-bottom: 2.2rem; }
+        .stat-card { background: var(--white); padding: 1.5rem; border-radius: 18px; border: 1px solid var(--card-border); box-shadow: 0 4px 15px rgba(15, 23, 42, 0.03); display: flex; align-items: center; gap: 1.25rem; transition: 0.25s ease; }
+        .stat-card:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06); }
+        .stat-icon { width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.7rem; flex-shrink: 0; }
+        .stat-info h4 { color: var(--text-muted); font-size: 0.88rem; margin-bottom: 0.35rem; font-weight: 600; }
+        .stat-info .value { font-size: 1.85rem; font-weight: 900; color: #0F172A; letter-spacing: -0.5px; }
+        
+        /* Tab Transitions */
+        .tab-content { display: none; animation: fadeIn 0.28s ease-out; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Filter Tabs Bar */
+        .filter-tabs-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 12px;
+            margin-bottom: 1.8rem;
+            scrollbar-width: thin;
+        }
+        .filter-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            background: #fff;
+            border: 1px solid var(--card-border);
+            border-radius: 999px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: #475569;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+        .filter-tab:hover { background: #F8FAFC; border-color: #CBD5E1; color: #0F172A; }
+        .filter-tab.active { background: #0F172A; color: #fff; border-color: #0F172A; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.15); }
+        .filter-tab .tab-badge { background: #F1F5F9; color: #475569; font-size: 0.78rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; }
+        .filter-tab.active .tab-badge { background: rgba(255, 255, 255, 0.2); color: #fff; }
+
+        /* Orders Header */
+        .orders-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+        .orders-header h2 { font-size: 1.35rem; font-weight: 900; color: #0F172A; }
+        .btn-refresh { background: #0F172A; color: #fff; border: none; padding: 0.75rem 1.4rem; border-radius: 12px; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-refresh:hover { background: #1E293B; transform: translateY(-1px); }
+
+        /* Orders Grid */
+        .orders-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 1.5rem; }
+        
+        /* Delivery Order Card (GrabFood / ShopeeFood driver standard) */
+        .order-card {
+            background: var(--white);
+            border-radius: 20px;
+            border: 1px solid var(--card-border);
+            padding: 1.5rem;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+            display: flex;
+            flex-direction: column;
+            gap: 1.15rem;
+            position: relative;
+            transition: all 0.25s ease;
+        }
+        .order-card:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08); border-color: #CBD5E1; }
+        
+        .order-card-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #F1F5F9; padding-bottom: 0.9rem; }
+        .order-header-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .order-code { font-size: 1.2rem; font-weight: 900; color: #0F172A; letter-spacing: -0.5px; }
+        .order-time-chip { background: #F1F5F9; color: #475569; font-size: 0.8rem; font-weight: 600; padding: 4px 10px; border-radius: 8px; display: inline-flex; align-items: center; gap: 4px; }
+        .order-dist-chip { background: #ECFDF5; color: #059669; font-size: 0.8rem; font-weight: 700; padding: 4px 10px; border-radius: 8px; display: inline-flex; align-items: center; gap: 4px; }
+        
+        /* Status Badge Pills */
+        .status-pill { padding: 5px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+        .pill-pending { background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; }
+        .pill-cooking { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+        .pill-delivering { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+        .pill-completed { background: #F1F5F9; color: #475569; border: 1px solid #E2E8F0; }
+        .pill-cancelled { background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; }
+
+        /* Route Timeline */
+        .route-timeline { position: relative; display: flex; flex-direction: column; gap: 0.85rem; background: #FAFAFA; padding: 1.1rem; border-radius: 16px; border: 1px solid #F1F5F9; }
+        .timeline-step { display: flex; align-items: flex-start; gap: 12px; position: relative; z-index: 2; }
+        .timeline-connector { position: absolute; left: 23px; top: 36px; bottom: 40px; width: 2px; border-left: 2px dashed #CBD5E1; z-index: 1; }
+        .step-marker { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.06); margin-top: 2px; }
+        .step-marker.marker-pickup { border: 2px solid #10B981; }
+        .step-marker.marker-dropoff { border: 2px solid #EF4444; }
+        .step-body { flex: 1; }
+        .step-label { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #64748B; margin-bottom: 2px; }
+        .step-title { font-size: 0.94rem; font-weight: 700; color: #0F172A; line-height: 1.4; }
+        .step-sub { font-size: 0.84rem; color: #64748B; margin-top: 2px; }
+        .customer-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+        .customer-meta .cust-name { font-weight: 700; color: #0F172A; font-size: 0.92rem; }
+        
+        .timeline-actions { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+        .btn-quick-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; text-decoration: none; transition: all 0.2s ease; cursor: pointer; }
+        .btn-quick-chip.chip-call { background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; }
+        .btn-quick-chip.chip-call:hover { background: #D1FAE5; }
+        .btn-quick-chip.chip-nav { background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; }
+        .btn-quick-chip.chip-nav:hover { background: #DBEAFE; }
+
+        /* Financial Box */
+        .financial-box { display: grid; grid-template-columns: 1fr 1fr; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px; padding: 12px 16px; gap: 12px; }
+        .fin-col { display: flex; flex-direction: column; justify-content: center; }
+        .fin-col:first-child { border-right: 1px solid #E2E8F0; padding-right: 12px; }
+        .fin-caption { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #64748B; margin-bottom: 4px; }
+        .fin-amount { font-size: 1.18rem; font-weight: 900; line-height: 1.2; }
+        .fin-amount.cod-amount { color: #E11D48; }
+        .fin-amount.paid-amount { color: #059669; }
+        .fin-amount.fee-amount { color: #059669; }
+        .fin-desc { font-size: 0.76rem; font-weight: 700; margin-top: 3px; }
+        .fin-desc.text-warning { color: #B45309; }
+        .fin-desc.text-success { color: #059669; }
+
+        /* Dishes Box */
+        .dishes-box { background: #FDF4FF; border: 1px dashed #F0ABFC; border-radius: 14px; padding: 10px 14px; }
+        .dishes-title { font-size: 0.8rem; font-weight: 800; color: #86198F; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; }
+        .dishes-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+        .dishes-list li { font-size: 0.86rem; color: #334155; display: flex; justify-content: space-between; align-items: center; font-weight: 500; }
+        .dishes-list li .dish-qty { background: #FAE8FF; color: #86198F; font-weight: 800; padding: 2px 7px; border-radius: 6px; font-size: 0.8rem; }
+        .customer-note-box { margin-top: 8px; padding-top: 6px; border-top: 1px dashed #F0ABFC; font-size: 0.82rem; color: #701A75; display: flex; align-items: flex-start; gap: 6px; line-height: 1.4; }
+
+        /* Card Actions Footer */
+        .card-actions { margin-top: auto; }
+        .btn-shipper-action { width: 100%; padding: 13px 18px; border-radius: 12px; font-size: 0.98rem; font-weight: 800; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s ease; }
+        .btn-action-claim { background: linear-gradient(135deg, #10B981, #059669); color: #fff; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25); }
+        .btn-action-claim:hover { box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35); transform: translateY(-2px); }
+        .btn-action-pickup { background: linear-gradient(135deg, #F59E0B, #D97706); color: #fff; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.25); }
+        .btn-action-pickup:hover { box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35); transform: translateY(-2px); }
+        .split-action-group { display: flex; gap: 10px; }
+        .btn-action-complete { flex: 2; background: linear-gradient(135deg, #10B981, #059669); color: #fff; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25); }
+        .btn-action-complete:hover { box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35); transform: translateY(-2px); }
+        .btn-action-issue { flex: 1; background: #FFF1F2; color: #E11D48; border: 1px solid #FECDD3; font-size: 0.88rem; }
+        .btn-action-issue:hover { background: #FFE4E6; }
+        .state-banner { padding: 12px; border-radius: 12px; text-align: center; font-size: 0.9rem; font-weight: 800; }
+        .state-banner-success { background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; }
+        .state-banner-cancel { background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; }
+
+        /* ========================================================
+           TAB 2: SUBSCRIPTIONS (BENTO SAAS COMPACT SUBSCRIPTIONS)
+           ======================================================== */
+        .sub-header-banner {
+            background: linear-gradient(135deg, #0F172A, #1E293B);
+            color: #fff;
+            padding: 1.8rem 2.2rem;
+            border-radius: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.8rem;
+            box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .sub-header-info h2 { font-size: 1.45rem; font-weight: 900; margin-bottom: 4px; }
+        .sub-header-info p { color: #94A3B8; font-size: 0.9rem; }
+        .sub-date-picker { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.08); padding: 8px 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15); }
+        .sub-select { background: transparent; color: #fff; border: none; font-size: 0.92rem; font-weight: 700; outline: none; cursor: pointer; }
+        .sub-select option { background: #0F172A; color: #fff; }
+
+        /* 3 Shifts Bento Grid */
+        .shift-kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-bottom: 2rem; }
+        .shift-card {
+            background: #fff;
+            border-radius: 18px;
+            border: 1.5px solid var(--card-border);
+            padding: 1.3rem 1.4rem;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            position: relative;
+        }
+        .shift-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06); }
+        .shift-icon { width: 52px; height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; flex-shrink: 0; }
+        .shift-morning .shift-icon { background: #FEF3C7; color: #D97706; }
+        .shift-lunch .shift-icon { background: #EFF6FF; color: #2563EB; }
+        .shift-dinner .shift-icon { background: #F3E8FF; color: #9333EA; }
+        .shift-details { flex: 1; }
+        .shift-time { font-size: 0.78rem; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.5px; }
+        .shift-name { font-size: 1.12rem; font-weight: 900; color: #0F172A; margin: 2px 0; }
+        .shift-count { font-size: 1.1rem; font-weight: 800; color: var(--primary); }
+        .shift-status-pill { position: absolute; top: 12px; right: 14px; font-size: 0.74rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; }
+        .status-morning { background: #FEF3C7; color: #92400E; }
+        .status-lunch { background: #EFF6FF; color: #1E40AF; }
+        .status-dinner { background: #F3E8FF; color: #6B21A8; }
+
+        /* Sub Sections Titles */
+        .sub-section-container { margin-bottom: 2.2rem; }
+        .sub-section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1.5px solid #E2E8F0;
+        }
+        .sub-section-header h3 {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: #0F172A;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .sub-badge-count {
+            font-size: 0.84rem;
+            font-weight: 800;
+            padding: 4px 12px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .sub-badge-count.badge-pending { background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; }
+        .sub-badge-count.badge-active { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+
+        /* Compact Subscription Cards (Bento Style) */
+        .sub-compact-card {
+            background: #FFFFFF;
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 1.5rem 1.6rem;
+            margin-bottom: 1.35rem;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.03);
+            transition: all 0.25s ease;
+            position: relative;
+        }
+        .sub-compact-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.07);
+            border-color: #CBD5E1;
+        }
+        .sub-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #F1F5F9;
+            padding-bottom: 0.9rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .sub-card-title-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .sub-code-chip { font-size: 1.05rem; font-weight: 900; color: #0F172A; letter-spacing: -0.3px; }
+        .sub-name-chip { font-size: 1.05rem; font-weight: 800; color: #1E293B; }
+        .sub-badge-pending-tag {
+            background: #FFFBEB;
+            color: #B45309;
+            border: 1px solid #FDE68A;
+            font-size: 0.8rem;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* 2-Column Info Grid for Pending Subs */
+        .sub-info-grid-2col {
+            display: grid;
+            grid-template-columns: 1.15fr 1fr;
+            gap: 1.25rem;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 16px;
+            padding: 14px 18px;
+            margin-bottom: 1.1rem;
+        }
+        .sub-info-col { display: flex; flex-direction: column; gap: 7px; font-size: 0.88rem; }
+        .sub-info-col:first-child { border-right: 1px solid #E2E8F0; padding-right: 14px; }
+        .sub-meta-row { display: flex; align-items: flex-start; gap: 8px; line-height: 1.45; color: #334155; }
+        .sub-meta-label { color: #64748B; font-weight: 700; min-width: 95px; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.3px; }
+        .sub-meta-val { color: #0F172A; font-weight: 700; flex: 1; }
+        .sub-card-footer { display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
+
+        .btn-sub-detail {
+            background: #F1F5F9;
+            color: #334155;
+            border: 1px solid #CBD5E1;
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+        }
+        .btn-sub-detail:hover { background: #E2E8F0; color: #0F172A; }
+        
+        .btn-sub-claim {
+            background: linear-gradient(135deg, #10B981, #059669);
+            color: #fff;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 0.92rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
+            transition: all 0.2s ease;
+        }
+        .btn-sub-claim:hover {
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);
+            transform: translateY(-2px);
+        }
+
+        /* Area 2: Claimed Sub Card */
+        .sub-active-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #F1F5F9;
+            padding-bottom: 0.9rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .sub-progress-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: #0F172A;
+        }
+        .sub-progress-bar {
+            width: 80px;
+            height: 7px;
+            background: #E2E8F0;
+            border-radius: 999px;
+            overflow: hidden;
+            display: inline-block;
+        }
+        .sub-progress-fill { height: 100%; background: #10B981; border-radius: 999px; transition: width 0.3s; }
+
+        .sub-customer-bar {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 14px;
+            padding: 10px 16px;
+            font-size: 0.88rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        .sub-customer-bar .cust-item { display: inline-flex; align-items: center; gap: 6px; }
+
+        /* 3 Shifts Row */
+        .sub-shifts-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+        .shift-mini-card {
+            background: #FFFFFF;
+            border: 1.5px solid #E2E8F0;
+            border-radius: 16px;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.22s ease;
+            min-height: 168px;
+        }
+        .shift-mini-card:hover {
+            border-color: #CBD5E1;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+        }
+        .shift-mini-card.is-done {
+            background: #ECFDF5;
+            border-color: #A7F3D0;
+        }
+        .shift-mini-card.is-skipped {
+            background: #F8FAFC;
+            border-color: #E2E8F0;
+            opacity: 0.65;
+        }
+        .shift-mini-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .shift-mini-title {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: #0F172A;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .shift-mini-time {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #64748B;
+            background: #F1F5F9;
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+        .shift-mini-dish {
+            font-size: 0.88rem;
+            font-weight: 750;
+            color: #1E293B;
+            line-height: 1.35;
+            margin-bottom: 4px;
+        }
+        .shift-mini-macro {
+            font-size: 0.76rem;
+            color: #64748B;
+            font-weight: 600;
+        }
+        
+        .btn-shift-done {
+            background: #0F172A;
+            color: #fff;
+            border: none;
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: 0.2s;
+            width: 100%;
+            margin-top: 10px;
+        }
+        .btn-shift-done:hover {
+            background: #10B981;
+            transform: translateY(-1px);
+        }
+        .shift-done-badge {
+            background: #D1FAE5;
+            color: #065F46;
+            border: 1px solid #A7F3D0;
+            padding: 9px 12px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+            margin-top: 10px;
+        }
+        .shift-skipped-badge {
+            background: #F1F5F9;
+            color: #64748B;
+            border: 1px solid #E2E8F0;
+            padding: 9px 12px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        /* Modal Chi Tiết Gói Ăn (Shipper View) */
+        .modal-card-detail {
+            background: #fff;
+            border-radius: 22px;
+            width: 100%;
+            max-width: 860px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 60px rgba(15, 23, 42, 0.25);
+            position: relative;
+            animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow: hidden;
+        }
+        .modal-detail-body {
+            padding: 1.5rem 1.8rem;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            display: flex;
+            flex-direction: column;
+            gap: 1.4rem;
+        }
+        .modal-contract-box {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 16px;
+            padding: 1.25rem 1.5rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.4rem;
+        }
+        .contract-group h5 {
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #64748B;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .contract-row {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            font-size: 0.88rem;
+            margin-bottom: 6px;
+            color: #334155;
+            line-height: 1.4;
+        }
+        .contract-row strong { color: #0F172A; }
+        .sub-timeline-card {
+            background: #fff;
+            border: 1px solid #E2E8F0;
+            border-radius: 14px;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+        }
+        .sub-timeline-card.is-today {
+            border: 1.5px solid #10B981;
+            background: #FAFDFB;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.1);
+        }
+
+        /* ========================================================
+           TAB 3: MAP (BẢN ĐỒ TUYẾN ĐƯỜNG ĐÀ NẴNG)
+           ======================================================== */
+        .map-layout-container {
+            display: flex;
+            gap: 1.5rem;
+            height: calc(100vh - 180px);
+            min-height: 620px;
+        }
+        .map-sidebar-panel {
+            width: 35%;
+            min-width: 360px;
+            background: #fff;
+            border-radius: 20px;
+            border: 1px solid var(--card-border);
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.03);
+            overflow: hidden;
+        }
+        .map-panel-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #F1F5F9; padding-bottom: 0.8rem; }
+        .btn-refresh-sm { background: #F1F5F9; border: 1px solid #E2E8F0; width: 34px; height: 34px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+        .btn-refresh-sm:hover { background: #E2E8F0; }
+
+        .map-hub-card {
+            background: #ECFDF5;
+            border: 1.5px solid #A7F3D0;
+            border-radius: 14px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .hub-icon { width: 36px; height: 36px; border-radius: 10px; background: #10B981; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+        .hub-info { flex: 1; }
+        .hub-info strong { font-size: 0.92rem; color: #065F46; display: block; }
+        .hub-info p { font-size: 0.8rem; color: #047857; margin: 1px 0 3px; }
+        .hub-tag { font-size: 0.72rem; font-weight: 700; background: #fff; color: #059669; padding: 2px 7px; border-radius: 4px; display: inline-block; }
+        .btn-hub-focus { background: #fff; border: 1px solid #A7F3D0; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; font-size: 1rem; }
+
+        .map-stops-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-right: 4px;
+            scrollbar-width: thin;
+        }
+        .map-stop-item {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 14px;
+            padding: 12px 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .map-stop-item:hover, .map-stop-item.selected {
+            background: #fff;
+            border-color: #0F172A;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+            transform: translateX(3px);
+        }
+        .map-stop-item.selected { border-left: 4px solid var(--primary); }
+
+        .map-canvas-panel {
+            flex: 1;
+            background: #fff;
+            border-radius: 20px;
+            border: 1px solid var(--card-border);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.03);
+        }
+        #delivery-leaflet-map { width: 100%; height: 100%; min-height: 580px; z-index: 10; }
+        
+        .map-floating-toolbar {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 999;
+            display: flex;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            padding: 6px;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
+            border: 1px solid #E2E8F0;
+        }
+        .map-tool-btn {
+            background: #fff;
+            border: 1px solid #CBD5E1;
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #0F172A;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .map-tool-btn:hover { background: #0F172A; color: #fff; border-color: #0F172A; }
+
+        /* ========================================================
+           TAB 4: WALLET & EARNINGS
+           ======================================================== */
+        .wallet-container { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 1.8rem; }
+        
+        /* 3 Bento Financial Cards */
+        .wallet-bento-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .wallet-bento-card {
+            background: #fff;
+            border: 1px solid var(--card-border);
+            border-radius: 22px;
+            padding: 1.8rem;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.03);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            transition: all 0.25s ease;
+        }
+        .wallet-bento-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+        }
+        .wallet-bento-card.card-wallet {
+            background: linear-gradient(145deg, #0F172A 0%, #1E293B 100%);
+            color: #fff;
+            border-color: #334155;
+            box-shadow: 0 10px 35px rgba(15, 23, 42, 0.12);
+        }
+        .wallet-bento-card.card-cod {
+            background: #FFF5F5;
+            border-color: #FECDD3;
+        }
+        .wallet-bento-card.card-bonus {
+            background: #F8FAFC;
+            border-color: #E2E8F0;
+        }
+
+        .card-bento-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .bento-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            flex-shrink: 0;
+        }
+        .card-wallet .bento-icon { background: rgba(16, 185, 129, 0.2); color: #10B981; }
+        .card-cod .bento-icon { background: #FFE4E6; color: #E11D48; }
+        .card-bonus .bento-icon { background: #FEF3C7; color: #D97706; }
+        
+        .bento-label {
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+        .card-wallet .bento-label { color: #94A3B8; }
+        .card-cod .bento-label { color: #E11D48; }
+        .card-bonus .bento-label { color: #D97706; }
+
+        .bento-value {
+            font-size: 2.2rem;
+            font-weight: 900;
+            line-height: 1.2;
+            margin-bottom: 6px;
+            letter-spacing: -0.5px;
+        }
+        .card-wallet .bento-value { color: #10B981; }
+        .card-cod .bento-value { color: #E11D48; }
+        .card-bonus .bento-value { color: #0F172A; font-size: 1.4rem; }
+
+        .bento-desc {
+            font-size: 0.84rem;
+            line-height: 1.45;
+            margin-bottom: 18px;
+        }
+        .card-wallet .bento-desc { color: #94A3B8; }
+        .card-cod .bento-desc { color: #64748B; }
+        .card-bonus .bento-desc { color: #64748B; }
+
+        .btn-wallet-action {
+            padding: 13px 18px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 0.92rem;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            width: 100%;
+            text-align: center;
+        }
+        .btn-withdraw-action {
+            background: linear-gradient(135deg, #10B981, #059669);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+        }
+        .btn-withdraw-action:hover {
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+            transform: translateY(-2px);
+        }
+        .btn-cod-action {
+            background: #E11D48;
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(225, 29, 72, 0.25);
+        }
+        .btn-cod-action:hover {
+            background: #BE123C;
+            transform: translateY(-2px);
+        }
+
+        /* Progress Bar for Bonus */
+        .bonus-progress-wrap {
+            background: #E2E8F0;
+            border-radius: 999px;
+            height: 14px;
+            overflow: hidden;
+            margin: 12px 0 8px;
+            position: relative;
+        }
+        .bonus-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #F59E0B, #10B981);
+            border-radius: 999px;
+            transition: width 0.4s ease;
+        }
+        .bonus-progress-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #475569;
+        }
+        .bonus-reward-chip {
+            background: #ECFDF5;
+            color: #059669;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+        }
+
+        .wallet-history-card { background: #fff; border-radius: 20px; border: 1px solid var(--card-border); padding: 1.8rem; box-shadow: 0 4px 18px rgba(15, 23, 42, 0.03); }
+        .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+        .history-header h3 { font-size: 1.25rem; font-weight: 900; color: #0F172A; }
+        .history-badge { background: #F1F5F9; color: #475569; font-size: 0.8rem; font-weight: 700; padding: 4px 10px; border-radius: 8px; }
+
+        .wallet-table { width: 100%; border-collapse: collapse; text-align: left; }
+        .wallet-table th { background: #F8FAFC; color: #64748B; font-size: 0.82rem; font-weight: 800; text-transform: uppercase; padding: 12px 14px; border-bottom: 1px solid #E2E8F0; }
+        .wallet-table td { padding: 14px; border-bottom: 1px solid #F1F5F9; font-size: 0.9rem; color: #334155; }
+        .wallet-table tr:hover td { background: #FAFDFB; }
+
+        /* ========================================================
+           TAB 5: SETTINGS & VEHICLE
+           ======================================================== */
+        .settings-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.6rem;
+            max-width: 950px;
+            margin: 0 auto;
+        }
+        .settings-section-card {
+            background: #fff;
+            border-radius: 20px;
+            border: 1px solid var(--card-border);
+            padding: 2rem;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.03);
+        }
+        .settings-section-title {
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: #0F172A;
+            margin-bottom: 1.4rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 0.8rem;
+            border-bottom: 1px solid #F1F5F9;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.2rem;
+        }
+        .verified-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #ECFDF5;
+            color: #059669;
+            border: 1px solid #A7F3D0;
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 700;
+        }
+
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group label { display: block; font-weight: 700; color: #334155; margin-bottom: 0.6rem; font-size: 0.92rem; }
+        .form-control { width: 100%; padding: 1rem 1.25rem; border: 1.5px solid #CBD5E1; border-radius: 12px; font-size: 0.96rem; font-family: inherit; transition: 0.2s; background: #F8FAFC; }
+        .form-control:focus { outline: none; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12); }
+        .btn-submit { background: #0F172A; color: #fff; border: none; padding: 1.1rem 2rem; border-radius: 12px; font-size: 1rem; font-weight: 800; cursor: pointer; transition: 0.2s; width: 100%; margin-top: 0.5rem; }
+        .btn-submit:hover { background: #1E293B; }
+
+        /* Modal Báo Sự Cố */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 99999; padding: 1rem; animation: fadeIn 0.2s ease-out; }
+        .modal-card { background: #fff; border-radius: 20px; width: 100%; max-width: 480px; padding: 1.8rem; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2); position: relative; animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid #E2E8F0; }
+        .modal-header h3 { font-size: 1.2rem; font-weight: 800; color: #0F172A; }
+        .modal-close { background: none; border: none; font-size: 1.5rem; color: #94A3B8; cursor: pointer; line-height: 1; }
+        .modal-close:hover { color: #0F172A; }
+
+        @media (max-width: 1024px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .orders-grid { grid-template-columns: 1fr; }
+            .map-layout-container { flex-direction: column; height: auto; }
+            .map-sidebar-panel { width: 100%; height: 380px; }
+            .map-canvas-panel { width: 100%; height: 480px; }
+            .shift-kpi-grid { grid-template-columns: 1fr; }
+            .wallet-stats-row { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; padding: 1.2rem; }
+            .topbar { padding: 1rem; }
+            .content { padding: 1.2rem; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .wallet-stats-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Left Navigation (SPA Menu - 5 Tabs) -->
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            NutriBite
+            <span>Delivery Partner</span>
+        </div>
+        <ul class="nav-links">
+            <li><a class="tab-link active" data-tab="orders">📦 Đơn Hàng Hôm Nay</a></li>
+            <li><a class="tab-link" data-tab="subscriptions">📅 Lịch Giao Gói Ăn</a></li>
+            <li><a class="tab-link" data-tab="map">🗺️ Bản Đồ Tuyến Đường</a></li>
+            <li><a class="tab-link" data-tab="wallet">💰 Thu Nhập & Ví Tài Xế</a></li>
+            <li><a class="tab-link" data-tab="settings">⚙️ Hồ Sơ & Phương Tiện</a></li>
+        </ul>
+        
+        <div class="driver-card">
+            <img src="https://ui-avatars.com/api/?name=Driver&background=10B981&color=fff&bold=true" id="sidebar-avatar" alt="Driver">
+            <h4 id="sidebar-name">Đang tải...</h4>
+            <p class="driver-role">Đối tác Giao hàng NutriBite</p>
+            <p class="driver-plate">Biển số: <strong>43-C1 882.19</strong></p>
+            <button class="logout-btn" onclick="logoutStaff()">🚪 Đăng xuất</button>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+        <div class="topbar">
+            <div class="topbar-left">
+                <h1 id="page-title">Quản Lý Giao Hàng</h1>
+                <p id="page-subtitle">Điều phối & cập nhật lộ trình giao món ăn dinh dưỡng</p>
+            </div>
+            <!-- Online / Offline toggle badge -->
+            <button id="shipper-status-btn" class="status-toggle-btn status-online" onclick="toggleShipperOnlineStatus()" title="Bấm để chuyển trạng thái">
+                <span class="status-pulse-dot"></span>
+                <span id="shipper-status-text">🟢 Sẵn sàng nhận đơn (Online)</span>
+            </button>
+        </div>
+
+        <div class="content">
+            <!-- Stats Dashboard (Real-time 4 Bento Cards) -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" style="color:#F59E0B; background:rgba(245,158,11,0.12);">📦</div>
+                    <div class="stat-info">
+                        <h4>Đơn Chờ Nhận / Lấy</h4>
+                        <div class="value" id="stat-pending">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="color:#0284C7; background:rgba(2,132,199,0.12);">🛵</div>
+                    <div class="stat-info">
+                        <h4>Đơn Đang Giao</h4>
+                        <div class="value" id="stat-delivering">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="color:#10B981; background:rgba(16,185,129,0.12);">✅</div>
+                    <div class="stat-info">
+                        <h4>Đã Giao Hôm Nay</h4>
+                        <div class="value" id="stat-completed">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="color:#059669; background:rgba(5,150,105,0.12);">💰</div>
+                    <div class="stat-info">
+                        <h4>Thu Nhập Hôm Nay</h4>
+                        <div class="value" id="stat-earnings" style="color:#059669;">+0 đ</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==========================================
+                 TAB 1: ĐƠN HÀNG HÔM NAY (ORDERS)
+                 ========================================== -->
+            <div id="tab-orders" class="tab-content active">
+                <div class="orders-header">
+                    <h2>Danh sách đơn cần giao</h2>
+                    <button class="btn-refresh" onclick="loadDeliverySchedules()">🔄 Làm mới dữ liệu</button>
+                </div>
+
+                <!-- Status Filter Tabs -->
+                <div class="filter-tabs-bar" id="filter-tabs-bar">
+                    <button class="filter-tab active" data-filter="all">Tất cả đơn <span class="tab-badge" id="count-all">0</span></button>
+                    <button class="filter-tab" data-filter="pending">⚡ Đơn mới chờ nhận <span class="tab-badge" id="count-pending">0</span></button>
+                    <button class="filter-tab" data-filter="cooking">🍳 Bếp đang nấu / Chờ lấy <span class="tab-badge" id="count-cooking">0</span></button>
+                    <button class="filter-tab" data-filter="delivering">🛵 Đang đi giao <span class="tab-badge" id="count-delivering">0</span></button>
+                    <button class="filter-tab" data-filter="completed">✅ Đã hoàn tất <span class="tab-badge" id="count-completed">0</span></button>
+                </div>
+
+                <!-- Orders Grid -->
+                <div class="orders-grid" id="orders-container">
+                    <div style="grid-column: 1/-1; text-align:center; padding: 4rem; background:#fff; border-radius:20px; border:1px solid #E2E8F0; color:#888;">
+                        <h3 style="font-size:1.4rem; margin-bottom:0.8rem; color:#0F172A;">Đang tải danh sách đơn...</h3>
+                        <p>Vui lòng chờ trong giây lát.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==========================================
+                 TAB 2: LỊCH GIAO GÓI ĂN (SUBSCRIPTIONS)
+                 ========================================== -->
+            <div id="tab-subscriptions" class="tab-content">
+                <!-- Top Shift Summary Banner -->
+                <div class="sub-header-banner">
+                    <div class="sub-header-info">
+                        <h2>Lịch Giao Gói Ăn Định Kỳ Theo Ca</h2>
+                        <p>Lộ trình giao suất ăn dinh dưỡng đặt trước (7 ngày / 14 ngày / 30 ngày) trên địa bàn Đà Nẵng</p>
+                    </div>
+                    <div class="sub-date-picker">
+                        <span style="font-size:0.88rem; font-weight:700; color:#CBD5E1;">Chọn ngày giao:</span>
+                        <select id="sub-date-select" class="sub-select" onchange="renderSubscriptions()">
+                            <option value="today">Hôm nay (Thứ Sáu, 06/11)</option>
+                            <option value="tomorrow">Ngày mai (Thứ Bảy, 07/11)</option>
+                            <option value="dayafter">Chủ Nhật (08/11)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Shift KPI Bento Cards -->
+                <div class="shift-kpi-grid">
+                    <div class="shift-card shift-morning" onclick="setShiftFilter('morning')">
+                        <div class="shift-icon">🌅</div>
+                        <div class="shift-details">
+                            <span class="shift-time">06:30 - 08:30</span>
+                            <h4 class="shift-name">Ca Sáng</h4>
+                            <div class="shift-count" id="count-morning-shift">0 suất</div>
+                        </div>
+                        <span class="shift-status-pill status-morning">Năng Lượng Khởi Đầu</span>
+                    </div>
+                    <div class="shift-card shift-lunch active" onclick="setShiftFilter('lunch')">
+                        <div class="shift-icon">☀️</div>
+                        <div class="shift-details">
+                            <span class="shift-time">11:00 - 13:00</span>
+                            <h4 class="shift-name">Ca Trưa</h4>
+                            <div class="shift-count" id="count-lunch-shift">0 suất</div>
+                        </div>
+                        <span class="shift-status-pill status-lunch">Giờ Cao Điểm</span>
+                    </div>
+                    <div class="shift-card shift-dinner" onclick="setShiftFilter('dinner')">
+                        <div class="shift-icon">🌙</div>
+                        <div class="shift-details">
+                            <span class="shift-time">17:30 - 19:30</span>
+                            <h4 class="shift-name">Ca Tối</h4>
+                            <div class="shift-count" id="count-dinner-shift">0 suất</div>
+                        </div>
+                        <span class="shift-status-pill status-dinner">Low-Carb Dưỡng Thể</span>
+                    </div>
+                </div>
+
+                <!-- KHU VỰC 1: GÓI ĂN MỚI CHỜ SHIPPER NHẬN PHỤ TRÁCH -->
+                <div class="sub-section-container">
+                    <div class="sub-section-header">
+                        <h3>
+                            <span>🔔</span> Gói Ăn Mới Chờ Shipper Nhận Phụ Trách
+                        </h3>
+                        <span class="sub-badge-count badge-pending" id="badge-pending-subs">0 gói mới</span>
+                    </div>
+                    <div id="pending-subscriptions-container">
+                        <div style="text-align:center; padding:3rem; background:#fff; border-radius:18px; border:1px solid #E2E8F0; color:#94A3B8;">
+                            Đang tải gói ăn mới...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KHU VỰC 2: GÓI ĂN ĐANG PHỤ TRÁCH & CA GIAO HÔM NAY -->
+                <div class="sub-section-container">
+                    <div class="sub-section-header">
+                        <h3>
+                            <span>📅</span> Gói Ăn Đang Phụ Trách & Ca Giao Hôm Nay
+                        </h3>
+                        <span class="sub-badge-count badge-active" id="badge-active-subs">0 gói đang phụ trách</span>
+                    </div>
+                    <div id="active-subscriptions-container">
+                        <div style="text-align:center; padding:3rem; background:#fff; border-radius:18px; border:1px solid #E2E8F0; color:#94A3B8;">
+                            Đang tải lộ trình các ca hôm nay...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==========================================
+                 TAB 3: BẢN ĐỒ TUYẾN ĐƯỜNG (LEAFLET.JS MAP)
+                 ========================================== -->
+            <div id="tab-map" class="tab-content">
+                <div class="map-layout-container">
+                    <!-- Cột Trái (35%): Danh Sách Điểm Giao Hàng -->
+                    <div class="map-sidebar-panel">
+                        <div class="map-panel-header">
+                            <div>
+                                <h3 style="font-size:1.15rem; font-weight:800; color:#0F172A;">Điểm Giao Hôm Nay</h3>
+                                <p style="font-size:0.8rem; color:#64748B; margin-top:2px;">Bấm chọn đơn để vẽ lộ trình & zoom</p>
+                            </div>
+                            <button class="btn-refresh-sm" onclick="renderMapStops()" title="Làm mới điểm giao">🔄</button>
+                        </div>
+                        
+                        <div class="map-hub-card">
+                            <div class="hub-icon">🍳</div>
+                            <div class="hub-info">
+                                <strong>Trạm Bếp NutriBite Central</strong>
+                                <p>36 Bạch Đằng, Hải Châu, Đà Nẵng</p>
+                                <span class="hub-tag">🟢 Điểm xuất phát & lấy món</span>
+                            </div>
+                            <button class="btn-hub-focus" onclick="focusKitchenOnMap()" title="Về trung tâm Bếp">🎯</button>
+                        </div>
+
+                        <!-- Danh sách cuộn các điểm giao khách -->
+                        <div class="map-stops-list" id="map-stops-list">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Cột Phải (65%): Leaflet Interactive Map -->
+                    <div class="map-canvas-panel">
+                        <div class="map-floating-toolbar">
+                            <button class="map-tool-btn" onclick="focusKitchenOnMap()">🎯 Về Bếp Central</button>
+                            <button class="map-tool-btn" onclick="fitAllMapStops()">🛣️ Xem Toàn Tuyến</button>
+                        </div>
+                        <div id="delivery-leaflet-map"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ==========================================
+                 TAB 4: THU NHẬP & VÍ TÀI XẾ (WALLET)
+                 ========================================== -->
+            <div id="tab-wallet" class="tab-content">
+                <div class="wallet-container">
+                    <!-- 3 Bento Financial Cards -->
+                    <div class="wallet-bento-grid">
+                        <!-- Card 1: Số dư ví thu nhập có thể rút -->
+                        <div class="wallet-bento-card card-wallet">
+                            <div>
+                                <div class="card-bento-header">
+                                    <div class="bento-icon">💰</div>
+                                    <span class="bento-label">SỐ DƯ VÍ THU NHẬP (CÓ THỂ RÚT)</span>
+                                </div>
+                                <div class="bento-value" id="wallet-withdrawable-balance">4.250.000 đ</div>
+                                <p class="bento-desc" id="wallet-withdrawable-desc">Bao gồm thu nhập cuốc xe hoàn tất + Thưởng hiệu suất đạt KPI</p>
+                            </div>
+                            <button class="btn-wallet-action btn-withdraw-action" onclick="openWithdrawModal()">
+                                🏦 Rút tiền về Ngân hàng
+                            </button>
+                        </div>
+
+                        <!-- Card 2: Tiền mặt đang giữ (COD cần nộp về Bếp) -->
+                        <div class="wallet-bento-card card-cod">
+                            <div>
+                                <div class="card-bento-header">
+                                    <div class="bento-icon">💵</div>
+                                    <span class="bento-label">TIỀN MẶT ĐANG GIỮ (COD CẦN NỘP BẾP)</span>
+                                </div>
+                                <div class="bento-value" id="wallet-cod-cash">0 đ</div>
+                                <p class="bento-desc" id="wallet-cod-desc">Tổng tiền mặt đã thu từ các đơn COD trong ca hôm nay</p>
+                            </div>
+                            <button class="btn-wallet-action btn-cod-action" onclick="openCodModal()">
+                                💳 Đối soát / Nộp tiền COD
+                            </button>
+                        </div>
+
+                        <!-- Card 3: Thưởng hiệu suất ngày -->
+                        <div class="wallet-bento-card card-bonus">
+                            <div>
+                                <div class="card-bento-header">
+                                    <div class="bento-icon">🎯</div>
+                                    <span class="bento-label">THƯỞNG HIỆU SUẤT TRONG NGÀY</span>
+                                </div>
+                                <div class="bento-value" id="wallet-bonus-title">Hoàn thành 0/10 đơn</div>
+                                <p class="bento-desc" id="wallet-bonus-desc">Hoàn thành 10 đơn hôm nay để nhận thêm thưởng <strong>+50.000đ</strong></p>
+                                
+                                <div class="bonus-progress-wrap">
+                                    <div class="bonus-progress-fill" id="bonus-progress-fill" style="width: 0%;"></div>
+                                </div>
+                                <div class="bonus-progress-meta">
+                                    <span id="bonus-progress-text">Tiến độ: 0/10 đơn (0%)</span>
+                                    <span class="bonus-reward-chip">+50.000 đ thưởng</span>
+                                </div>
+                            </div>
+                            <div style="font-size:0.78rem; color:#64748B; text-align:center; margin-top:14px; font-weight:600;">
+                                ⏱️ Chu kỳ tính thưởng: 06:00 - 22:00 hàng ngày
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bảng Lịch Sử Giao Dịch & Đối Soát Đơn -->
+                    <div class="wallet-history-card">
+                        <div class="history-header">
+                            <div>
+                                <h3>Lịch Sử Giao Dịch & Đối Soát Cuốc Xe</h3>
+                                <p style="font-size:0.85rem; color:#64748B; margin-top:2px;">Chi tiết từng cuốc xe đã giao thành công và tiền công cộng ví</p>
+                            </div>
+                            <div style="display:flex; gap:8px;">
+                                <button class="filter-tab active" style="padding:6px 14px; font-size:0.82rem;" id="wallet-filter-all" onclick="filterWalletHistory('all')">Tất cả cuốc xe</button>
+                                <button class="filter-tab" style="padding:6px 14px; font-size:0.82rem;" id="wallet-filter-cod" onclick="filterWalletHistory('cod')">💵 Đơn COD</button>
+                                <button class="filter-tab" style="padding:6px 14px; font-size:0.82rem;" id="wallet-filter-paid" onclick="filterWalletHistory('paid')">✓ Đơn QR</button>
+                            </div>
+                        </div>
+                        <div style="overflow-x:auto;">
+                            <table class="wallet-table">
+                                <thead>
+                                    <tr>
+                                        <th>Mã Đơn</th>
+                                        <th>Thời Gian</th>
+                                        <th>Khách Hàng & Điểm Giao</th>
+                                        <th>Tiền Thu Hộ (COD)</th>
+                                        <th>Tiền Công Cuốc Xe</th>
+                                        <th>Trạng Thái Ví</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="wallet-history-tbody">
+                                    <!-- Rendered dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==========================================
+                 TAB 5: HỒ SƠ & PHƯƠNG TIỆN (SETTINGS)
+                 ========================================== -->
+            <div id="tab-settings" class="tab-content">
+                <div class="settings-grid">
+                    <form id="driverSettingsForm" onsubmit="saveDriverSettings(event)">
+                        <!-- Section 1: Thông tin cá nhân đối tác -->
+                        <div class="settings-section-card">
+                            <div class="settings-section-title">
+                                <span>👤 Thông Tin Cá Nhân Đối Tác</span>
+                                <span class="verified-badge">
+                                    <span>✓</span> Đã Xác Thực Danh Tính
+                                </span>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Họ và Tên Tài Xế *</label>
+                                    <input type="text" id="s_fullname" class="form-control" required placeholder="Nhập họ và tên...">
+                                </div>
+                                <div class="form-group">
+                                    <label>Mã Nhân Viên / Đối Tác</label>
+                                    <input type="text" id="s_code" class="form-control" value="DRV-8821 (Hạng: Chuyên nghiệp)" disabled style="background:#F1F5F9; color:#475569; font-weight:700;">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Số Điện Thoại Liên Lạc *</label>
+                                    <input type="text" id="s_phone" class="form-control" required placeholder="Nhập số điện thoại...">
+                                </div>
+                                <div class="form-group">
+                                    <label>Email Tài Khoản</label>
+                                    <input type="email" id="s_email" class="form-control" disabled style="background:#F1F5F9; color:#64748B;">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Khu Vực Giao Nhận Phụ Trách</label>
+                                <select id="s_area" class="form-control">
+                                    <option value="Hải Châu - Thanh Khê - Sơn Trà, TP. Đà Nẵng">Hải Châu - Thanh Khê - Sơn Trà, TP. Đà Nẵng (Ưu tiên)</option>
+                                    <option value="Hải Châu - Cẩm Lệ, TP. Đà Nẵng">Hải Châu - Cẩm Lệ, TP. Đà Nẵng</option>
+                                    <option value="Sơn Trà - Ngũ Hành Sơn, TP. Đà Nẵng">Sơn Trà - Ngũ Hành Sơn, TP. Đà Nẵng</option>
+                                    <option value="Toàn TP. Đà Nẵng">Toàn TP. Đà Nẵng (Đơn liên quận)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Section 2: Thông tin phương tiện & Trang bị -->
+                        <div class="settings-section-card" style="margin-top:1.5rem;">
+                            <div class="settings-section-title">
+                                <span>🛵 Phương Tiện & Trang Thiết Bị NutriBite</span>
+                                <span class="verified-badge">
+                                    <span>✓</span> Đạt Chuẩn 100%
+                                </span>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Loại Phương Tiện</label>
+                                    <input type="text" id="v_type" class="form-control" value="Honda AirBlade 125cc" required placeholder="VD: Honda AirBlade, Wave Alpha...">
+                                </div>
+                                <div class="form-group">
+                                    <label>Biển Số Xe *</label>
+                                    <input type="text" id="v_plate" class="form-control" value="43-C1 882.19" required placeholder="VD: 43-C1 882.19">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Màu Sắc Xe</label>
+                                <input type="text" id="v_color" class="form-control" value="Đen Nhám" placeholder="VD: Đen nhám, Đỏ đen...">
+                            </div>
+
+                            <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:14px; padding:1.2rem; margin-top:1rem;">
+                                <h4 style="font-size:0.92rem; font-weight:800; color:#0F172A; margin-bottom:10px;">📋 Trạng Thái Kiểm Định & Tiêu Chuẩn Giao Nhận</h4>
+                                <div style="display:flex; flex-direction:column; gap:8px;">
+                                    <div style="display:flex; align-items:center; gap:8px; font-size:0.86rem; color:#334155;">
+                                        <span style="color:#10B981; font-weight:900;">✓</span>
+                                        <span>Bảo hiểm TNDS bắt buộc xe máy: <strong style="color:#0F172A;">Còn hạn đến 12/2027</strong></span>
+                                    </div>
+                                    <div style="display:flex; align-items:center; gap:8px; font-size:0.86rem; color:#334155;">
+                                        <span style="color:#10B981; font-weight:900;">✓</span>
+                                        <span>Thùng giữ nhiệt NutriBite Pro (45L): <strong style="color:#0F172A;">Đạt chuẩn giữ nhiệt 3 giờ</strong></span>
+                                    </div>
+                                    <div style="display:flex; align-items:center; gap:8px; font-size:0.86rem; color:#334155;">
+                                        <span style="color:#10B981; font-weight:900;">✓</span>
+                                        <span>Đồng phục chuyên nghiệp: <strong style="color:#0F172A;">Áo khoác + Nón bảo hiểm NutriBite đạt chuẩn</strong></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section 3: Tài khoản ngân hàng nhận lương / rút ví -->
+                        <div class="settings-section-card" style="margin-top:1.5rem;">
+                            <div class="settings-section-title">
+                                <span>🏦 Tài Khoản Ngân Hàng Nhận Lương & Rút Ví</span>
+                                <span style="font-size:0.82rem; color:#64748B; font-weight:600;">Liên kết chính thức</span>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Ngân Hàng Thụ Hưởng *</label>
+                                    <select id="b_bank" class="form-control">
+                                        <option value="MB Bank - Ngân hàng TMCP Quân Đội">MB Bank - Ngân hàng TMCP Quân Đội</option>
+                                        <option value="Vietcombank - Ngân hàng Ngoại Thương">Vietcombank - Ngân hàng Ngoại Thương</option>
+                                        <option value="Techcombank - Ngân hàng Kỹ Thương">Techcombank - Ngân hàng Kỹ Thương</option>
+                                        <option value="ACB - Ngân hàng Á Châu">ACB - Ngân hàng Á Châu</option>
+                                        <option value="BIDV - Ngân hàng Đầu Tư & Phát Triển">BIDV - Ngân hàng Đầu Tư & Phát Triển</option>
+                                        <option value="TPBank - Ngân hàng Tiên Phong">TPBank - Ngân hàng Tiên Phong</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Số Tài Khoản Ngân Hàng *</label>
+                                    <input type="text" id="b_account" class="form-control" value="090588219999" required placeholder="Nhập số tài khoản...">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Họ và Tên Chủ Tài Khoản *</label>
+                                    <input type="text" id="b_holder" class="form-control" value="NGUYEN VAN GIAO" required style="text-transform:uppercase;" placeholder="VD: NGUYEN VAN A">
+                                </div>
+                                <div class="form-group">
+                                    <label>Chi Nhánh Mở Tài Khoản</label>
+                                    <input type="text" id="b_branch" class="form-control" value="Chi nhánh Đà Nẵng" placeholder="VD: Chi nhánh Đà Nẵng">
+                                </div>
+                            </div>
+                            
+                            <div style="background:#ECFDF5; border:1px solid #A7F3D0; padding:12px 14px; border-radius:12px; font-size:0.84rem; color:#065F46; line-height:1.4;">
+                                💡 Thu nhập cuốc xe và tiền thưởng tuần sẽ được giải ngân trực tiếp vào số tài khoản này khi bạn bấm "Rút tiền về Ngân hàng" hoặc vào kỳ quyết toán định kỳ ngày 15 và 30 hàng tháng.
+                            </div>
+
+                            <button type="submit" class="btn-submit" style="background:#10B981; margin-top:1.5rem;">
+                                💾 Lưu Thay Đổi Hồ Sơ & Phương Tiện
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Section 4: Bảo mật & Đổi mật khẩu -->
+                    <div class="settings-section-card">
+                        <div class="settings-section-title">
+                            <span>🔐 Bảo Mật & Đổi Mật Khẩu</span>
+                        </div>
+                        <form id="passwordForm">
+                            <div class="form-group">
+                                <label>Mật Khẩu Mới</label>
+                                <input type="password" id="p_pass" class="form-control" placeholder="Nhập mật khẩu mới từ 6 ký tự..." required>
+                            </div>
+                            <button type="submit" class="btn-submit" style="background:#0F172A;">
+                                Cập Nhật Mật Khẩu Tài Khoản
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Báo Sự Cố Giao Hàng -->
+    <div id="issue-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>⚠️ Báo Cáo Sự Cố Giao Hàng</h3>
+                <button class="modal-close" onclick="closeIssueModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size:0.92rem; color:#475569; margin-bottom:14px;">
+                    Đơn hàng: <strong id="issue-order-code" style="color:#0F172A;">#DH00000</strong>
+                </p>
+                <label style="display:block; font-weight:700; font-size:0.88rem; color:#334155; margin-bottom:6px;">Chọn nguyên nhân sự cố:</label>
+                <select id="issue-reason-select" class="form-control" style="margin-bottom:14px;" onchange="handleIssueReasonChange()">
+                    <option value="Khách không nghe máy (đã gọi 3 lần)">Khách không nghe máy (đã gọi 3 lần)</option>
+                    <option value="Khách hẹn giao lại vào khung giờ khác">Khách hẹn giao lại vào khung giờ khác</option>
+                    <option value="Khách từ chối nhận món / Yêu cầu hủy">Khách từ chối nhận món / Yêu cầu hủy</option>
+                    <option value="Sai địa chỉ / Không tìm thấy số nhà">Sai địa chỉ / Không tìm thấy số nhà</option>
+                    <option value="Sự cố xe cộ / Thời tiết mưa bão">Sự cố xe cộ / Thời tiết mưa bão</option>
+                    <option value="Khác">Lý do khác...</option>
+                </select>
+                <div id="issue-other-wrap" style="display:none; margin-bottom:14px;">
+                    <input type="text" id="issue-reason-other" class="form-control" placeholder="Nhập chi tiết sự cố gặp phải...">
+                </div>
+                <div style="background:#FFFBEB; border:1px solid #FDE68A; padding:12px 14px; border-radius:12px; font-size:0.84rem; color:#92400E; line-height:1.4;">
+                    💡 Hệ thống sẽ tự động cập nhật trạng thái đơn và đồng bộ ngay lập tức tới bộ phận Quản lý & Bếp để hỗ trợ khách hàng.
+                </div>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+                <button class="btn-refresh" style="background:#E2E8F0; color:#475569;" onclick="closeIssueModal()">Đóng</button>
+                <button class="btn-refresh" style="background:#DC2626; color:#fff;" onclick="submitDeliveryIssue()">Xác Nhận Báo Cáo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Rút Tiền Về Ngân Hàng -->
+    <div id="withdraw-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>🏦 Rút Tiền Về Tài Khoản Ngân Hàng</h3>
+                <button class="modal-close" onclick="closeWithdrawModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="background:#F8FAFC; border:1px solid #E2E8F0; padding:14px; border-radius:14px; margin-bottom:14px;">
+                    <span style="font-size:0.8rem; font-weight:700; color:#64748B; text-transform:uppercase;">Số dư có thể rút ngay:</span>
+                    <div style="font-size:1.8rem; font-weight:900; color:#10B981; margin:2px 0 6px;" id="modal-withdraw-balance">4.250.000 đ</div>
+                    <div style="font-size:0.84rem; color:#475569; display:flex; align-items:center; gap:6px;">
+                        <span>Tài khoản nhận:</span>
+                        <strong id="modal-bank-info">MB Bank • 090588219999 • NGUYEN VAN GIAO</strong>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Nhập số tiền muốn rút (VNĐ) *</label>
+                    <input type="number" id="withdraw-amount-input" class="form-control" placeholder="Tối thiểu 50.000 đ" min="50000" step="10000">
+                </div>
+
+                <!-- Quick Amount Chips -->
+                <div style="display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;">
+                    <button type="button" class="btn-quick-chip" style="background:#F1F5F9; color:#0F172A; border:1px solid #CBD5E1;" onclick="setWithdrawAmount(500000)">500.000 đ</button>
+                    <button type="button" class="btn-quick-chip" style="background:#F1F5F9; color:#0F172A; border:1px solid #CBD5E1;" onclick="setWithdrawAmount(1000000)">1.000.000 đ</button>
+                    <button type="button" class="btn-quick-chip" style="background:#F1F5F9; color:#0F172A; border:1px solid #CBD5E1;" onclick="setWithdrawAmount(2000000)">2.000.000 đ</button>
+                    <button type="button" class="btn-quick-chip" style="background:#ECFDF5; color:#059669; border:1px solid #A7F3D0;" onclick="setWithdrawAmount('max')">Toàn bộ số dư</button>
+                </div>
+
+                <div style="background:#ECFDF5; border:1px solid #A7F3D0; padding:12px; border-radius:12px; font-size:0.82rem; color:#065F46; line-height:1.4;">
+                    ⚡ Giao dịch tự động qua hệ thống Napas 247. Tiền sẽ được chuyển thẳng vào tài khoản ngân hàng của bạn trong vòng 15 - 30 phút.
+                </div>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+                <button class="btn-refresh" style="background:#E2E8F0; color:#475569;" onclick="closeWithdrawModal()">Hủy Bỏ</button>
+                <button class="btn-refresh" style="background:#10B981; color:#fff;" onclick="submitWithdrawal()">Xác Nhận Rút Tiền</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Đối Soát & Nộp Tiền COD -->
+    <div id="cod-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-card" style="max-width:520px;">
+            <div class="modal-header">
+                <h3>💳 Đối Soát & Nộp Tiền Mặt COD</h3>
+                <button class="modal-close" onclick="closeCodModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="background:#FFF5F5; border:1px solid #FECDD3; padding:14px; border-radius:14px; margin-bottom:14px; text-align:center;">
+                    <span style="font-size:0.8rem; font-weight:800; color:#E11D48; text-transform:uppercase;">Tổng tiền mặt COD cần nộp về Bếp:</span>
+                    <div style="font-size:2.2rem; font-weight:900; color:#E11D48; margin:4px 0;" id="modal-cod-amount">0 đ</div>
+                    <p style="font-size:0.84rem; color:#64748B;" id="modal-cod-orders-count">Bao gồm 0 đơn hàng thu tiền mặt trong ca hôm nay</p>
+                </div>
+
+                <!-- Tab Switcher for COD payment method -->
+                <div style="display:flex; gap:8px; margin-bottom:14px;">
+                    <button type="button" class="filter-tab active" id="btn-cod-tab-qr" onclick="switchCodMethod('qr')" style="flex:1; justify-content:center;">📲 Quét Mã VietQR Bếp</button>
+                    <button type="button" class="filter-tab" id="btn-cod-tab-cash" onclick="switchCodMethod('cash')" style="flex:1; justify-content:center;">🏪 Nộp Tại Quầy Bếp</button>
+                </div>
+
+                <!-- Method 1: QR Transfer -->
+                <div id="cod-method-qr" style="display:block;">
+                    <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:14px; padding:16px; text-align:center;">
+                        <div style="background:#fff; padding:10px; border-radius:12px; display:inline-block; box-shadow:0 2px 10px rgba(0,0,0,0.06); margin-bottom:10px;">
+                            <img id="cod-qr-image" src="https://api.vietqr.io/image/970422-02363889999-compact.png?amount=0&addInfo=NOP%20COD%20DRV8821&accountName=NUTRIBITE%20CENTRAL" alt="VietQR Nộp COD" style="width:180px; height:180px; object-fit:contain; display:block;">
+                        </div>
+                        <div style="font-size:0.86rem; color:#334155; line-height:1.5;">
+                            <div>Ngân hàng: <strong>MB Bank (Quân Đội)</strong></div>
+                            <div>Số tài khoản: <strong style="color:#0F172A; font-size:1rem;">0236 388 9999</strong></div>
+                            <div>Chủ tài khoản: <strong>NUTRIBITE CENTRAL DA NANG</strong></div>
+                            <div>Nội dung: <strong style="color:#10B981;" id="cod-qr-memo">NOP COD DRV8821</strong></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Method 2: Cash at Counter -->
+                <div id="cod-method-cash" style="display:none;">
+                    <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:14px; padding:16px;">
+                        <h4 style="font-size:0.95rem; font-weight:800; color:#0F172A; margin-bottom:8px;">🏪 Địa Điểm Nộp Tiền Mặt Trực Tiếp:</h4>
+                        <p style="font-size:0.88rem; color:#334155; line-height:1.4; margin-bottom:10px;">
+                            <strong>Quầy Thu Ngân - Trạm Bếp NutriBite Central</strong><br>
+                            36 Bạch Đằng, P. Hải Châu 1, Q. Hải Châu, TP. Đà Nẵng
+                        </p>
+                        <div style="background:#FEF3C7; border:1px solid #FDE68A; padding:10px 12px; border-radius:10px; font-size:0.82rem; color:#92400E;">
+                            ⏱️ Giờ tiếp nhận đối soát: 06:30 - 21:00 hàng ngày. Vui lòng giữ lại biên lai đối soát sau khi bàn giao tiền mặt.
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:18px;">
+                <button class="btn-refresh" style="background:#E2E8F0; color:#475569;" onclick="closeCodModal()">Đóng</button>
+                <button class="btn-refresh" style="background:#10B981; color:#fff;" onclick="submitCodRemittance()">Xác Nhận Đã Nộp Đủ COD</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Xem Chi Tiết Gói Ăn Định Kỳ (Dành Cho Shipper) -->
+    <div id="subscription-detail-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-card-detail">
+            <div class="modal-header" style="padding:1.4rem 1.8rem; margin:0; border-bottom:1px solid #E2E8F0;">
+                <div>
+                    <h3 style="font-size:1.25rem; font-weight:900; color:#0F172A;" id="sub-modal-title">📋 Hợp Đồng & Lộ Trình Giao Gói Ăn</h3>
+                    <p style="font-size:0.84rem; color:#64748B; margin-top:3px;" id="sub-modal-subtitle">Mã gói: #SUB-00028 • Gói Giảm Mỡ Cân Bằng (7 Ngày)</p>
+                </div>
+                <button class="modal-close" onclick="closeSubscriptionDetailModal()">&times;</button>
+            </div>
+            <div class="modal-detail-body" id="sub-modal-body">
+                <!-- Rendered dynamically by openSubscriptionDetailModal -->
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:1.2rem 1.8rem; background:#F8FAFC; border-top:1px solid #E2E8F0;">
+                <div style="display:flex; gap:10px;" id="sub-modal-quick-actions">
+                    <!-- Quick actions: Call, Map -->
+                </div>
+                <button class="btn-refresh" style="background:#0F172A; color:#fff;" onclick="closeSubscriptionDetailModal()">Đóng Cửa Sổ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden toast container for alerts -->
+    <div id="toast-container" style="position:fixed; bottom:24px; right:24px; z-index:99999; display:flex; flex-direction:column; gap:10px;"></div>
+
+    <!-- Leaflet JS CDN -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="../js/app.js?v=2"></script>
+    <script src="js/delivery.js?v=4"></script>
+</body>
+</html>

@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trạm Bếp KDS - NutriBite Kitchen Display System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #10B981;
+            --primary-dark: #059669;
+            --primary-light: #ECFDF5;
+            --accent-orange: #F59E0B;
+            --accent-red: #EF4444;
+            --accent-blue: #0284C7;
+            --accent-purple: #8B5CF6;
+            --bg: #F8FAFC;
+            --text-main: #0F172A;
+            --text-muted: #64748B;
+            --card-border: #E2E8F0;
+            --white: #FFFFFF;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+        body { background: var(--bg); display: flex; min-height: 100vh; overflow-x: hidden; color: var(--text-main); }
+
+        /* Sidebar KDS */
+        .sidebar { width: 270px; background: #0F172A; color: #fff; padding: 1.6rem 1.2rem; display: flex; flex-direction: column; transition: 0.3s; flex-shrink: 0; }
+        .sidebar-brand { font-size: 1.65rem; font-weight: 900; color: var(--primary); margin-bottom: 1.8rem; text-align: center; letter-spacing: -0.5px; }
+        .sidebar-brand span { color: #94A3B8; font-size: 0.74rem; display: block; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-top: 4px; }
+        
+        .nav-links { list-style: none; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+        .nav-links a { display: flex; align-items: center; gap: 11px; padding: 11px 16px; color: #94A3B8; text-decoration: none; border-radius: 12px; font-weight: 600; transition: all 0.2s ease; cursor: pointer; font-size: 14px; user-select: none; }
+        .nav-links a:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+        .nav-links a.active { background: rgba(16, 185, 129, 0.12); color: var(--primary); font-weight: 700; border-left: 3px solid var(--primary); border-radius: 0 12px 12px 0; }
+        
+        .staff-card { background: rgba(255, 255, 255, 0.05); padding: 1.1rem 1rem; border-radius: 16px; text-align: center; margin-top: auto; border: 1px solid rgba(255, 255, 255, 0.08); backdrop-filter: blur(10px); }
+        .staff-card img { width: 56px; height: 56px; border-radius: 50%; border: 2.5px solid var(--primary); margin-bottom: 8px; object-fit: cover; }
+        .staff-card h4 { font-size: 0.98rem; font-weight: 800; color: #fff; margin-bottom: 2px; }
+        .staff-card .staff-role { font-size: 0.8rem; color: var(--primary); font-weight: 700; margin-bottom: 2px; }
+        .staff-card .staff-id { font-size: 0.76rem; color: #94A3B8; margin-bottom: 10px; }
+        .logout-btn { background: #DC2626; color: #fff; border: none; padding: 0.65rem; width: 100%; border-radius: 10px; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 0.85rem; }
+        .logout-btn:hover { background: #B91C1C; }
+
+        /* Main Content Layout (Fixed Topbar & Free Content) */
+        .main-wrapper { flex: 1; display: flex; flex-direction: column; height: 100vh; overflow-y: auto; }
+        .topbar { background: var(--white); height: 72px; padding: 0 2.5rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.03); border-bottom: 1px solid var(--card-border); position: sticky; top: 0; z-index: 100; }
+        .topbar-left h1 { font-size: 1.45rem; font-weight: 900; color: #0F172A; letter-spacing: -0.5px; }
+        .topbar-left p { font-size: 0.82rem; color: var(--text-muted); margin-top: 1px; }
+
+        .topbar-right { display: flex; align-items: center; gap: 14px; }
+        .kds-clock { background: #F1F5F9; color: #0F172A; font-weight: 800; font-size: 0.92rem; padding: 7px 14px; border-radius: 10px; border: 1px solid #CBD5E1; display: inline-flex; align-items: center; gap: 6px; }
+        .kds-online-badge { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; padding: 7px 14px; border-radius: 999px; font-weight: 800; font-size: 0.86rem; display: inline-flex; align-items: center; gap: 8px; }
+        .kds-dot-pulse { width: 8px; height: 8px; border-radius: 50%; background: #10B981; animation: pulseDot 1.8s infinite; }
+        @keyframes pulseDot { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); } 70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); } 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
+
+        /* Content area with generous breathing room */
+        .content { padding: 2rem 2.5rem 3rem; max-width: 1650px; width: 100%; margin: 0 auto; }
+
+        /* 4 Bento KPI Stats Cards */
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; margin-bottom: 2rem; }
+        .stat-card { background: var(--white); padding: 1.35rem 1.5rem; border-radius: 18px; border: 1px solid var(--card-border); box-shadow: 0 4px 15px rgba(15, 23, 42, 0.03); display: flex; align-items: center; gap: 1.25rem; transition: 0.25s ease; }
+        .stat-card:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06); }
+        .stat-icon { width: 54px; height: 54px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; flex-shrink: 0; }
+        .stat-info h4 { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.3rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
+        .stat-info .value { font-size: 1.85rem; font-weight: 900; color: #0F172A; letter-spacing: -0.5px; line-height: 1.1; }
+
+        .tab-content { display: none; animation: fadeIn 0.25s ease-out; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Batch Prep Summary Bar (Gom nhóm món cần nấu) */
+        .batch-summary-box {
+            background: linear-gradient(135deg, #0F172A, #1E293B);
+            color: #fff;
+            padding: 1.25rem 1.6rem;
+            border-radius: 18px;
+            margin-bottom: 1.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            box-shadow: 0 8px 25px rgba(15, 23, 42, 0.08);
+        }
+        .batch-summary-left { display: flex; align-items: center; gap: 12px; }
+        .batch-summary-title { font-size: 0.88rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: #94A3B8; }
+        .batch-summary-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+        .batch-chip {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .batch-chip strong { color: #10B981; font-weight: 900; }
+        .batch-summary-right { display: flex; align-items: center; gap: 10px; }
+
+        /* Filter Tabs */
+        .filter-tabs-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 1.8rem;
+            scrollbar-width: thin;
+        }
+        .filter-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 18px;
+            background: #fff;
+            border: 1px solid var(--card-border);
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #475569;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+        .filter-tab:hover { background: #F8FAFC; border-color: #CBD5E1; color: #0F172A; }
+        .filter-tab.active { background: #0F172A; color: #fff; border-color: #0F172A; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.15); }
+        .filter-tab .tab-badge { background: #F1F5F9; color: #475569; font-size: 0.78rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+        .filter-tab.active .tab-badge { background: rgba(255, 255, 255, 0.2); color: #fff; }
+
+        .btn-refresh-kds {
+            background: #0F172A;
+            color: #fff;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 0.88rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+        .btn-refresh-kds:hover { background: #1E293B; transform: translateY(-1px); }
+
+        /* KDS Orders Grid */
+        .orders-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(430px, 1fr)); gap: 1.5rem; }
+        
+        /* Kitchen Ticket Card (Bento KDS Professional) */
+        .kds-ticket {
+            background: var(--white);
+            border-radius: 20px;
+            border: 1.5px solid var(--card-border);
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+            display: flex;
+            flex-direction: column;
+            gap: 1.1rem;
+            transition: all 0.25s ease;
+            position: relative;
+        }
+        .kds-ticket:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08); }
+        .kds-ticket.ticket-pending { border-top: 5px solid var(--accent-orange); }
+        .kds-ticket.ticket-cooking { border-top: 5px solid #0284C7; }
+        .kds-ticket.ticket-ready { border-top: 5px solid var(--primary); background: #FAFDFB; }
+        .kds-ticket.ticket-urgent { border-top: 5px solid var(--accent-red); box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2); }
+
+        .ticket-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid #F1F5F9; padding-bottom: 0.85rem; }
+        .ticket-code { font-size: 1.25rem; font-weight: 900; color: #0F172A; letter-spacing: -0.5px; }
+        .ticket-timer {
+            font-size: 0.82rem;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .timer-normal { background: #F1F5F9; color: #475569; }
+        .timer-urgent { background: #FEE2E2; color: #DC2626; animation: urgentBlink 1.5s infinite; }
+        @keyframes urgentBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+        .ticket-meta-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 8px 12px;
+            font-size: 0.84rem;
+        }
+        .ticket-type-badge { font-weight: 800; display: inline-flex; align-items: center; gap: 5px; }
+        .ticket-type-badge.type-delivery { color: #0284C7; }
+        .ticket-type-badge.type-dinein { color: #7C3AED; }
+        .ticket-type-badge.type-takeaway { color: #D97706; }
+
+        /* Allergy / Customer Note Box */
+        .kds-note-box {
+            background: #FFFBEB;
+            border: 1.5px dashed #FCD34D;
+            border-radius: 12px;
+            padding: 9px 12px;
+            font-size: 0.84rem;
+            color: #92400E;
+            line-height: 1.45;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        /* Interactive Checklist for Dishes */
+        .kds-items-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+        .kds-item-card {
+            background: #FAFAFA;
+            border: 1px solid #F1F5F9;
+            border-radius: 14px;
+            padding: 10px 14px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        .kds-item-card.item-checked {
+            background: #ECFDF5;
+            border-color: #A7F3D0;
+            opacity: 0.75;
+        }
+        .kds-item-card.item-checked .kds-dish-name { text-decoration: line-through; color: #065F46; }
+        
+        .kds-checkbox {
+            width: 20px;
+            height: 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            accent-color: #10B981;
+            margin-top: 3px;
+            flex-shrink: 0;
+        }
+        .kds-item-body { flex: 1; min-width: 0; }
+        .kds-item-top { display: flex; justify-content: space-between; align-items: baseline; }
+        .kds-dish-name { font-size: 0.96rem; font-weight: 800; color: #0F172A; }
+        .kds-dish-qty { font-size: 1.15rem; font-weight: 900; color: #EF4444; margin-left: 8px; }
+        .kds-dish-macro { font-size: 0.78rem; color: #64748B; font-weight: 600; margin-top: 2px; }
+        
+        .btn-view-recipe {
+            background: #F1F5F9;
+            border: 1px solid #CBD5E1;
+            color: #334155;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 4px;
+        }
+        .btn-view-recipe:hover { background: #E2E8F0; color: #0F172A; }
+
+        /* 1-Click Ticket Action Footer */
+        .kds-ticket-footer { margin-top: auto; display: flex; gap: 8px; }
+        .btn-kds-action {
+            flex: 1;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 0.94rem;
+            font-weight: 800;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        .btn-action-cook {
+            background: linear-gradient(135deg, #F59E0B, #D97706);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.25);
+        }
+        .btn-action-cook:hover {
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
+            transform: translateY(-2px);
+        }
+        .btn-action-ready {
+            background: linear-gradient(135deg, #10B981, #059669);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
+        }
+        .btn-action-ready:hover {
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);
+            transform: translateY(-2px);
+        }
+        .btn-action-print {
+            background: #F1F5F9;
+            color: #334155;
+            border: 1px solid #CBD5E1;
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+        }
+        .btn-action-print:hover { background: #E2E8F0; color: #0F172A; }
+        
+        .kds-state-banner {
+            width: 100%;
+            padding: 11px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 0.88rem;
+            font-weight: 800;
+        }
+        .banner-ready { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+
+        /* ========================================================
+           TAB 2: LỊCH NẤU GÓI ĂN (MEAL PREP)
+           ======================================================== */
+        .mealprep-shift-banner {
+            background: linear-gradient(135deg, #0F172A, #1E293B);
+            color: #fff;
+            padding: 1.6rem 2rem;
+            border-radius: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.8rem;
+            box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .mealprep-shifts-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-bottom: 2rem; }
+        .mealprep-shift-card {
+            background: #fff;
+            border-radius: 18px;
+            border: 1.5px solid var(--card-border);
+            padding: 1.35rem 1.4rem;
+            transition: all 0.22s ease;
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            cursor: pointer;
+        }
+        .mealprep-shift-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06); }
+        .mealprep-shift-card.active { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2); background: #FAFDFB; }
+
+        .mealprep-items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); gap: 1.5rem; }
+        .prep-card {
+            background: #fff;
+            border-radius: 20px;
+            border: 1px solid var(--card-border);
+            padding: 1.5rem;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.03);
+            display: flex;
+            flex-direction: column;
+            gap: 1.1rem;
+            transition: 0.25s ease;
+        }
+        .prep-card:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(15, 23, 42, 0.07); }
+        .prep-card.prep-done { background: #FAFDFB; border-color: #A7F3D0; }
+
+        /* ========================================================
+           TAB 3: INVENTORY (KHO NGUYÊN LIỆU)
+           ======================================================== */
+        .inventory-container { background: #fff; border-radius: 20px; border: 1px solid var(--card-border); padding: 1.8rem; box-shadow: 0 4px 18px rgba(15, 23, 42, 0.03); }
+        .inventory-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; gap: 14px; flex-wrap: wrap; }
+        
+        .filter-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 1.25rem;
+            background: #F8FAFC;
+            padding: 12px 16px;
+            border-radius: 14px;
+            border: 1px solid #E2E8F0;
+        }
+        .search-box-wrap {
+            display: flex;
+            align-items: center;
+            background: #fff;
+            border: 1.5px solid #CBD5E1;
+            border-radius: 12px;
+            padding: 0.5rem 0.9rem;
+            gap: 8px;
+            min-width: 260px;
+            flex: 1;
+            max-width: 380px;
+            transition: 0.2s;
+        }
+        .search-box-wrap:focus-within {
+            border-color: #10B981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+        }
+        .search-box-wrap input {
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 0.88rem;
+            width: 100%;
+            font-family: inherit;
+            color: #0F172A;
+        }
+        .filter-pills-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .filter-pill {
+            background: #fff;
+            color: #475569;
+            border: 1px solid #CBD5E1;
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-size: 0.82rem;
+            font-weight: 750;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .filter-pill:hover {
+            background: #F1F5F9;
+            color: #0F172A;
+            border-color: #94A3B8;
+        }
+        .filter-pill.active {
+            background: #0F172A;
+            color: #fff;
+            border-color: #0F172A;
+        }
+        .filter-pill.warning-pill.active {
+            background: #DC2626;
+            color: #fff;
+            border-color: #DC2626;
+        }
+
+        .inventory-table { width: 100%; border-collapse: collapse; text-align: left; }
+        .inventory-table th { background: #F8FAFC; color: #64748B; font-size: 0.8rem; font-weight: 800; text-transform: uppercase; padding: 12px 14px; border-bottom: 1px solid #E2E8F0; }
+        .inventory-table td { padding: 14px; border-bottom: 1px solid #F1F5F9; font-size: 0.9rem; color: #334155; vertical-align: middle; }
+        .stock-tag { padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+        .stock-good { background: #ECFDF5; color: #047857; }
+        .stock-low { background: #FEF3C7; color: #B45309; }
+        .stock-out { background: #FEE2E2; color: #DC2626; }
+        .qty-controls { display: inline-flex; align-items: center; gap: 5px; }
+        .btn-qty-adj { width: 28px; height: 28px; border-radius: 6px; border: 1px solid #CBD5E1; background: #fff; cursor: pointer; font-weight: 800; font-size: 0.88rem; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; }
+        .btn-qty-adj:hover { background: #0F172A; color: #fff; border-color: #0F172A; }
+
+        /* Purchase Orders PO Box */
+        .po-card-container {
+            margin-top: 2rem;
+            background: #F8FAFC;
+            border: 1.5px solid #E2E8F0;
+            border-radius: 18px;
+            padding: 1.5rem;
+        }
+        .po-table { width: 100%; border-collapse: collapse; text-align: left; background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid #E2E8F0; }
+        .po-table th { background: #F1F5F9; color: #475569; font-size: 0.78rem; font-weight: 800; text-transform: uppercase; padding: 10px 14px; }
+        .po-table td { padding: 12px 14px; border-bottom: 1px solid #F1F5F9; font-size: 0.88rem; color: #334155; vertical-align: middle; }
+
+        /* ========================================================
+           TAB 4: MENU & RECIPES
+           ======================================================== */
+        .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 1.4rem; }
+        .menu-dish-card { background: #fff; border-radius: 18px; border: 1px solid var(--card-border); overflow: hidden; box-shadow: 0 4px 15px rgba(15, 23, 42, 0.03); display: flex; flex-direction: column; transition: 0.25s; position: relative; }
+        .menu-dish-card:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06); }
+        .menu-dish-card.dish-unavailable { opacity: 0.72; filter: grayscale(0.2); }
+        .dish-card-img-wrap { position: relative; width: 100%; height: 175px; background: #E2E8F0; }
+        .dish-card-img { width: 100%; height: 100%; object-fit: cover; }
+        .dish-card-out-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(220, 38, 38, 0.95);
+            color: #fff;
+            font-size: 0.75rem;
+            font-weight: 850;
+            padding: 5px 12px;
+            border-radius: 8px;
+            letter-spacing: 0.4px;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35);
+        }
+        .dish-card-body { padding: 1.25rem; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+
+        /* 86-Switch iOS Style Toggle */
+        .switch-86-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            user-select: none;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #F1F5F9;
+            transition: all 0.2s;
+        }
+        .switch-86-wrap:hover { background: #E2E8F0; }
+        .switch-86-toggle {
+            position: relative;
+            width: 40px;
+            height: 22px;
+            background: #CBD5E1;
+            border-radius: 999px;
+            transition: background 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            flex-shrink: 0;
+        }
+        .switch-86-toggle::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 18px;
+            height: 18px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .switch-86-wrap.active { background: #ECFDF5; }
+        .switch-86-wrap.active .switch-86-toggle {
+            background: #10B981;
+        }
+        .switch-86-wrap.active .switch-86-toggle::after {
+            transform: translateX(18px);
+        }
+        .switch-86-label {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #DC2626;
+        }
+        .switch-86-wrap.active .switch-86-label {
+            color: #047857;
+        }
+
+        /* ========================================================
+           TAB 5: SETTINGS
+           ======================================================== */
+        .settings-card { background: #fff; border-radius: 20px; border: 1px solid var(--card-border); padding: 2rem; max-width: 860px; margin: 0 auto 1.5rem; box-shadow: 0 4px 18px rgba(15, 23, 42, 0.03); }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+        .form-group { margin-bottom: 1.2rem; }
+        .form-group label { display: block; font-weight: 700; color: #334155; margin-bottom: 0.5rem; font-size: 0.9rem; }
+        .form-control { width: 100%; padding: 0.85rem 1.1rem; border: 1.5px solid #CBD5E1; border-radius: 12px; font-size: 0.92rem; font-family: inherit; transition: 0.2s; background: #F8FAFC; }
+        .form-control:focus { outline: none; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12); }
+
+        /* Modals */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 99999; padding: 1rem; animation: fadeIn 0.2s ease-out; }
+        .modal-card { background: #fff; border-radius: 20px; width: 100%; max-width: 520px; padding: 1.8rem; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25); position: relative; animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1); max-height: 90vh; overflow-y: auto; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid #E2E8F0; }
+        .modal-header h3 { font-size: 1.2rem; font-weight: 800; color: #0F172A; }
+        .modal-close { background: none; border: none; font-size: 1.5rem; color: #94A3B8; cursor: pointer; line-height: 1; }
+        .modal-close:hover { color: #0F172A; }
+
+        /* NutriLabel Thermal Sticker (Decal Dán Hộp Cơm Chuẩn KDS) */
+        .thermal-label-wrap {
+            background: #fff;
+            border: 2px dashed #0F172A;
+            border-radius: 12px;
+            padding: 18px;
+            font-family: 'Courier New', Courier, monospace;
+            color: #000;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+        .thermal-header { text-align: center; border-bottom: 1.5px solid #000; padding-bottom: 8px; margin-bottom: 10px; }
+        .thermal-logo { font-size: 1.25rem; font-weight: 900; letter-spacing: -0.5px; }
+        .thermal-sub { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; }
+        .thermal-nutrition-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.85rem; }
+        .thermal-nutrition-table td { padding: 4px 0; border-bottom: 1px dotted #888; }
+        .thermal-barcode { text-align: center; font-size: 1.5rem; letter-spacing: 5px; margin: 10px 0 4px; font-weight: 900; }
+
+        /* Print Media Query: Optimized only for 75-80mm Thermal Label Printing */
+        @media print {
+            body * {
+                visibility: hidden !important;
+            }
+            #macro-label-modal,
+            #macro-label-modal * {
+                visibility: visible !important;
+            }
+            #macro-label-modal {
+                position: absolute !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                height: auto !important;
+                background: #fff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                display: flex !important;
+                justify-content: center !important;
+                align-items: flex-start !important;
+                backdrop-filter: none !important;
+            }
+            .modal-card {
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 80mm !important;
+                border: none !important;
+            }
+            .modal-header,
+            .modal-card > div:last-child {
+                display: none !important;
+            }
+            #macro-label-print-area {
+                width: 75mm !important;
+                margin: 0 auto !important;
+                padding: 0 !important;
+            }
+            .thermal-label-wrap {
+                border: 1.5px solid #000 !important;
+                box-shadow: none !important;
+                border-radius: 4px !important;
+            }
+        }
+
+        @media (max-width: 1100px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .mealprep-shifts-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; padding: 1.2rem; }
+            .topbar { padding: 1rem; }
+            .content { padding: 1.2rem; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .orders-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Left Navigation (SPA Menu - 5 Tabs) -->
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            NutriBite
+            <span>Kitchen Display System</span>
+        </div>
+        <ul class="nav-links">
+            <li><a class="tab-link active" data-tab="orders">🍳 Trạm Nấu Đơn Lẻ (Live KDS)</a></li>
+            <li><a class="tab-link" data-tab="mealprep">📅 Lịch Nấu Gói Ăn (Meal Prep)</a></li>
+            <li><a class="tab-link" data-tab="inventory">🥩 Kho Nguyên Liệu & Định Lượng</a></li>
+            <li><a class="tab-link" data-tab="menu">🥗 Quản Lý Thực Đơn & Công Thức</a></li>
+            <li><a class="tab-link" data-tab="settings">⚙️ Cài Đặt Trạm Bếp</a></li>
+        </ul>
+        
+        <div class="staff-card">
+            <img src="https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=200&q=80" id="sidebar-avatar" alt="Chef">
+            <h4 id="sidebar-name">Chef: Trần Minh Quân</h4>
+            <p class="staff-role">Bếp Trưởng NutriBite</p>
+            <p class="staff-id">ID: <strong>KTC-9912</strong> • Trạm Central</p>
+            <button class="logout-btn" onclick="logoutStaff()">🚪 Đăng xuất</button>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+        <div class="topbar">
+            <div class="topbar-left">
+                <h1 id="page-title">Trạm Nấu Đơn Lẻ (Live KDS)</h1>
+                <p id="page-subtitle">Hệ thống điều phối chế biến món ăn dinh dưỡng & đóng gói hộp giao hàng</p>
+            </div>
+            <div class="topbar-right">
+                <div class="kds-clock">
+                    <span>⏱️</span>
+                    <span id="kds-live-clock">--:--:--</span>
+                </div>
+                <div class="kds-online-badge">
+                    <span class="kds-dot-pulse"></span>
+                    <span>Bếp Đang Hoạt Động (Online)</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- 4 Bento KPI Stats Cards (Đảm bảo hiển thị trọn vẹn, không bị Header che khuất) -->
+            <div class="stats-grid">
+                <!-- Thẻ 1: Đơn Chờ Nấu / Đang Bếp -->
+                <div class="stat-card">
+                    <div class="stat-icon" style="color:#EF4444; background:rgba(239,68,68,0.12);">🔥</div>
+                    <div class="stat-info">
+                        <h4>Đơn Chờ Nấu / Đang Bếp</h4>
+                        <div class="value" id="stat-pending">0</div>
+                    </div>
+                </div>
+
+                <!-- Thẻ 2: Suất Gói Ăn Hôm Nay -->
+                <div class="stat-card">
+                    <div class="stat-icon" style="color:#0284C7; background:rgba(2,132,199,0.12);">🍱</div>
+                    <div class="stat-info">
+                        <h4>Suất Gói Ăn Hôm Nay</h4>
+                        <div class="value" id="stat-mealprep">0</div>
+                    </div>
+                </div>
+
+                <!-- Thẻ 3: Đã Ra Món Hôm Nay -->
+                <div class="stat-card">
+                    <div class="stat-icon" style="color:#10B981; background:rgba(16,185,129,0.12);">✅</div>
+                    <div class="stat-info">
+                        <h4>Đã Ra Món Hôm Nay</h4>
+                        <div class="value" id="stat-ready">0</div>
+                    </div>
+                </div>
+
+                <!-- Thẻ 4: Nguyên Liệu Sắp Hết -->
+                <div class="stat-card">
+                    <div class="stat-icon" style="color:#F59E0B; background:rgba(245,158,11,0.12);">⚠️</div>
+                    <div class="stat-info">
+                        <h4>Nguyên Liệu Sắp Hết</h4>
+                        <div class="value" id="stat-low-stock">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==========================================
+                 TAB 1: TRẠM NẤU ĐƠN LẺ (LIVE KDS)
+                 ========================================== -->
+            <div id="tab-orders" class="tab-content active">
+                <!-- Gom nhóm món cần nấu (Batch Summary Bar) -->
+                <div class="batch-summary-box" id="batch-summary-box">
+                    <div>
+                        <div class="batch-summary-title">📊 Gom nhóm món cần nấu cùng lúc (Batch Prep Summary)</div>
+                        <div class="batch-summary-chips" id="batch-chips-container">
+                            <span class="batch-chip">Đang phân tích món ăn trên bếp...</span>
+                        </div>
+                    </div>
+                    <div class="batch-summary-right">
+                        <button class="btn-refresh-kds" onclick="loadKitchenOrders()">🔄 Làm mới KDS</button>
+                    </div>
+                </div>
+
+                <!-- Filter Tabs Bar -->
+                <div class="filter-tabs-bar" id="kds-filter-tabs">
+                    <button class="filter-tab active" data-filter="all" onclick="setKdsFilter('all')">Tất cả đơn cần nấu <span class="tab-badge" id="badge-all">0</span></button>
+                    <button class="filter-tab" data-filter="pending" onclick="setKdsFilter('pending')">🔴 Chờ chuẩn bị <span class="tab-badge" id="badge-pending">0</span></button>
+                    <button class="filter-tab" data-filter="cooking" onclick="setKdsFilter('cooking')">🔥 Đang trên bếp <span class="tab-badge" id="badge-cooking">0</span></button>
+                    <button class="filter-tab" data-filter="ready" onclick="setKdsFilter('ready')">🔔 Đã xong / Chờ lấy <span class="tab-badge" id="badge-ready">0</span></button>
+                </div>
+
+                <!-- Orders KDS Grid -->
+                <div class="orders-grid" id="orders-container">
+                    <div style="grid-column: 1/-1; text-align:center; padding: 4rem; background:#fff; border-radius:20px; border:1px solid #E2E8F0; color:#888;">
+                        <h3 style="font-size:1.3rem; margin-bottom:0.5rem; color:#0F172A;">Đang tải danh sách phiếu bếp KDS...</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==========================================
+                 TAB 2: LỊCH NẤU GÓI ĂN (MEAL PREP)
+                 ========================================== -->
+            <div id="tab-mealprep" class="tab-content">
+                <div class="mealprep-shift-banner">
+                    <div>
+                        <h2 style="font-size:1.45rem; font-weight:900; margin-bottom:4px;">Lịch Chế Biến Gói Ăn Định Kỳ (Meal Prep)</h2>
+                        <p style="color:#94A3B8; font-size:0.9rem;">Chuẩn bị các suất ăn theo lộ trình dinh dưỡng (7/14/30 ngày) đóng hộp giao đúng ca</p>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <span style="font-size:0.88rem; font-weight:700; color:#CBD5E1;">Ca chuẩn bị:</span>
+                        <select id="mealprep-shift-select" class="form-control" style="width:auto; padding:6px 14px; background:rgba(255,255,255,0.1); color:#fff; border-color:rgba(255,255,255,0.2);" onchange="filterMealPrepShift(this.value)">
+                            <option value="all" style="background:#0F172A;">Tất cả 3 ca trong ngày</option>
+                            <option value="morning" style="background:#0F172A;">🌅 Ca Sáng (Hoàn tất trước 06:00)</option>
+                            <option value="lunch" style="background:#0F172A;">☀️ Ca Trưa (Hoàn tất trước 10:30)</option>
+                            <option value="dinner" style="background:#0F172A;">🌙 Ca Tối (Hoàn tất trước 17:00)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 3 Shifts Bento Cards -->
+                <div class="mealprep-shifts-grid">
+                    <div class="mealprep-shift-card active" onclick="filterMealPrepShift('morning')">
+                        <div class="stat-icon" style="background:#FEF3C7; color:#D97706;">🌅</div>
+                        <div style="flex:1;">
+                            <span style="font-size:0.76rem; font-weight:800; color:#64748B; text-transform:uppercase;">Hoàn tất trước 06:00</span>
+                            <h4 style="font-size:1.15rem; font-weight:900; color:#0F172A; margin:2px 0;">Ca Sáng</h4>
+                            <div style="color:#10B981; font-weight:800;" id="mealprep-morning-count">0 suất</div>
+                        </div>
+                    </div>
+
+                    <div class="mealprep-shift-card" onclick="filterMealPrepShift('lunch')">
+                        <div class="stat-icon" style="background:#EFF6FF; color:#2563EB;">☀️</div>
+                        <div style="flex:1;">
+                            <span style="font-size:0.76rem; font-weight:800; color:#64748B; text-transform:uppercase;">Hoàn tất trước 10:30</span>
+                            <h4 style="font-size:1.15rem; font-weight:900; color:#0F172A; margin:2px 0;">Ca Trưa</h4>
+                            <div style="color:#10B981; font-weight:800;" id="mealprep-lunch-count">0 suất</div>
+                        </div>
+                    </div>
+
+                    <div class="mealprep-shift-card" onclick="filterMealPrepShift('dinner')">
+                        <div class="stat-icon" style="background:#F3E8FF; color:#9333EA;">🌙</div>
+                        <div style="flex:1;">
+                            <span style="font-size:0.76rem; font-weight:800; color:#64748B; text-transform:uppercase;">Hoàn tất trước 17:00</span>
+                            <h4 style="font-size:1.15rem; font-weight:900; color:#0F172A; margin:2px 0;">Ca Tối</h4>
+                            <div style="color:#10B981; font-weight:800;" id="mealprep-dinner-count">0 suất</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Meal Prep Items Grid -->
+                <div class="mealprep-items-grid" id="mealprep-container">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- ==========================================
+                 TAB 3: KHO NGUYÊN LIỆU & ĐỊNH LƯỢNG (INVENTORY)
+                 ========================================== -->
+            <div id="tab-inventory" class="tab-content">
+                <div class="inventory-container">
+                    <div class="inventory-toolbar">
+                        <div>
+                            <h3 style="font-size:1.3rem; font-weight:900; color:#0F172A;">🥩 Quản Lý Kho Nguyên Liệu Tươi Sống Chuẩn Bếp EatClean</h3>
+                            <p style="font-size:0.86rem; color:#64748B; margin-top:2px;">Theo dõi mức hao hụt thịt tươi, rau củ hữu cơ, tinh bột chậm và lập phiếu đề xuất nhập kho</p>
+                        </div>
+                        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                            <button type="button" class="btn-refresh-kds" style="background:#0F172A;" onclick="openAddInventoryModal()">➕ Thêm Nguyên Liệu Mới</button>
+                            <button type="button" class="btn-refresh-kds" style="background:#10B981;" onclick="openCreatePoModal()">📦 Tạo Phiếu Yêu Cầu Nhập Hàng (PO)</button>
+                        </div>
+                    </div>
+
+                    <!-- Thanh tìm kiếm & Nhóm 5 bộ lọc phân loại nguyên liệu -->
+                    <div class="filter-toolbar">
+                        <div class="search-box-wrap">
+                            <i class="fa-solid fa-magnifying-glass" style="color:#94A3B8;"></i>
+                            <input type="text" id="inventory-search-input" placeholder="🔍 Tìm tên nguyên liệu, mã lô, hạn dùng..." oninput="filterInventory()">
+                        </div>
+                        <div class="filter-pills-group" id="inventory-filter-pills">
+                            <button type="button" class="filter-pill active" data-cat="all" onclick="setInventoryCategory('all')">Tất cả (<span id="inv-count-all">16</span>)</button>
+                            <button type="button" class="filter-pill" data-cat="meat" onclick="setInventoryCategory('meat')">🥩 Đạm (Thịt/Cá/Trứng)</button>
+                            <button type="button" class="filter-pill" data-cat="veg" onclick="setInventoryCategory('veg')">🥦 Rau củ & Trái cây</button>
+                            <button type="button" class="filter-pill" data-cat="carb" onclick="setInventoryCategory('carb')">🌾 Tinh bột tốt</button>
+                            <button type="button" class="filter-pill" data-cat="sauce" onclick="setInventoryCategory('sauce')">🫒 Sốt & Hạt dinh dưỡng</button>
+                            <button type="button" class="filter-pill warning-pill" id="filter-low-stock-btn" onclick="toggleLowStockOnly()">⚠️ Sắp hết / Cần nhập (<span id="inv-count-low">0</span>)</button>
+                        </div>
+                    </div>
+
+                    <!-- Bảng lưới 15-16 nguyên liệu thực tế -->
+                    <div style="overflow-x:auto;">
+                        <table class="inventory-table">
+                            <thead>
+                                <tr>
+                                    <th>Nguyên Liệu Tươi & Lô Hàng</th>
+                                    <th>Danh Mục</th>
+                                    <th>Tồn Kho Hiện Tại</th>
+                                    <th>Đơn Vị</th>
+                                    <th>Định Mức Min</th>
+                                    <th>Hạn Sử Dụng (HSD)</th>
+                                    <th>Trạng Thái</th>
+                                    <th style="text-align:center;">Xuất/Nhập Nhanh</th>
+                                    <th style="text-align:right;">Phiếu Nhập PO</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventory-tbody">
+                                <!-- Populated dynamically by renderInventoryTable() -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Danh sách phiếu yêu cầu nhập hàng gần đây (Purchase Orders - PO) -->
+                    <div class="po-card-container">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:10px;">
+                            <div>
+                                <h4 style="font-size:1.1rem; font-weight:900; color:#0F172A; display:flex; align-items:center; gap:8px;">
+                                    📋 Phiếu Yêu Cầu Nhập Hàng Đang Xử Lý (Purchase Orders)
+                                </h4>
+                                <p style="font-size:0.82rem; color:#64748B; margin-top:2px;">
+                                    Theo dõi tiến độ giao hàng từ các đối tác Đà Lạt GAP, CP Foods, Vissan... Bấm xác nhận khi hàng về kho.
+                                </p>
+                            </div>
+                            <button type="button" class="btn-refresh-kds" style="background:#0F172A; padding:6px 14px; font-size:0.82rem;" onclick="openCreatePoModal()">
+                                ➕ Lập Phiếu PO Mới
+                            </button>
+                        </div>
+                        <div style="overflow-x:auto;">
+                            <table class="po-table">
+                                <thead>
+                                    <tr>
+                                        <th>Mã Phiếu (PO)</th>
+                                        <th>Nguyên Liệu Cần Nhập</th>
+                                        <th>Số Lượng Đặt</th>
+                                        <th>Nhà Cung Cấp</th>
+                                        <th>Hạn Giao Hàng</th>
+                                        <th>Trạng Thái</th>
+                                        <th style="text-align:right;">Thao Tác Kho</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="po-tbody">
+                                    <!-- Populated dynamically by renderPurchaseOrdersTable() -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==========================================
+                 TAB 4: QUẢN LÝ THỰC ĐƠN & CÔNG THỨC (MENU)
+                 ========================================== -->
+            <div id="tab-menu" class="tab-content">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem; flex-wrap:wrap; gap:12px;">
+                    <div>
+                        <h3 style="font-size:1.3rem; font-weight:900; color:#0F172A;">🥗 Quản Lý Thực Đơn Dinh Dưỡng & Công Thức Chuẩn (86-Switch & SOP)</h3>
+                        <p style="font-size:0.86rem; color:#64748B; margin-top:2px;">
+                            Gạt 86-Switch để Bật/Tắt trạng thái phục vụ món ăn theo thời gian thực và tra cứu công thức định lượng gram chuẩn SOP
+                        </p>
+                    </div>
+                    <button type="button" class="btn-refresh-kds" onclick="loadKitchenMenu()">🔄 Cập nhật thực đơn (API)</button>
+                </div>
+
+                <!-- Thanh tìm kiếm món ăn & Bộ lọc danh mục -->
+                <div class="filter-toolbar">
+                    <div class="search-box-wrap">
+                        <i class="fa-solid fa-magnifying-glass" style="color:#94A3B8;"></i>
+                        <input type="text" id="menu-search-input" placeholder="🔍 Tìm tên món ăn, Kcal, nguyên liệu..." oninput="filterMenu()">
+                    </div>
+                    <div class="filter-pills-group" id="menu-filter-pills">
+                        <button type="button" class="filter-pill active" data-cat="all" onclick="setMenuCategory('all')">Tất cả món (<span id="menu-count-all">0</span>)</button>
+                        <button type="button" class="filter-pill" data-cat="eatclean" onclick="setMenuCategory('eatclean')">🍱 Bữa chính EatClean</button>
+                        <button type="button" class="filter-pill" data-cat="high-protein" onclick="setMenuCategory('high-protein')">💪 Tăng cơ giàu đạm</button>
+                        <button type="button" class="filter-pill" data-cat="low-carb" onclick="setMenuCategory('low-carb')">🥑 Giảm mỡ ít Carb</button>
+                        <button type="button" class="filter-pill" data-cat="avail-only" onclick="setMenuCategory('avail-only')">🟢 Đang phục vụ</button>
+                    </div>
+                </div>
+
+                <!-- Lưới thẻ thực đơn món ăn -->
+                <div class="menu-grid" id="menu-container">
+                    <!-- Populated dynamically by renderKitchenMenu() -->
+                </div>
+            </div>
+
+            <!-- ==========================================
+                 TAB 5: CÀI ĐẶT TRẠM BẾP (SETTINGS)
+                 ========================================== -->
+            <div id="tab-settings" class="tab-content">
+                <div class="settings-card">
+                    <h3 style="font-size:1.25rem; font-weight:900; color:#0F172A; margin-bottom:1.2rem; border-bottom:1px solid #E2E8F0; padding-bottom:0.75rem;">
+                        👨‍🍳 Thông Tin Bếp Trưởng & Trạm Chế Biến KDS
+                    </h3>
+                    <form id="kitchenSettingsForm" onsubmit="saveKitchenSettings(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Họ và Tên Bếp Trưởng *</label>
+                                <input type="text" id="k_chef_name" class="form-control" value="Chef: Trần Minh Quân" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Mã Trạm Bếp / KDS ID</label>
+                                <input type="text" id="k_station_id" class="form-control" value="KTC-9912 (Trạm Central Đà Nẵng)" disabled style="background:#F1F5F9; color:#475569; font-weight:700;">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Hotline Trạm Bếp Nội Bộ</label>
+                                <input type="text" id="k_hotline" class="form-control" value="0236 388 9999" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Khung Giờ Ca Trực</label>
+                                <input type="text" id="k_shift_time" class="form-control" value="Ca 1 & 2: 05:30 - 20:00" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Địa Chỉ Bếp Trung Tâm</label>
+                            <input type="text" id="k_address" class="form-control" value="36 Bạch Đằng, P. Hải Châu 1, Q. Hải Châu, TP. Đà Nẵng" disabled style="background:#F1F5F9;">
+                        </div>
+
+                        <!-- Cấu hình vận hành KDS -->
+                        <div style="background:#F8FAFC; border:1.5px solid #E2E8F0; border-radius:16px; padding:1.4rem; margin:1.4rem 0;">
+                            <h4 style="font-size:0.95rem; font-weight:850; color:#0F172A; margin-bottom:12px; display:flex; align-items:center; gap:8px;">
+                                ⚙️ Cấu Hình Cảnh Báo & Làm Mới Tự Động KDS
+                            </h4>
+                            <div class="form-row" style="margin-bottom:1rem;">
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label style="font-size:0.85rem; color:#475569;">⏱️ Thời gian cảnh báo trễ đơn</label>
+                                    <select id="k_delay_threshold" class="form-control">
+                                        <option value="10">10 phút (Khẩn trương)</option>
+                                        <option value="15" selected>15 phút (Tiêu chuẩn KDS NutriBite)</option>
+                                        <option value="20">20 phút (Giờ cao điểm)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label style="font-size:0.85rem; color:#475569;">🔄 Chu kỳ tự động làm mới KDS</label>
+                                    <select id="k_auto_refresh" class="form-control">
+                                        <option value="10" selected>Mỗi 10 giây (Khuyên dùng - Nhanh nhất)</option>
+                                        <option value="15">Mỗi 15 giây</option>
+                                        <option value="30">Mỗi 30 giây</option>
+                                        <option value="0">Tắt tự động (Làm mới thủ công)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div style="display:flex; flex-direction:column; gap:10px; border-top:1px dashed #CBD5E1; padding-top:12px; margin-top:10px;">
+                                <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+                                    <label style="display:flex; align-items:center; gap:10px; cursor:pointer; font-size:0.9rem; font-weight:700; color:#334155;">
+                                        <input type="checkbox" id="cfg_sound" checked style="width:18px; height:18px; accent-color:#10B981;">
+                                        <span>Phát âm thanh chuông báo (Chime) khi có đơn mới từ Shipper hoặc Khách đặt</span>
+                                    </label>
+                                    <button type="button" class="btn-refresh-kds" style="background:#0F172A; padding:5px 12px; font-size:0.8rem;" onclick="testKitchenChime()">
+                                        🔊 Nghe thử chuông báo
+                                    </button>
+                                </div>
+                                <label style="display:flex; align-items:center; gap:10px; cursor:pointer; font-size:0.9rem; font-weight:700; color:#334155;">
+                                    <input type="checkbox" id="cfg_urgent" checked style="width:18px; height:18px; accent-color:#EF4444;">
+                                    <span>Cảnh báo nhấp nháy đỏ trên phiếu đơn khi chờ nấu vượt quá ngưỡng thời gian</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-refresh-kds" style="background:#10B981; width:100%; justify-content:center; padding:12px; font-size:1rem; font-weight:800;">
+                            💾 Lưu Cài Đặt Trạm Bếp
+                        </button>
+                    </form>
+
+                    <hr style="border:none; border-top:1px dashed #E2E8F0; margin: 2rem 0;">
+
+                    <h3 style="font-size:1.15rem; font-weight:900; color:#0F172A; margin-bottom:1rem;">🔐 Đổi Mật Khẩu Tài Khoản Bếp</h3>
+                    <form id="passwordForm">
+                        <div class="form-group">
+                            <label>Mật Khẩu Mới</label>
+                            <input type="password" id="p_pass" class="form-control" placeholder="Nhập tối thiểu 6 ký tự..." required>
+                        </div>
+                        <button type="submit" class="btn-refresh-kds" style="background:#0F172A; width:100%; justify-content:center; padding:11px;">
+                            Cập Nhật Mật Khẩu
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MODALS PHỤ TRỢ BẾP
+         ========================================== -->
+
+    <!-- Modal In Tem Macro Dán Hộp Cơm (NutriLabel Thermal Sticker) -->
+    <div id="macro-label-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-card" style="max-width:440px;">
+            <div class="modal-header">
+                <h3>🖨️ Tem Decal Dán Hộp (NutriLabel Sticker)</h3>
+                <button class="modal-close" onclick="closeMacroLabelModal()">&times;</button>
+            </div>
+            <div id="macro-label-print-area">
+                <div class="thermal-label-wrap">
+                    <div class="thermal-header">
+                        <div class="thermal-logo">🌿 NUTRIBITE FRESH KITCHEN</div>
+                        <div class="thermal-sub">Clean Nutrition Meal • Central Da Nang (Station: KTC-9912)</div>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; font-size:0.86rem; font-weight:800; margin-bottom:6px;">
+                        <span id="lbl-order-code">#DH00028</span>
+                        <span id="lbl-pack-time">11:30:15 • 07/11/2026</span>
+                    </div>
+                    <div style="font-size:0.85rem; margin-bottom:8px; line-height:1.4;">
+                        <div>Khách hàng: <strong id="lbl-customer">Nguyễn Quang Nhật</strong> • <span id="lbl-phone">0705956765</span></div>
+                        <div style="font-size:0.8rem; color:#444;" id="lbl-type">🛵 Giao hàng tận nơi (NutriBite Fast)</div>
+                    </div>
+                    <div style="border-top:1.5px solid #000; border-bottom:1.5px solid #000; padding:8px 0; font-size:0.96rem; font-weight:900; margin-bottom:8px;" id="lbl-dish-name">
+                        Cơm gạo lứt ức gà áp chảo (x1)
+                    </div>
+                    <table class="thermal-nutrition-table">
+                        <tr><td>Năng lượng (Calories)</td><td style="text-align:right;"><strong id="lbl-cal">350 Kcal</strong></td></tr>
+                        <tr><td>Đạm sạch (Protein)</td><td style="text-align:right;"><strong id="lbl-pro">35g</strong></td></tr>
+                        <tr><td>Tinh bột chậm (Carbs)</td><td style="text-align:right;"><strong id="lbl-carb">45g</strong></td></tr>
+                        <tr><td>Chất béo tốt (Fat)</td><td style="text-align:right;"><strong id="lbl-fat">5g</strong></td></tr>
+                    </table>
+                    <div style="background:#f4f4f4; border:1px solid #ccc; padding:6px; border-radius:6px; font-size:0.75rem; text-align:center; color:#222; margin-top:6px;">
+                        ❄️ <strong>Hạn dùng khuyến nghị:</strong> Dùng ngon nhất trong 2 giờ hoặc bảo quản mát 4°C trong 24 giờ.
+                    </div>
+                    <div class="thermal-barcode">||||||||||||||||||||||||||||||</div>
+                    <div style="font-size:0.72rem; text-align:center; color:#555; margin-top:2px;">
+                        🌿 100% Chuẩn Macro • Không chất bảo quản • Khay bã mía sinh học
+                    </div>
+                </div>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:18px;">
+                <button type="button" class="btn-refresh-kds" style="background:#E2E8F0; color:#475569;" onclick="closeMacroLabelModal()">Đóng</button>
+                <button type="button" class="btn-refresh-kds" style="background:#10B981; color:#fff;" onclick="printMacroSticker()">🖨️ In Tem Ngay</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Xem Định Lượng Gram & Chuẩn Chế Biến SOP (Recipe SOP Modal) -->
+    <div id="recipe-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-card" style="max-width:580px;">
+            <div class="modal-header">
+                <h3 id="recipe-modal-title">⚖️ Định Lượng Gram & Công Thức Chuẩn (SOP)</h3>
+                <button class="modal-close" onclick="closeRecipeModal()">&times;</button>
+            </div>
+            <div id="recipe-modal-body">
+                <!-- Populated dynamically -->
+            </div>
+            <div style="display:flex; justify-content:flex-end; margin-top:18px;">
+                <button type="button" class="btn-refresh-kds" style="background:#0F172A;" onclick="closeRecipeModal()">Đã Hiểu Quy Trình</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Nhập Thêm Nguyên Liệu Kho Mới -->
+    <div id="add-inventory-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>➕ Thêm Nguyên Liệu Mới Vào Kho Bếp</h3>
+                <button class="modal-close" onclick="closeAddInventoryModal()">&times;</button>
+            </div>
+            <form id="addInventoryForm" onsubmit="submitAddInventory(event)">
+                <div class="form-group">
+                    <label>Tên Nguyên Liệu Tươi Sống *</label>
+                    <input type="text" id="inv_name" class="form-control" required placeholder="VD: Ức gà phi lê CP tươi...">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nhóm Danh Mục *</label>
+                        <select id="inv_cat" class="form-control">
+                            <option value="meat">🥩 Đạm (Thịt/Cá/Trứng/Đậu)</option>
+                            <option value="veg">🥦 Rau củ & Trái cây</option>
+                            <option value="carb">🌾 Tinh bột tốt (Gạo lứt/Yến mạch/Khoai)</option>
+                            <option value="sauce">🫒 Sốt & Hạt dinh dưỡng</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Đơn Vị Đo *</label>
+                        <select id="inv_unit" class="form-control">
+                            <option value="Kg">Kg</option>
+                            <option value="Hộp">Hộp</option>
+                            <option value="Quả">Quả</option>
+                            <option value="Chai">Chai</option>
+                            <option value="Lít">Lít</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Tồn Kho Khởi Tạo *</label>
+                        <input type="number" step="0.1" id="inv_qty" class="form-control" required placeholder="VD: 15.0">
+                    </div>
+                    <div class="form-group">
+                        <label>Định Mức Cảnh Báo Min *</label>
+                        <input type="number" step="0.1" id="inv_min" class="form-control" required placeholder="VD: 5.0">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Mã Lô Hàng</label>
+                        <input type="text" id="inv_batch" class="form-control" placeholder="VD: CP-0711">
+                    </div>
+                    <div class="form-group">
+                        <label>Hạn Sử Dụng (HSD)</label>
+                        <input type="text" id="inv_expiry" class="form-control" placeholder="VD: 10/11/2026">
+                    </div>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+                    <button type="button" class="btn-refresh-kds" style="background:#E2E8F0; color:#475569;" onclick="closeAddInventoryModal()">Hủy</button>
+                    <button type="submit" class="btn-refresh-kds" style="background:#10B981; color:#fff;">Lưu Nguyên Liệu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Tạo Phiếu Yêu Cầu Nhập Hàng (Purchase Order - PO) -->
+    <div id="create-po-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>📦 Tạo Phiếu Yêu Cầu Nhập Hàng (Purchase Order)</h3>
+                <button class="modal-close" onclick="closeCreatePoModal()">&times;</button>
+            </div>
+            <form id="createPoForm" onsubmit="submitCreatePo(event)">
+                <div class="form-group">
+                    <label>Chọn Nguyên Liệu Cần Nhập *</label>
+                    <select id="po_ingredient_select" class="form-control" onchange="onPoIngredientChange(this.value)" required>
+                        <!-- Populated dynamically -->
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Số Lượng Cần Nhập *</label>
+                        <input type="number" step="0.5" id="po_qty" class="form-control" required placeholder="VD: 20">
+                    </div>
+                    <div class="form-group">
+                        <label>Đơn Vị</label>
+                        <input type="text" id="po_unit" class="form-control" readonly style="background:#F1F5F9; font-weight:700;">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Nhà Cung Cấp Thực Phẩm Sạch *</label>
+                    <select id="po_supplier" class="form-control" required>
+                        <option value="CP Group Việt Nam (Chi nhánh Đà Nẵng)">CP Group Việt Nam (Thịt gà, trứng hữu cơ)</option>
+                        <option value="Vissan Meat Đà Nẵng">Vissan Meat (Thịt bò Úc, heo sạch)</option>
+                        <option value="Mega Market Đà Nẵng">Mega Market (Cá hồi Na Uy phi lê, ngũ cốc nhập khẩu)</option>
+                        <option value="Hợp tác xã Rau sạch Đà Lạt GAP">HTX Rau sạch Đà Lạt GAP (Bông cải, măng tây, bơ Hass)</option>
+                        <option value="Hải Sản Sạch Đà Nẵng">Hải Sản Sạch Đà Nẵng (Tôm sú bóc nõn, cá ngừ đại dương)</option>
+                        <option value="Xưởng Chế Biến Sốt NutriBite Central">Xưởng Sốt NutriBite Central (Sốt mè rang, sốt EatClean)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Hạn Giao Hàng Yêu Cầu *</label>
+                    <input type="text" id="po_deadline" class="form-control" value="Trước 06:30 sáng mai" required>
+                </div>
+                <div class="form-group">
+                    <label>Ghi Chú Đơn Hàng (Cho Bếp & Nhà Cung Cấp)</label>
+                    <textarea id="po_note" class="form-control" rows="2" placeholder="VD: Giao thùng xốp ướp đá nhiệt độ dưới 4°C, kèm chứng nhận kiểm định VietGAP..."></textarea>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+                    <button type="button" class="btn-refresh-kds" style="background:#E2E8F0; color:#475569;" onclick="closeCreatePoModal()">Hủy</button>
+                    <button type="submit" class="btn-refresh-kds" style="background:#10B981; color:#fff;">Tạo Phiếu Yêu Cầu Nhập</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Hidden toast container -->
+    <div id="toast-container" style="position:fixed; bottom:24px; right:24px; z-index:99999; display:flex; flex-direction:column; gap:10px;"></div>
+
+    <script src="../js/app.js?v=4"></script>
+    <script src="js/kitchen.js?v=5"></script>
+</body>
+</html>
