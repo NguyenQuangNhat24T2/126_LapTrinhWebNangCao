@@ -64,14 +64,14 @@ namespace GrowViet.Data
             context.SaveChanges();
 
             // 2. Users
-            if (!context.Users.Any(u => u.Email == "khachhang@growviet.com"))
+            if (!context.Users.Any(u => u.Email == "khachhang@nutribite.vn" || u.Email == "khachhang@growviet.com"))
             {
                 var users = new[]
                 {
-                    new User { FullName = "Quản trị viên GrowViet", Email = "admin2@growviet.com", Phone = "0901234567", PasswordHash = BCrypt.Net.BCrypt.HashPassword("Admin@123"), Gender = "Male", Height = 170, Weight = 65, ActivityLevel = "Light" },
-                    new User { FullName = "Nhân viên bếp GrowViet", Email = "bep@growviet.com", Phone = "0901234568", PasswordHash = BCrypt.Net.BCrypt.HashPassword("Bep@123"), Gender = "Male", Height = 165, Weight = 60, ActivityLevel = "Moderate" },
-                    new User { FullName = "Nhân viên giao hàng GrowViet", Email = "giaohang@growviet.com", Phone = "0901234569", PasswordHash = BCrypt.Net.BCrypt.HashPassword("GiaoHang@123"), Gender = "Male", Height = 175, Weight = 70, ActivityLevel = "Active" },
-                    new User { FullName = "Khách hàng mẫu GrowViet", Email = "khachhang@growviet.com", Phone = "0901234570", PasswordHash = BCrypt.Net.BCrypt.HashPassword("KhachHang@123"), Gender = "Female", Height = 160, Weight = 55, ActivityLevel = "Light" },
+                    new User { FullName = "Quản trị viên NutriBite", Email = "admin@nutribite.vn", Phone = "0901234567", PasswordHash = BCrypt.Net.BCrypt.HashPassword("Admin@123"), Gender = "Male", Height = 170, Weight = 65, ActivityLevel = "Light" },
+                    new User { FullName = "Trần Minh Quân", Email = "bep@nutribite.vn", Phone = "0901234568", PasswordHash = BCrypt.Net.BCrypt.HashPassword("Bep@123"), Gender = "Male", Height = 165, Weight = 60, ActivityLevel = "Moderate" },
+                    new User { FullName = "Trần Thanh Tâm", Email = "giaohang@nutribite.vn", Phone = "0901234569", PasswordHash = BCrypt.Net.BCrypt.HashPassword("GiaoHang@123"), Gender = "Male", Height = 175, Weight = 70, ActivityLevel = "Active" },
+                    new User { FullName = "Khách hàng mẫu NutriBite", Email = "khachhang@nutribite.vn", Phone = "0901234570", PasswordHash = BCrypt.Net.BCrypt.HashPassword("KhachHang@123"), Gender = "Female", Height = 160, Weight = 55, ActivityLevel = "Light" },
                     new User { FullName = "Nguyễn Minh Anh", Email = "minhanh@gmail.com", Phone = "0911111111", PasswordHash = BCrypt.Net.BCrypt.HashPassword("KhachHang@123"), Gender = "Female", Height = 162, Weight = 50, ActivityLevel = "Sedentary" },
                     new User { FullName = "Trần Hoàng Nam", Email = "hoangnam@gmail.com", Phone = "0911111112", PasswordHash = BCrypt.Net.BCrypt.HashPassword("KhachHang@123"), Gender = "Male", Height = 178, Weight = 75, ActivityLevel = "Active" },
                     new User { FullName = "Lê Ngọc Mai", Email = "ngocmai@gmail.com", Phone = "0911111113", PasswordHash = BCrypt.Net.BCrypt.HashPassword("KhachHang@123"), Gender = "Female", Height = 158, Weight = 48, ActivityLevel = "Moderate" },
@@ -82,7 +82,7 @@ namespace GrowViet.Data
                     new User { FullName = "Lê Khánh Linh", Email = "khanhlinh@gmail.com", Phone = "0911111118", PasswordHash = BCrypt.Net.BCrypt.HashPassword("KhachHang@123"), Gender = "Female", Height = 155, Weight = 45, ActivityLevel = "Sedentary" },
                     new User { FullName = "Đặng Hoàng Yến", Email = "hoangyen@gmail.com", Phone = "0911111119", PasswordHash = BCrypt.Net.BCrypt.HashPassword("KhachHang@123"), Gender = "Female", Height = 168, Weight = 58, ActivityLevel = "Moderate" },
                     new User { FullName = "Bùi Văn Tùng", Email = "vantung@gmail.com", Phone = "0911111120", PasswordHash = BCrypt.Net.BCrypt.HashPassword("KhachHang@123"), Gender = "Male", Height = 175, Weight = 85, ActivityLevel = "Active" },
-                    new User { FullName = "Quản lý GrowViet", Email = "manager@growviet.com", Phone = "0911111121", PasswordHash = BCrypt.Net.BCrypt.HashPassword("Manager@123"), Gender = "Female", Height = 165, Weight = 55, ActivityLevel = "Light" }
+                    new User { FullName = "Quản lý NutriBite", Email = "manager@nutribite.vn", Phone = "0911111121", PasswordHash = BCrypt.Net.BCrypt.HashPassword("Manager@123"), Gender = "Female", Height = 165, Weight = 55, ActivityLevel = "Light" }
                 };
                 foreach(var u in users) {
                     if(!context.Users.Any(x => x.Email == u.Email)) context.Users.Add(u);
@@ -102,13 +102,12 @@ namespace GrowViet.Data
                     }
                 }
 
-                AssignRole("admin@growviet.com", rAdmin); // the one from Phase 1
-                AssignRole("admin2@growviet.com", rAdmin);
-                AssignRole("bep@growviet.com", rKitchen);
-                AssignRole("giaohang@growviet.com", rDelivery);
-                AssignRole("manager@growviet.com", rManager);
+                AssignRole("admin@nutribite.vn", rAdmin);
+                AssignRole("bep@nutribite.vn", rKitchen);
+                AssignRole("giaohang@nutribite.vn", rDelivery);
+                AssignRole("manager@nutribite.vn", rManager);
 
-                string[] custEmails = { "khachhang@growviet.com", "minhanh@gmail.com", "hoangnam@gmail.com", "ngocmai@gmail.com", "quochuy@gmail.com", "thaovy@gmail.com", "giabao@gmail.com", "minhkhang@gmail.com", "khanhlinh@gmail.com", "hoangyen@gmail.com", "vantung@gmail.com" };
+                string[] custEmails = { "khachhang@nutribite.vn", "minhanh@gmail.com", "hoangnam@gmail.com", "ngocmai@gmail.com", "quochuy@gmail.com", "thaovy@gmail.com", "giabao@gmail.com", "minhkhang@gmail.com", "khanhlinh@gmail.com", "hoangyen@gmail.com", "vantung@gmail.com" };
                 foreach(var e in custEmails) AssignRole(e, rCustomer);
 
                 context.SaveChanges();
@@ -138,19 +137,31 @@ namespace GrowViet.Data
                 context.Restaurants.AddRange(r1, r2);
                 context.SaveChanges();
 
-                for(int i=1; i<=10; i++) context.Tables.Add(new Table { RestaurantId = r1.Id, TableNumber = $"Bàn {i:D2}", Capacity = 4, Status = "Available" });
-                for(int i=1; i<=8; i++) context.Tables.Add(new Table { RestaurantId = r2.Id, TableNumber = $"Bàn {i:D2}", Capacity = 4, Status = "Available" });
+                for (int i = 1; i <= 6; i++) context.Tables.Add(new Table { RestaurantId = r1.Id, TableNumber = $"Bàn {i:D2}", Capacity = (i <= 2 ? 2 : 4), Status = "Available", Area = "Khu Tầng 1" });
+                for (int i = 7; i <= 10; i++) context.Tables.Add(new Table { RestaurantId = r1.Id, TableNumber = $"Bàn {i:D2}", Capacity = 4, Status = "Available", Area = "Khu Sân vườn" });
+                for (int i = 11; i <= 12; i++) context.Tables.Add(new Table { RestaurantId = r1.Id, TableNumber = $"Bàn {i:D2}", Capacity = 6, Status = "Available", Area = "Khu VIP" });
                 context.SaveChanges();
+            }
+            else if (!context.Tables.Any())
+            {
+                var r1 = context.Restaurants.FirstOrDefault();
+                if (r1 != null)
+                {
+                    for (int i = 1; i <= 6; i++) context.Tables.Add(new Table { RestaurantId = r1.Id, TableNumber = $"Bàn {i:D2}", Capacity = (i <= 2 ? 2 : 4), Status = "Available", Area = "Khu Tầng 1" });
+                    for (int i = 7; i <= 10; i++) context.Tables.Add(new Table { RestaurantId = r1.Id, TableNumber = $"Bàn {i:D2}", Capacity = 4, Status = "Available", Area = "Khu Sân vườn" });
+                    for (int i = 11; i <= 12; i++) context.Tables.Add(new Table { RestaurantId = r1.Id, TableNumber = $"Bàn {i:D2}", Capacity = 6, Status = "Available", Area = "Khu VIP" });
+                    context.SaveChanges();
+                }
             }
 
             // 4. Employees
             if (!context.Employees.Any())
             {
                 var r1Id = context.Restaurants.First().Id;
-                var admin = context.Users.FirstOrDefault(u => u.Email == "admin@growviet.com")?.Id ?? 0;
-                var bep = context.Users.FirstOrDefault(u => u.Email == "bep@growviet.com")?.Id ?? 0;
-                var giao = context.Users.FirstOrDefault(u => u.Email == "giaohang@growviet.com")?.Id ?? 0;
-                var man = context.Users.FirstOrDefault(u => u.Email == "manager@growviet.com")?.Id ?? 0;
+                var admin = context.Users.FirstOrDefault(u => u.Email == "admin@nutribite.vn")?.Id ?? 0;
+                var bep = context.Users.FirstOrDefault(u => u.Email == "bep@nutribite.vn")?.Id ?? 0;
+                var giao = context.Users.FirstOrDefault(u => u.Email == "giaohang@nutribite.vn")?.Id ?? 0;
+                var man = context.Users.FirstOrDefault(u => u.Email == "manager@nutribite.vn")?.Id ?? 0;
 
                 if (admin > 0) context.Employees.Add(new Employee { UserId = admin, RestaurantId = r1Id, Position = "Admin" });
                 if (bep > 0) context.Employees.Add(new Employee { UserId = bep, RestaurantId = r1Id, Position = "KitchenStaff" });
@@ -286,23 +297,44 @@ namespace GrowViet.Data
             }
 
             // 9. Promotions
+            var promoEndDate = new DateTime(2027, 12, 31, 23, 59, 59, DateTimeKind.Utc);
             if (!context.Promotions.Any())
             {
                 context.Promotions.AddRange(
-                    new Promotion { Code = "NEW10", Description = "Giảm 10% đơn đầu tiên", DiscountPercent = 10, StartDate = DateTime.UtcNow, EndDate = DateTime.UtcNow.AddMonths(1), IsActive = true },
-                    new Promotion { Code = "HEALTHY20", Description = "Giảm 20% gói Healthy", DiscountPercent = 20, StartDate = DateTime.UtcNow, EndDate = DateTime.UtcNow.AddMonths(1), IsActive = true },
-                    new Promotion { Code = "WEEKEND", Description = "Ưu đãi cuối tuần", DiscountPercent = 15, StartDate = DateTime.UtcNow, EndDate = DateTime.UtcNow.AddMonths(1), IsActive = true },
-                    new Promotion { Code = "MUSCLEUP", Description = "Combo tăng cơ", DiscountPercent = 12, StartDate = DateTime.UtcNow, EndDate = DateTime.UtcNow.AddMonths(1), IsActive = true },
-                    new Promotion { Code = "FREESHIP", Description = "Miễn phí vận chuyển", DiscountPercent = 100, StartDate = DateTime.UtcNow, EndDate = DateTime.UtcNow.AddMonths(1), IsActive = true }
+                    new Promotion { Code = "NUTRI20", Description = "Giảm 20% toàn bộ đơn hàng NutriBite", DiscountPercent = 20, StartDate = DateTime.UtcNow, EndDate = promoEndDate, IsActive = true },
+                    new Promotion { Code = "NEW10", Description = "Giảm 10% đơn đầu tiên", DiscountPercent = 10, StartDate = DateTime.UtcNow, EndDate = promoEndDate, IsActive = true },
+                    new Promotion { Code = "HEALTHY20", Description = "Giảm 20% gói Healthy", DiscountPercent = 20, StartDate = DateTime.UtcNow, EndDate = promoEndDate, IsActive = true },
+                    new Promotion { Code = "WEEKEND", Description = "Ưu đãi cuối tuần", DiscountPercent = 15, StartDate = DateTime.UtcNow, EndDate = promoEndDate, IsActive = true },
+                    new Promotion { Code = "MUSCLEUP", Description = "Combo tăng cơ", DiscountPercent = 12, StartDate = DateTime.UtcNow, EndDate = promoEndDate, IsActive = true },
+                    new Promotion { Code = "FREESHIP", Description = "Miễn phí vận chuyển", DiscountPercent = 100, StartDate = DateTime.UtcNow, EndDate = promoEndDate, IsActive = true }
                 );
                 context.SaveChanges();
+            }
+            else
+            {
+                bool promoChanged = false;
+                var existingPromos = context.Promotions.ToList();
+                foreach (var p in existingPromos)
+                {
+                    if (p.EndDate < promoEndDate)
+                    {
+                        p.EndDate = promoEndDate;
+                        promoChanged = true;
+                    }
+                }
+                if (!existingPromos.Any(p => p.Code.ToUpper() == "NUTRI20"))
+                {
+                    context.Promotions.Add(new Promotion { Code = "NUTRI20", Description = "Giảm 20% toàn bộ đơn hàng NutriBite", DiscountPercent = 20, StartDate = DateTime.UtcNow, EndDate = promoEndDate, IsActive = true });
+                    promoChanged = true;
+                }
+                if (promoChanged) context.SaveChanges();
             }
 
             // 10. Orders, OrderDetails, Payments, DeliverySchedules, TableReservations, Reviews, Notifications
             if (context.Orders.Count() < 15)
             {
                 var foods = context.Foods.Take(10).ToList();
-                var deliveryStaff = context.Users.FirstOrDefault(u => u.Email == "giaohang@growviet.com")?.Id ?? context.Users.First().Id;
+                var deliveryStaff = context.Users.FirstOrDefault(u => u.Email == "giaohang@nutribite.vn")?.Id ?? context.Users.First().Id;
                 
                 string[] statuses = { "Pending", "Preparing", "Delivering", "Completed", "Cancelled" };
                 var rnd = new Random();

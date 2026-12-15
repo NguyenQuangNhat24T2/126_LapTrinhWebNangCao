@@ -186,6 +186,7 @@
                     <button type="button" class="nb-btn-apply-coupon" onclick="applyCoupon()">Áp dụng</button>
                 </div>
                 <div class="nb-coupon-msg" id="coupon-message"></div>
+                <div id="active-vouchers-list" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
 
                 <!-- Đường kẻ đứt ngăn cách -->
                 <div class="nb-cost-divider"></div>
@@ -317,7 +318,7 @@
         // State
         let allFoodsCache = [];
         let deliveryMethod = 'ship'; // 'ship' or 'takeaway'
-        let appliedCouponRate = 0; // 0.2 for 20%
+        let appliedDiscountPercent = 0; // 20 for 20%
         let appliedCouponCode = '';
 
         const DEFAULT_FOOD_IMG = 'https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=400&q=80';
@@ -362,6 +363,27 @@
                 console.warn('Could not cache foods for cart enrichment:', e);
             }
 
+            // Restore saved voucher if present
+            try {
+                const savedVoucher = JSON.parse(localStorage.getItem('nb_applied_voucher') || 'null');
+                const savedCode = savedVoucher && (savedVoucher.voucherCode || savedVoucher.code);
+                const savedPct = savedVoucher && (savedVoucher.discountPercent !== undefined ? Number(savedVoucher.discountPercent) : Math.round((Number(savedVoucher.rate) || 0) * 100));
+                if (savedVoucher && savedCode && savedPct > 0) {
+                    appliedCouponCode = String(savedCode).trim().toUpperCase();
+                    appliedDiscountPercent = savedPct;
+                    const couponInput = document.getElementById('coupon-input');
+                    const msgEl = document.getElementById('coupon-message');
+                    if (couponInput) couponInput.value = appliedCouponCode;
+                    if (msgEl) {
+                        msgEl.className = 'nb-coupon-msg success';
+                        msgEl.innerText = appliedCouponCode === 'FREESHIP'
+                            ? 'Đang áp dụng mã FREESHIP (Miễn phí vận chuyển)'
+                            : `Đang áp dụng mã ${appliedCouponCode} (Giảm ${appliedDiscountPercent}%)`;
+                    }
+                }
+            } catch (e) {}
+
+            loadActivePromotions();
             renderCart();
         });
 
@@ -525,6 +547,27 @@
                 userCart.splice(idx, 1);
             }
             saveSafeCart(userCart);
+            // Restore saved voucher if present
+            try {
+                const savedVoucher = JSON.parse(localStorage.getItem('nb_applied_voucher') || 'null');
+                const savedCode = savedVoucher && (savedVoucher.voucherCode || savedVoucher.code);
+                const savedPct = savedVoucher && (savedVoucher.discountPercent !== undefined ? Number(savedVoucher.discountPercent) : Math.round((Number(savedVoucher.rate) || 0) * 100));
+                if (savedVoucher && savedCode && savedPct > 0) {
+                    appliedCouponCode = String(savedCode).trim().toUpperCase();
+                    appliedDiscountPercent = savedPct;
+                    const couponInput = document.getElementById('coupon-input');
+                    const msgEl = document.getElementById('coupon-message');
+                    if (couponInput) couponInput.value = appliedCouponCode;
+                    if (msgEl) {
+                        msgEl.className = 'nb-coupon-msg success';
+                        msgEl.innerText = appliedCouponCode === 'FREESHIP'
+                            ? 'Đang áp dụng mã FREESHIP (Miễn phí vận chuyển)'
+                            : `Đang áp dụng mã ${appliedCouponCode} (Giảm ${appliedDiscountPercent}%)`;
+                    }
+                }
+            } catch (e) {}
+
+            loadActivePromotions();
             renderCart();
         }
 
@@ -536,6 +579,27 @@
             const removedName = userCart[idx].name;
             userCart.splice(idx, 1);
             saveSafeCart(userCart);
+            // Restore saved voucher if present
+            try {
+                const savedVoucher = JSON.parse(localStorage.getItem('nb_applied_voucher') || 'null');
+                const savedCode = savedVoucher && (savedVoucher.voucherCode || savedVoucher.code);
+                const savedPct = savedVoucher && (savedVoucher.discountPercent !== undefined ? Number(savedVoucher.discountPercent) : Math.round((Number(savedVoucher.rate) || 0) * 100));
+                if (savedVoucher && savedCode && savedPct > 0) {
+                    appliedCouponCode = String(savedCode).trim().toUpperCase();
+                    appliedDiscountPercent = savedPct;
+                    const couponInput = document.getElementById('coupon-input');
+                    const msgEl = document.getElementById('coupon-message');
+                    if (couponInput) couponInput.value = appliedCouponCode;
+                    if (msgEl) {
+                        msgEl.className = 'nb-coupon-msg success';
+                        msgEl.innerText = appliedCouponCode === 'FREESHIP'
+                            ? 'Đang áp dụng mã FREESHIP (Miễn phí vận chuyển)'
+                            : `Đang áp dụng mã ${appliedCouponCode} (Giảm ${appliedDiscountPercent}%)`;
+                    }
+                }
+            } catch (e) {}
+
+            loadActivePromotions();
             renderCart();
 
             if (typeof showToast === 'function') {
@@ -547,7 +611,28 @@
         function handleClearAllCart() {
             if (confirm('Bạn có chắc chắn muốn xóa toàn bộ món ăn trong giỏ hàng?')) {
                 clearCart();
-                renderCart();
+                // Restore saved voucher if present
+            try {
+                const savedVoucher = JSON.parse(localStorage.getItem('nb_applied_voucher') || 'null');
+                const savedCode = savedVoucher && (savedVoucher.voucherCode || savedVoucher.code);
+                const savedPct = savedVoucher && (savedVoucher.discountPercent !== undefined ? Number(savedVoucher.discountPercent) : Math.round((Number(savedVoucher.rate) || 0) * 100));
+                if (savedVoucher && savedCode && savedPct > 0) {
+                    appliedCouponCode = String(savedCode).trim().toUpperCase();
+                    appliedDiscountPercent = savedPct;
+                    const couponInput = document.getElementById('coupon-input');
+                    const msgEl = document.getElementById('coupon-message');
+                    if (couponInput) couponInput.value = appliedCouponCode;
+                    if (msgEl) {
+                        msgEl.className = 'nb-coupon-msg success';
+                        msgEl.innerText = appliedCouponCode === 'FREESHIP'
+                            ? 'Đang áp dụng mã FREESHIP (Miễn phí vận chuyển)'
+                            : `Đang áp dụng mã ${appliedCouponCode} (Giảm ${appliedDiscountPercent}%)`;
+                    }
+                }
+            } catch (e) {}
+
+            loadActivePromotions();
+            renderCart();
                 if (typeof showToast === 'function') {
                     showToast('Đã làm trống giỏ hàng!', 'info');
                 }
@@ -589,20 +674,37 @@
             if (subtotalEl) subtotalEl.innerText = subtotal.toLocaleString('vi-VN') + ' đ';
 
             let discountAmount = 0;
-            if (appliedCouponRate > 0 && subtotal > 0) {
-                discountAmount = Math.round(subtotal * appliedCouponRate);
-                if (discountRow) discountRow.style.display = 'flex';
-                if (discountEl) discountEl.innerText = `-${discountAmount.toLocaleString('vi-VN')} đ`;
+            if (appliedCouponCode && appliedDiscountPercent > 0 && subtotal > 0) {
+                if (appliedCouponCode === 'FREESHIP') {
+                    discountAmount = 0;
+                    if (discountRow) discountRow.style.display = 'flex';
+                    if (discountEl) discountEl.innerText = 'Miễn phí vận chuyển';
+                } else {
+                    discountAmount = Math.round(subtotal * (appliedDiscountPercent / 100));
+                    if (discountRow) discountRow.style.display = 'flex';
+                    if (discountEl) discountEl.innerText = `-${discountAmount.toLocaleString('vi-VN')} đ`;
+                }
             } else {
                 if (discountRow) discountRow.style.display = 'none';
             }
 
             const grandTotal = Math.max(0, subtotal - discountAmount);
             if (grandTotalEl) grandTotalEl.innerText = grandTotal.toLocaleString('vi-VN') + ' đ';
+
+            if (appliedCouponCode && appliedDiscountPercent > 0) {
+                localStorage.setItem('nb_applied_voucher', JSON.stringify({
+                    code: appliedCouponCode,
+                    voucherCode: appliedCouponCode,
+                    discountPercent: appliedDiscountPercent,
+                    rate: appliedDiscountPercent / 100,
+                    discountAmount: discountAmount,
+                    finalTotal: grandTotal
+                }));
+            }
         }
 
         function renderCartSummaryOnly() {
-            let userCart = getUserCart();
+            let userCart = getSafeCart();
             let subtotal = 0;
             userCart.forEach(item => {
                 subtotal += (item.price || 0) * (item.quantity || 1);
@@ -610,38 +712,67 @@
             updateSummaryCosts(subtotal);
         }
 
-        // Coupon Handling
-        function applyCoupon() {
+        // Load active promotions from DB for quick-select chips
+        async function loadActivePromotions() {
+            const container = document.getElementById('active-vouchers-list');
+            if (!container) return;
+            try {
+                const promos = await apiFetch('/Promotions/active');
+                if (!Array.isArray(promos) || promos.length === 0) {
+                    container.innerHTML = '';
+                    return;
+                }
+                container.innerHTML = promos.map(p => {
+                    const label = p.code === 'FREESHIP'
+                        ? 'FREESHIP (Free ship)'
+                        : `${p.code} (-${Number(p.discountPercent)}%)`;
+                    return `<button type="button" onclick="selectSuggestedVoucher('${p.code}')" title="${(p.description || '').replace(/"/g, '&quot;')}" style="border:1px dashed #10B981; background:#ECFDF5; color:#047857; border-radius:999px; padding:4px 10px; font-size:0.75rem; font-weight:700; cursor:pointer; transition:all 0.2s;">🏷️ ${label}</button>`;
+                }).join('');
+            } catch (e) {
+                container.innerHTML = '';
+            }
+        }
+
+        function selectSuggestedVoucher(code) {
+            const input = document.getElementById('coupon-input');
+            if (input) input.value = code;
+            applyCoupon(code);
+        }
+
+        // Coupon Handling via Backend Promotions API
+        async function applyCoupon(overrideCode) {
             const input = document.getElementById('coupon-input');
             const msgEl = document.getElementById('coupon-message');
             if (!input || !msgEl) return;
 
-            const code = input.value.trim().toUpperCase();
+            const code = (overrideCode || input.value || '').trim().toUpperCase();
             if (!code) {
                 msgEl.className = 'nb-coupon-msg error';
                 msgEl.innerText = 'Vui lòng nhập mã giảm giá!';
                 return;
             }
 
-            if (code === 'NUTRI20' || code === 'MACRO20') {
-                appliedCouponRate = 0.2;
-                appliedCouponCode = code;
-                localStorage.setItem('nb_applied_voucher', JSON.stringify({ code: appliedCouponCode, rate: appliedCouponRate }));
+            msgEl.className = 'nb-coupon-msg';
+            msgEl.innerText = 'Đang kiểm tra mã khuyến mãi...';
+
+            try {
+                const promo = await apiFetch(`/Promotions/validate?code=${encodeURIComponent(code)}`);
+                appliedCouponCode = (promo.code || code).toUpperCase();
+                appliedDiscountPercent = Number(promo.discountPercent) || 0;
+                input.value = appliedCouponCode;
+
                 msgEl.className = 'nb-coupon-msg success';
-                msgEl.innerText = 'Áp dụng mã thành công! Giảm 20% tổng đơn.';
+                msgEl.innerText = appliedCouponCode === 'FREESHIP'
+                    ? `Áp dụng mã ${appliedCouponCode} thành công! Miễn phí vận chuyển.`
+                    : `Áp dụng mã ${appliedCouponCode} thành công! Giảm ${appliedDiscountPercent}%`;
+
                 renderCartSummaryOnly();
-            } else if (code === 'HEALTHY10' || code === 'FREESHIP') {
-                appliedCouponRate = 0.1;
-                appliedCouponCode = code;
-                localStorage.setItem('nb_applied_voucher', JSON.stringify({ code: appliedCouponCode, rate: appliedCouponRate }));
-                msgEl.className = 'nb-coupon-msg success';
-                msgEl.innerText = 'Áp dụng mã thành công! Giảm 10% tổng đơn.';
-                renderCartSummaryOnly();
-            } else {
-                appliedCouponRate = 0;
+            } catch (err) {
+                appliedDiscountPercent = 0;
+                appliedCouponCode = '';
                 localStorage.removeItem('nb_applied_voucher');
                 msgEl.className = 'nb-coupon-msg error';
-                msgEl.innerText = 'Mã giảm giá không tồn tại hoặc đã hết hạn!';
+                msgEl.innerText = err?.message || 'Mã giảm giá không tồn tại hoặc đã hết hạn!';
                 renderCartSummaryOnly();
             }
         }

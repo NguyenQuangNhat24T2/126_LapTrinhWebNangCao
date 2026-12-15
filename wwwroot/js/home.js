@@ -21,6 +21,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     loadTopSellingDishes(); // Best Seller Section 5 (RESTful API)
     await loadLiveMenu();
     loadNutritionNews();
+    loadReviewHighlights();
     initScrollReveal();
 });
 
@@ -205,6 +206,41 @@ function renderTopSellingSkeletons() {
             </div>
         </div>
     `).join('');
+}
+
+async function loadReviewHighlights() {
+    const grid = document.getElementById('home-reviews-grid');
+    if (!grid) return;
+
+    try {
+        const res = await fetch('/api/Reviews/highlights');
+        const list = res.ok ? await res.json() : [];
+        if (!Array.isArray(list) || list.length === 0) {
+            grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:#94A3B8;">Đang cập nhật đánh giá từ khách hàng...</div>';
+            return;
+        }
+
+        grid.innerHTML = list.slice(0, 3).map(r => {
+            const stars = '★'.repeat(Math.min(5, Math.max(1, r.rating || 5)));
+            const dateStr = r.createdAt ? new Date(r.createdAt).toLocaleDateString('vi-VN') : '';
+            const cleanComment = String(r.comment || '').replace(/\[TAGS:\s*([^\]]+)\]\s*/i, (_, tags) => `${tags} • `);
+            return `
+                <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:20px; padding:1.5rem; box-shadow:0 6px 20px rgba(15,23,42,0.04); display:flex; flex-direction:column; gap:10px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="color:#F59E0B; font-size:1.05rem; letter-spacing:2px;">${stars}</span>
+                        <span style="font-size:0.78rem; color:#94A3B8;">${dateStr}</span>
+                    </div>
+                    <p style="font-size:0.92rem; color:#334155; line-height:1.55; margin:0; flex:1;">"${escapeHtml(cleanComment)}"</p>
+                    <div style="border-top:1px dashed #E2E8F0; padding-top:10px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                        <strong style="font-size:0.88rem; color:#0F172A;">👤 ${escapeHtml(r.customerName || 'Khách hàng NutriBite')}</strong>
+                        <span style="font-size:0.78rem; color:#059669; font-weight:700;">🥗 ${escapeHtml(r.foodName || '')}</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    } catch (e) {
+        console.warn('Could not load review highlights:', e);
+    }
 }
 
 async function loadTopSellingDishes() {
@@ -543,6 +579,8 @@ function loadNutritionNews() {
             title: "Tối ưu hóa Macro: Bí quyết tăng cơ nạc không tích mỡ thừa",
             excerpt: "Hiểu rõ vai trò của Protein sinh học cao và thời điểm nạp tinh bột hấp thu chậm quanh giờ tập luyện.",
             tag: "Kiến thức Macro",
+            source: "Nguồn: Vinmec",
+            url: "https://www.vinmec.com/vie/bai-viet/xay-dung-che-do-tang-co-giam-mo-hop-ly-lanh-manh-vi",
             date: "30 Tháng 10, 2026",
             readTime: "4 phút đọc",
             image: "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=600&q=80"
@@ -551,6 +589,8 @@ function loadNutritionNews() {
             title: "Thâm hụt Calo an toàn: Giảm mỡ bền vững mà không bị kiệt sức",
             excerpt: "Cách thiết lập mức Deficit từ 300 - 500 Kcal mỗi ngày kết hợp cùng thực đơn giàu vi chất chống mất cơ.",
             tag: "Giảm cân khoa học",
+            source: "Nguồn: BVĐK Tâm Anh",
+            url: "https://tamanhhospital.vn/tham-hut-calo/",
             date: "28 Tháng 10, 2026",
             readTime: "5 phút đọc",
             image: "https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=600&q=80"
@@ -559,6 +599,8 @@ function loadNutritionNews() {
             title: "Chế độ Eat Clean chuẩn văn phòng: Đủ năng lượng cả ngày dài",
             excerpt: "Giải pháp cho bữa ăn trưa nhẹ bụng, loại bỏ cảm giác uể oải giờ chiều và cân bằng chỉ số đường huyết.",
             tag: "Lối sống Healthy",
+            source: "Nguồn: Vinmec",
+            url: "https://www.vinmec.com/vie/bai-viet/che-do-eat-clean-la-gi-vi",
             date: "25 Tháng 10, 2026",
             readTime: "3 phút đọc",
             image: "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=600&q=80"
@@ -567,23 +609,60 @@ function loadNutritionNews() {
 
     container.innerHTML = newsData.map(item => `
         <article class="nb-news-card nb-reveal">
-            <div class="nb-news-thumb">
+            <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="nb-news-thumb" style="display: block;">
                 <img src="${item.image}" alt="${item.title}" loading="lazy">
-            </div>
+            </a>
             <div class="nb-news-body">
                 <div class="nb-news-meta">
                     <span class="nb-news-tag">${item.tag}</span>
-                    <span>${item.date}</span>
+                    <span style="font-size: 0.76rem; font-weight: 700; color: #059669;">${item.source}</span>
                 </div>
-                <h3 class="nb-news-title">${item.title}</h3>
+                <a href="${item.url}" target="_blank" rel="noopener noreferrer" style="text-decoration: none; color: inherit;">
+                    <h3 class="nb-news-title">${item.title}</h3>
+                </a>
                 <p class="nb-news-excerpt">${item.excerpt}</p>
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-top: auto;">
-                    <a href="profile.html?tab=tdee" class="nb-news-read">Đọc bài viết <i class="fa-solid fa-arrow-right"></i></a>
+                    <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="nb-news-read">Đọc bài viết ↗</a>
                     <span style="font-size: 0.78rem; color: #94A3B8;"><i class="fa-regular fa-clock"></i> ${item.readTime}</span>
                 </div>
             </div>
         </article>
     `).join('');
+}
+
+async function loadReviewHighlights() {
+    const grid = document.getElementById('home-reviews-grid');
+    if (!grid) return;
+
+    try {
+        const res = await fetch('/api/Reviews/highlights');
+        const list = res.ok ? await res.json() : [];
+        if (!Array.isArray(list) || list.length === 0) {
+            grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:#94A3B8;">Đang cập nhật đánh giá từ khách hàng...</div>';
+            return;
+        }
+
+        grid.innerHTML = list.slice(0, 3).map(r => {
+            const stars = '★'.repeat(Math.min(5, Math.max(1, r.rating || 5)));
+            const dateStr = r.createdAt ? new Date(r.createdAt).toLocaleDateString('vi-VN') : '';
+            const cleanComment = String(r.comment || '').replace(/\[TAGS:\s*([^\]]+)\]\s*/i, (_, tags) => `${tags} • `);
+            return `
+                <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:20px; padding:1.5rem; box-shadow:0 6px 20px rgba(15,23,42,0.04); display:flex; flex-direction:column; gap:10px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="color:#F59E0B; font-size:1.05rem; letter-spacing:2px;">${stars}</span>
+                        <span style="font-size:0.78rem; color:#94A3B8;">${dateStr}</span>
+                    </div>
+                    <p style="font-size:0.92rem; color:#334155; line-height:1.55; margin:0; flex:1;">"${escapeHtml(cleanComment)}"</p>
+                    <div style="border-top:1px dashed #E2E8F0; padding-top:10px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                        <strong style="font-size:0.88rem; color:#0F172A;">👤 ${escapeHtml(r.customerName || 'Khách hàng NutriBite')}</strong>
+                        <span style="font-size:0.78rem; color:#059669; font-weight:700;">🥗 ${escapeHtml(r.foodName || '')}</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    } catch (e) {
+        console.warn('Could not load review highlights:', e);
+    }
 }
 
 /* ==========================================================================

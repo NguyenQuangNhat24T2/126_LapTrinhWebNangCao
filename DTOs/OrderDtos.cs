@@ -25,6 +25,9 @@ namespace GrowViet.DTOs
         public string? PaymentMethod { get; set; }
         public int? TableReservationId { get; set; }
         public int? DeliveryAddressId { get; set; }
+        public string? VoucherCode { get; set; }
+        public decimal DiscountAmount { get; set; } = 0;
+        public decimal? TotalAmount { get; set; }
         public List<CreateOrderDetailDto>? Details { get; set; }
         public List<CreateOrderDetailDto>? Items { get; set; }
     }

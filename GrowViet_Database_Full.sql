@@ -756,11 +756,12 @@ IF NOT EXISTS (SELECT * FROM [Promotions])
 BEGIN
     SET IDENTITY_INSERT [Promotions] ON;
     INSERT INTO [Promotions] ([Id], [Code], [Description], [DiscountPercent], [StartDate], [EndDate], [IsActive]) VALUES
-    (1, N'NEW10', N'Giảm ngay 10% cho thành viên mới của NutriBite', 10.00, GETUTCDATE(), DATEADD(MONTH, 3, GETUTCDATE()), 1),
-    (2, N'HEALTHY20', N'Giảm 20% khi đăng ký gói Healthy từ 14 ngày trở lên', 20.00, GETUTCDATE(), DATEADD(MONTH, 3, GETUTCDATE()), 1),
-    (3, N'WEEKEND', N'Ưu đãi 15% bùng nổ cuối tuần thư thái', 15.00, GETUTCDATE(), DATEADD(MONTH, 3, GETUTCDATE()), 1),
-    (4, N'MUSCLEUP', N'Ưu đãi 12% toàn bộ Combo Tăng cơ dành cho Gymer', 12.00, GETUTCDATE(), DATEADD(MONTH, 3, GETUTCDATE()), 1),
-    (5, N'FREESHIP', N'Miễn phí 100% cước phí giao hàng nội thành Đà Nẵng', 100.00, GETUTCDATE(), DATEADD(MONTH, 3, GETUTCDATE()), 1);
+    (1, N'NEW10', N'Giảm ngay 10% cho thành viên mới của NutriBite', 10.00, GETUTCDATE(), '2027-12-31T23:59:59', 1),
+    (2, N'HEALTHY20', N'Giảm 20% khi đăng ký gói Healthy từ 14 ngày trở lên', 20.00, GETUTCDATE(), '2027-12-31T23:59:59', 1),
+    (3, N'WEEKEND', N'Ưu đãi 15% bùng nổ cuối tuần thư thái', 15.00, GETUTCDATE(), '2027-12-31T23:59:59', 1),
+    (4, N'MUSCLEUP', N'Ưu đãi 12% toàn bộ Combo Tăng cơ dành cho Gymer', 12.00, GETUTCDATE(), '2027-12-31T23:59:59', 1),
+    (5, N'FREESHIP', N'Miễn phí 100% cước phí giao hàng nội thành Đà Nẵng', 100.00, GETUTCDATE(), '2027-12-31T23:59:59', 1),
+    (6, N'NUTRI20', N'Giảm ngay 20% toàn bộ đơn hàng NutriBite', 20.00, GETUTCDATE(), '2027-12-31T23:59:59', 1);
     SET IDENTITY_INSERT [Promotions] OFF;
 END
 GO

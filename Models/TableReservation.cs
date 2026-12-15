@@ -15,5 +15,8 @@ namespace GrowViet.Models
         public TimeSpan ReservationTime { get; set; }
         public int NumberOfPeople { get; set; }
         public string Status { get; set; }
+        public string CustomerName { get; set; } = string.Empty;
+        public string CustomerPhone { get; set; } = string.Empty;
+        public string Note { get; set; } = string.Empty;
     }
 }

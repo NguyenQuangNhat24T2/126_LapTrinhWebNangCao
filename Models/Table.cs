@@ -11,5 +11,7 @@ namespace GrowViet.Models
         public string TableNumber { get; set; }
         public int Capacity { get; set; }
         public string Status { get; set; }
+        public string Area { get; set; } = "Khu Tầng 1";
+        public int? MergedWithTableId { get; set; }
     }
 }

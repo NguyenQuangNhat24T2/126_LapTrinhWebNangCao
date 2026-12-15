@@ -17,17 +17,24 @@ function setToken(token) {
 function getToken() { 
     return localStorage.getItem('gw_token') || localStorage.getItem('token') || null; 
 }
-function logout() { 
-    localStorage.removeItem('gw_token'); 
-    localStorage.removeItem('token'); 
+function logout(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    localStorage.removeItem('nutribite_token');
+    localStorage.removeItem('nutribite_user');
+    localStorage.removeItem('admin_session');
+    localStorage.removeItem('gw_token');
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
     localStorage.removeItem('nutribite_user_name');
     localStorage.removeItem('nutribite_user_email');
-    if (window.location.pathname.includes('profile.html') || window.location.pathname.includes('orders.html') || window.location.pathname.includes('checkout.html')) {
-        window.location.href = 'index.html';
-    } else {
-        window.location.reload();
-    }
+    sessionStorage.clear();
+
+    document.cookie = 'token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+    document.cookie = 'gw_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+
+    window.location.replace('/login.html');
 }
+window.logout = logout;
 
 // Global User Dropdown Handlers
 function toggleUserDropdown(event) {

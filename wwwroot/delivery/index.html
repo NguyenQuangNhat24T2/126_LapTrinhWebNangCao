@@ -1010,10 +1010,18 @@
         </ul>
         
         <div class="driver-card">
-            <img src="https://ui-avatars.com/api/?name=Driver&background=10B981&color=fff&bold=true" id="sidebar-avatar" alt="Driver">
+            <img src="https://ui-avatars.com/api/?name=TT&background=10B981&color=fff&bold=true" id="sidebar-avatar" alt="Driver">
             <h4 id="sidebar-name">Đang tải...</h4>
-            <p class="driver-role">Đối tác Giao hàng NutriBite</p>
-            <p class="driver-plate">Biển số: <strong>43-C1 882.19</strong></p>
+            <p class="driver-role" id="sidebar-role">Đối tác Giao hàng NutriBite</p>
+            <p class="driver-plate">Biển số: <strong id="sidebar-plate">43-C1 882.19</strong></p>
+            <div id="shipper-switcher-wrap" style="display:none; margin: 10px 0 8px;">
+                <button type="button" id="btn-toggle-shipper-menu" onclick="toggleShipperDropdown()" style="width:100%; background:rgba(16,185,129,0.16); color:#34D399; border:1px solid rgba(16,185,129,0.35); border-radius:10px; padding:7px 10px; font-size:0.8rem; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
+                    ⇄ Đổi tài xế
+                </button>
+                <div id="shipper-switcher-dropdown" style="display:none; margin-top:6px; background:#1E293B; border:1px solid rgba(255,255,255,0.12); border-radius:10px; padding:4px; text-align:left;">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
             <button class="logout-btn" onclick="logoutStaff()">🚪 Đăng xuất</button>
         </div>
     </div>
@@ -1193,7 +1201,7 @@
                             <div class="hub-icon">🍳</div>
                             <div class="hub-info">
                                 <strong>Trạm Bếp NutriBite Central</strong>
-                                <p>36 Bạch Đằng, Hải Châu, Đà Nẵng</p>
+                                <p>123 Nguyễn Văn Linh, Quận Hải Châu, TP. Đà Nẵng</p>
                                 <span class="hub-tag">🟢 Điểm xuất phát & lấy món</span>
                             </div>
                             <button class="btn-hub-focus" onclick="focusKitchenOnMap()" title="Về trung tâm Bếp">🎯</button>
@@ -1578,7 +1586,7 @@
                         <h4 style="font-size:0.95rem; font-weight:800; color:#0F172A; margin-bottom:8px;">🏪 Địa Điểm Nộp Tiền Mặt Trực Tiếp:</h4>
                         <p style="font-size:0.88rem; color:#334155; line-height:1.4; margin-bottom:10px;">
                             <strong>Quầy Thu Ngân - Trạm Bếp NutriBite Central</strong><br>
-                            36 Bạch Đằng, P. Hải Châu 1, Q. Hải Châu, TP. Đà Nẵng
+                            123 Nguyễn Văn Linh, Quận Hải Châu, TP. Đà Nẵng
                         </p>
                         <div style="background:#FEF3C7; border:1px solid #FDE68A; padding:10px 12px; border-radius:10px; font-size:0.82rem; color:#92400E;">
                             ⏱️ Giờ tiếp nhận đối soát: 06:30 - 21:00 hàng ngày. Vui lòng giữ lại biên lai đối soát sau khi bàn giao tiền mặt.
@@ -1621,6 +1629,6 @@
     <!-- Leaflet JS CDN -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="../js/app.js?v=2"></script>
-    <script src="js/delivery.js?v=4"></script>
+    <script src="js/delivery.js?v=7"></script>
 </body>
 </html>

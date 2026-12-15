@@ -25,12 +25,12 @@
         body { background: var(--bg); display: flex; min-height: 100vh; overflow-x: hidden; color: var(--text-main); }
 
         /* Sidebar KDS */
-        .sidebar { width: 270px; background: #0F172A; color: #fff; padding: 1.6rem 1.2rem; display: flex; flex-direction: column; transition: 0.3s; flex-shrink: 0; }
+        .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 260px; background: #0F172A; color: #fff; padding: 1.6rem 1rem; display: flex; flex-direction: column; transition: 0.3s; z-index: 150; overflow-y: auto; box-sizing: border-box; }
         .sidebar-brand { font-size: 1.65rem; font-weight: 900; color: var(--primary); margin-bottom: 1.8rem; text-align: center; letter-spacing: -0.5px; }
         .sidebar-brand span { color: #94A3B8; font-size: 0.74rem; display: block; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-top: 4px; }
         
         .nav-links { list-style: none; flex: 1; display: flex; flex-direction: column; gap: 6px; }
-        .nav-links a { display: flex; align-items: center; gap: 11px; padding: 11px 16px; color: #94A3B8; text-decoration: none; border-radius: 12px; font-weight: 600; transition: all 0.2s ease; cursor: pointer; font-size: 14px; user-select: none; }
+        .nav-links a { display: flex; align-items: center; gap: 10px; padding: 11px 14px; color: #94A3B8; text-decoration: none; border-radius: 12px; font-weight: 600; transition: all 0.2s ease; cursor: pointer; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; user-select: none; }
         .nav-links a:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
         .nav-links a.active { background: rgba(16, 185, 129, 0.12); color: var(--primary); font-weight: 700; border-left: 3px solid var(--primary); border-radius: 0 12px 12px 0; }
         
@@ -43,10 +43,10 @@
         .logout-btn:hover { background: #B91C1C; }
 
         /* Main Content Layout (Fixed Topbar & Free Content) */
-        .main-wrapper { flex: 1; display: flex; flex-direction: column; height: 100vh; overflow-y: auto; }
-        .topbar { background: var(--white); height: 72px; padding: 0 2.5rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.03); border-bottom: 1px solid var(--card-border); position: sticky; top: 0; z-index: 100; }
-        .topbar-left h1 { font-size: 1.45rem; font-weight: 900; color: #0F172A; letter-spacing: -0.5px; }
-        .topbar-left p { font-size: 0.82rem; color: var(--text-muted); margin-top: 1px; }
+        .main-wrapper { margin-left: 260px; width: calc(100% - 260px); box-sizing: border-box; min-width: 0; display: flex; flex-direction: column; min-height: 100vh; }
+        .topbar { background: #ffffff; padding: 24px 32px 20px 32px; display: flex; justify-content: space-between; align-items: center; gap: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 100; box-sizing: border-box; }
+        .topbar-left h1 { font-size: 22px; font-weight: 700; line-height: 1.3; margin-bottom: 6px; color: #0F172A; letter-spacing: -0.3px; }
+        .topbar-left p { font-size: 13.5px; color: #64748b; margin-top: 0; }
 
         .topbar-right { display: flex; align-items: center; gap: 14px; }
         .kds-clock { background: #F1F5F9; color: #0F172A; font-weight: 800; font-size: 0.92rem; padding: 7px 14px; border-radius: 10px; border: 1px solid #CBD5E1; display: inline-flex; align-items: center; gap: 6px; }
@@ -55,7 +55,7 @@
         @keyframes pulseDot { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); } 70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); } 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
 
         /* Content area with generous breathing room */
-        .content { padding: 2rem 2.5rem 3rem; max-width: 1650px; width: 100%; margin: 0 auto; }
+        .content { padding: 24px 32px; max-width: 100%; width: 100%; margin: 0 auto; box-sizing: border-box; overflow-x: hidden; }
 
         /* 4 Bento KPI Stats Cards */
         .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; margin-bottom: 2rem; }
@@ -558,7 +558,7 @@
 
         /* Modals */
         .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 99999; padding: 1rem; animation: fadeIn 0.2s ease-out; }
-        .modal-card { background: #fff; border-radius: 20px; width: 100%; max-width: 520px; padding: 1.8rem; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25); position: relative; animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1); max-height: 90vh; overflow-y: auto; }
+        .modal-card { background: #fff; border-radius: 20px; width: 100%; max-width: 520px; padding: 1.8rem; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25); position: relative; animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1); max-height: 90vh; overflow-y: auto; overflow-x: hidden; }
         @keyframes slideUp { from { opacity: 0; transform: translateY(20px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
         .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid #E2E8F0; }
         .modal-header h3 { font-size: 1.2rem; font-weight: 800; color: #0F172A; }
@@ -567,64 +567,83 @@
 
         /* NutriLabel Thermal Sticker (Decal Dán Hộp Cơm Chuẩn KDS) */
         .thermal-label-wrap {
+            width: 340px;
+            max-width: 100%;
+            margin: 0 auto;
             background: #fff;
-            border: 2px dashed #0F172A;
+            border: 1.5px dashed #94a3b8;
             border-radius: 12px;
-            padding: 18px;
-            font-family: 'Courier New', Courier, monospace;
-            color: #000;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            padding: 20px;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: #0F172A;
+            box-sizing: border-box;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
         }
-        .thermal-header { text-align: center; border-bottom: 1.5px solid #000; padding-bottom: 8px; margin-bottom: 10px; }
-        .thermal-logo { font-size: 1.25rem; font-weight: 900; letter-spacing: -0.5px; }
-        .thermal-sub { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; }
-        .thermal-nutrition-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.85rem; }
-        .thermal-nutrition-table td { padding: 4px 0; border-bottom: 1px dotted #888; }
-        .thermal-barcode { text-align: center; font-size: 1.5rem; letter-spacing: 5px; margin: 10px 0 4px; font-weight: 900; }
+        .thermal-header { text-align: center; border-bottom: 1.5px solid #0F172A; padding-bottom: 10px; margin-bottom: 10px; }
+        .thermal-logo { font-size: 1.05rem; font-weight: 900; letter-spacing: 0.3px; color: #059669; }
+        .thermal-sub { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.8px; color: #64748B; margin-top: 2px; font-weight: 700; }
+        .thermal-nutrition-box {
+            border-top: 2px solid #0F172A;
+            border-bottom: 2px solid #0F172A;
+            padding: 10px 0;
+            margin: 10px 0;
+        }
+        .thermal-cal-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #CBD5E1;
+            margin-bottom: 8px;
+        }
+        .thermal-macro-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            text-align: center;
+        }
+        .thermal-macro-cell {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            padding: 6px 4px;
+        }
+        .thermal-macro-cell span { display: block; font-size: 0.68rem; color: #64748B; font-weight: 600; }
+        .thermal-macro-cell strong { display: block; font-size: 0.88rem; color: #0F172A; font-weight: 800; margin-top: 2px; }
+        .thermal-barcode {
+            width: 220px;
+            height: 38px;
+            margin: 12px auto 6px;
+            background: repeating-linear-gradient(90deg, #0f172a 0 2px, transparent 2px 4px, #0f172a 4px 7px, transparent 7px 9px);
+        }
 
-        /* Print Media Query: Optimized only for 75-80mm Thermal Label Printing */
+        /* Print Media Query: In duy nhất 1 trang chứa tem dán hộp #printableSticker */
         @media print {
+            @page {
+                margin: 10mm;
+                size: auto;
+            }
+            html, body {
+                height: auto !important;
+                overflow: hidden !important;
+                background: #ffffff !important;
+            }
             body * {
                 visibility: hidden !important;
             }
-            #macro-label-modal,
-            #macro-label-modal * {
+            #printableSticker, #printableSticker * {
                 visibility: visible !important;
             }
-            #macro-label-modal {
-                position: absolute !important;
-                left: 0 !important;
-                top: 0 !important;
-                width: 100% !important;
-                height: auto !important;
-                background: #fff !important;
-                padding: 0 !important;
-                margin: 0 !important;
-                display: flex !important;
-                justify-content: center !important;
-                align-items: flex-start !important;
-                backdrop-filter: none !important;
-            }
-            .modal-card {
+            #printableSticker {
+                position: fixed !important;
+                left: 50% !important;
+                top: 10mm !important;
+                transform: translateX(-50%) !important;
+                width: 340px !important;
+                max-width: 100% !important;
                 box-shadow: none !important;
-                padding: 0 !important;
-                margin: 0 !important;
-                max-width: 80mm !important;
-                border: none !important;
-            }
-            .modal-header,
-            .modal-card > div:last-child {
-                display: none !important;
-            }
-            #macro-label-print-area {
-                width: 75mm !important;
-                margin: 0 auto !important;
-                padding: 0 !important;
-            }
-            .thermal-label-wrap {
-                border: 1.5px solid #000 !important;
-                box-shadow: none !important;
-                border-radius: 4px !important;
+                overflow: visible !important;
+                background: #ffffff !important;
             }
         }
 
@@ -634,9 +653,10 @@
         }
         @media (max-width: 768px) {
             body { flex-direction: column; }
-            .sidebar { width: 100%; padding: 1.2rem; }
-            .topbar { padding: 1rem; }
-            .content { padding: 1.2rem; }
+            .sidebar { position: static; width: 100%; padding: 1.2rem; }
+            .main-wrapper { margin-left: 0; width: 100%; }
+            .topbar { padding: 16px 18px; flex-wrap: wrap; }
+            .content { padding: 16px 18px; }
             .stats-grid { grid-template-columns: 1fr; }
             .orders-grid { grid-template-columns: 1fr; }
         }
@@ -650,10 +670,10 @@
             <span>Kitchen Display System</span>
         </div>
         <ul class="nav-links">
-            <li><a class="tab-link active" data-tab="orders">🍳 Trạm Nấu Đơn Lẻ (Live KDS)</a></li>
-            <li><a class="tab-link" data-tab="mealprep">📅 Lịch Nấu Gói Ăn (Meal Prep)</a></li>
-            <li><a class="tab-link" data-tab="inventory">🥩 Kho Nguyên Liệu & Định Lượng</a></li>
-            <li><a class="tab-link" data-tab="menu">🥗 Quản Lý Thực Đơn & Công Thức</a></li>
+            <li><a class="tab-link active" data-tab="orders">🍳 Trạm Nấu Đơn Lẻ (KDS)</a></li>
+            <li><a class="tab-link" data-tab="mealprep">📅 Lịch Nấu Gói Ăn</a></li>
+            <li><a class="tab-link" data-tab="inventory">🥩 Kho Nguyên Liệu</a></li>
+            <li><a class="tab-link" data-tab="menu">🥗 Thực Đơn & Công Thức</a></li>
             <li><a class="tab-link" data-tab="settings">⚙️ Cài Đặt Trạm Bếp</a></li>
         </ul>
         
@@ -971,7 +991,7 @@
                         </div>
                         <div class="form-group">
                             <label>Địa Chỉ Bếp Trung Tâm</label>
-                            <input type="text" id="k_address" class="form-control" value="36 Bạch Đằng, P. Hải Châu 1, Q. Hải Châu, TP. Đà Nẵng" disabled style="background:#F1F5F9;">
+                            <input type="text" id="k_address" class="form-control" value="123 Nguyễn Văn Linh, Quận Hải Châu, TP. Đà Nẵng" disabled style="background:#F1F5F9;">
                         </div>
 
                         <!-- Cấu hình vận hành KDS -->
@@ -1042,40 +1062,54 @@
          ========================================== -->
 
     <!-- Modal In Tem Macro Dán Hộp Cơm (NutriLabel Thermal Sticker) -->
-    <div id="macro-label-modal" class="modal-overlay" style="display:none;">
-        <div class="modal-card" style="max-width:440px;">
+    <div id="macro-label-modal" class="modal-overlay" style="display:none; overflow-x:hidden;">
+        <div class="modal-card" style="max-width:420px; overflow-x:hidden;">
             <div class="modal-header">
                 <h3>🖨️ Tem Decal Dán Hộp (NutriLabel Sticker)</h3>
                 <button class="modal-close" onclick="closeMacroLabelModal()">&times;</button>
             </div>
-            <div id="macro-label-print-area">
-                <div class="thermal-label-wrap">
+            <div id="macro-label-print-area" style="overflow-x:hidden;">
+                <div class="thermal-label-wrap" id="printableSticker">
                     <div class="thermal-header">
                         <div class="thermal-logo">🌿 NUTRIBITE FRESH KITCHEN</div>
-                        <div class="thermal-sub">Clean Nutrition Meal • Central Da Nang (Station: KTC-9912)</div>
+                        <div class="thermal-sub">Clean Nutrition Meal • Trạm Bếp Central</div>
                     </div>
-                    <div style="display:flex; justify-content:space-between; font-size:0.86rem; font-weight:800; margin-bottom:6px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.84rem; font-weight:800; margin-bottom:6px; color:#0F172A;">
                         <span id="lbl-order-code">#DH00028</span>
-                        <span id="lbl-pack-time">11:30:15 • 07/11/2026</span>
+                        <span id="lbl-pack-time" style="font-size:0.74rem; color:#475569; font-weight:600;">11:30:15 • 07/11/2026</span>
                     </div>
-                    <div style="font-size:0.85rem; margin-bottom:8px; line-height:1.4;">
-                        <div>Khách hàng: <strong id="lbl-customer">Nguyễn Quang Nhật</strong> • <span id="lbl-phone">0705956765</span></div>
-                        <div style="font-size:0.8rem; color:#444;" id="lbl-type">🛵 Giao hàng tận nơi (NutriBite Fast)</div>
+                    <div style="font-size:0.82rem; margin-bottom:8px; line-height:1.45; color:#334155;">
+                        <div>Khách hàng: <strong id="lbl-customer" style="color:#0F172A;">Nguyễn Quang Nhật</strong> • <span id="lbl-phone">0705956765</span></div>
+                        <div style="font-size:0.76rem; color:#64748B;" id="lbl-type">🛵 Giao hàng tận nơi (NutriBite Fast)</div>
                     </div>
-                    <div style="border-top:1.5px solid #000; border-bottom:1.5px solid #000; padding:8px 0; font-size:0.96rem; font-weight:900; margin-bottom:8px;" id="lbl-dish-name">
-                        Cơm gạo lứt ức gà áp chảo (x1)
+                    <div style="padding:8px 0 4px; font-size:0.96rem; font-weight:900; color:#0F172A;" id="lbl-dish-name">
+                        Cá hồi rau củ (x1)
                     </div>
-                    <table class="thermal-nutrition-table">
-                        <tr><td>Năng lượng (Calories)</td><td style="text-align:right;"><strong id="lbl-cal">350 Kcal</strong></td></tr>
-                        <tr><td>Đạm sạch (Protein)</td><td style="text-align:right;"><strong id="lbl-pro">35g</strong></td></tr>
-                        <tr><td>Tinh bột chậm (Carbs)</td><td style="text-align:right;"><strong id="lbl-carb">45g</strong></td></tr>
-                        <tr><td>Chất béo tốt (Fat)</td><td style="text-align:right;"><strong id="lbl-fat">5g</strong></td></tr>
-                    </table>
-                    <div style="background:#f4f4f4; border:1px solid #ccc; padding:6px; border-radius:6px; font-size:0.75rem; text-align:center; color:#222; margin-top:6px;">
-                        ❄️ <strong>Hạn dùng khuyến nghị:</strong> Dùng ngon nhất trong 2 giờ hoặc bảo quản mát 4°C trong 24 giờ.
+                    <div class="thermal-nutrition-box">
+                        <div class="thermal-cal-row">
+                            <span style="font-size:0.8rem; font-weight:800; text-transform:uppercase; color:#334155;">Nutrition Facts</span>
+                            <strong id="lbl-cal" style="font-size:1.25rem; font-weight:900; color:#059669;">380 Kcal</strong>
+                        </div>
+                        <div class="thermal-macro-grid">
+                            <div class="thermal-macro-cell">
+                                <span>Protein</span>
+                                <strong id="lbl-pro">25g</strong>
+                            </div>
+                            <div class="thermal-macro-cell">
+                                <span>Carbs</span>
+                                <strong id="lbl-carb">20g</strong>
+                            </div>
+                            <div class="thermal-macro-cell">
+                                <span>Fat</span>
+                                <strong id="lbl-fat">22g</strong>
+                            </div>
+                        </div>
                     </div>
-                    <div class="thermal-barcode">||||||||||||||||||||||||||||||</div>
-                    <div style="font-size:0.72rem; text-align:center; color:#555; margin-top:2px;">
+                    <div style="background:#F8FAFC; border:1px solid #E2E8F0; padding:7px 8px; border-radius:8px; font-size:0.73rem; text-align:center; color:#334155; line-height:1.35;">
+                        ❄️ Dùng ngon nhất trong 2 giờ hoặc bảo quản mát 4°C
+                    </div>
+                    <div class="thermal-barcode" aria-label="Barcode"></div>
+                    <div style="font-size:0.7rem; text-align:center; color:#64748B; font-weight:600;">
                         🌿 100% Chuẩn Macro • Không chất bảo quản • Khay bã mía sinh học
                     </div>
                 </div>

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using GrowViet.Data;
 using GrowViet.Models;
+using GrowViet.Helpers;
 using System.Security.Claims;
 
 namespace GrowViet.Controllers
@@ -35,23 +36,61 @@ namespace GrowViet.Controllers
             var staffDict = await _context.Users.Where(u => staffIds.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.FullName);
 
             var scheduleDict = schedules.GroupBy(s => s.OrderId).ToDictionary(g => g.Key, g => g.First());
+            var paymentsDict = (await _context.Payments
+                .Where(p => orderIds.Contains(p.OrderId))
+                .OrderByDescending(p => p.Id)
+                .ToListAsync())
+                .GroupBy(p => p.OrderId)
+                .ToDictionary(g => g.Key, g => g.First());
 
             var result = rawOrders.Select(o => {
                 scheduleDict.TryGetValue(o.Id, out var ds);
+                paymentsDict.TryGetValue(o.Id, out var payRec);
                 string shipperName = null;
                 if (ds != null && ds.DeliveryStaffId.HasValue && staffDict.TryGetValue(ds.DeliveryStaffId.Value, out var sName))
                 {
                     shipperName = sName;
                 }
 
+                string paymentMethod = string.Equals(o.PaymentStatus, "Unpaid", StringComparison.OrdinalIgnoreCase)
+                    ? "Unpaid"
+                    : (payRec?.PaymentMethod ?? (string.Equals(o.PaymentStatus, "Paid", StringComparison.OrdinalIgnoreCase) ? "QR" : "Unpaid"));
+
+                string kdsCustomerName;
+                string? kdsCustomerPhone;
+                if (string.Equals(o.OrderType, "DineIn", StringComparison.OrdinalIgnoreCase))
+                {
+                    var tableMatch = System.Text.RegularExpressions.Regex.Match(o.Note ?? "", @"\[BÀN\s+([^\]]+)\]", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                    kdsCustomerName = tableMatch.Success ? $"Khách ăn tại bàn ({tableMatch.Groups[1].Value.Trim()})" : "Khách ăn tại bàn";
+                    kdsCustomerPhone = null;
+                }
+                else if (string.Equals(o.OrderType, "Takeaway", StringComparison.OrdinalIgnoreCase))
+                {
+                    kdsCustomerName = "Khách mang về tại quầy";
+                    if (!string.IsNullOrWhiteSpace(o.Note))
+                    {
+                        var m = System.Text.RegularExpressions.Regex.Match(o.Note, @"Mang về tại quầy\s*•\s*([^|]+)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                        if (m.Success && !string.IsNullOrWhiteSpace(m.Groups[1].Value))
+                            kdsCustomerName = m.Groups[1].Value.Trim();
+                    }
+                    kdsCustomerPhone = null;
+                }
+                else
+                {
+                    kdsCustomerName = o.User?.FullName ?? "Khách Hàng";
+                    kdsCustomerPhone = o.User?.Phone;
+                }
+
                 return new {
                     o.Id,
-                    CustomerName = o.User?.FullName ?? "Khách Hàng",
-                    CustomerPhone = o.User?.Phone,
+                    CustomerName = kdsCustomerName,
+                    CustomerPhone = kdsCustomerPhone,
                     o.OrderDate,
                     CreatedAt = o.CreatedAt,
                     o.OrderType,
                     o.OrderStatus,
+                    o.PaymentStatus,
+                    PaymentMethod = paymentMethod,
                     o.Note,
                     ShipperName = shipperName,
                     DeliveryScheduleStatus = ds?.Status,
@@ -81,7 +120,7 @@ namespace GrowViet.Controllers
             if (order == null) return NotFound(new { message = "Không tìm thấy đơn hàng." });
 
             order.OrderStatus = status;
-            order.UpdatedAt = DateTime.UtcNow;
+            order.UpdatedAt = TimeHelper.GetVietnamNow();
 
             var schedule = await _context.DeliverySchedules.FirstOrDefaultAsync(ds => ds.OrderId == id);
             if (schedule != null)
@@ -129,7 +168,7 @@ namespace GrowViet.Controllers
             var food = await _context.Foods.FindAsync(id);
             if (food == null) return NotFound(new { message = "Không tìm thấy món ăn." });
             food.IsAvailable = !food.IsAvailable;
-            food.UpdatedAt = DateTime.UtcNow;
+            food.UpdatedAt = TimeHelper.GetVietnamNow();
             await _context.SaveChangesAsync();
             return Ok(new { success = true, isAvailable = food.IsAvailable });
         }

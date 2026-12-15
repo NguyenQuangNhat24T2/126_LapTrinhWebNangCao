@@ -20,12 +20,8 @@ let currentFoodCategory = 'all';
 let currentCodDriver = '';
 let currentCodAmount = 0;
 
-// Drivers Master List
-const NUTRIBITE_DRIVERS = [
-    { id: 1, name: 'Nguyễn Văn Hải', plate: '43-C1 882.19', phone: '0905 112 233', status: 'online', activeOrders: 2, todayCompleted: 28, onTimeRate: '98.5%', rating: '4.9 ⭐', codInHand: 680000 },
-    { id: 2, name: 'Trương Đình Nam', plate: '43-D1 567.89', phone: '0935 445 566', status: 'online', activeOrders: 1, todayCompleted: 24, onTimeRate: '99.0%', rating: '5.0 ⭐', codInHand: 420000 },
-    { id: 3, name: 'Trần Minh Khang', plate: '43-K2 312.45', phone: '0914 778 899', status: 'offline', activeOrders: 0, todayCompleted: 19, onTimeRate: '97.2%', rating: '4.8 ⭐', codInHand: 0 }
-];
+// Drivers Master List (Populated dynamically from /api/Admin/staff-overview)
+let NUTRIBITE_DRIVERS = [];
 
 // ============================================================================
 // FORMATTING & STRING CLEANING HELPERS (ANTI-DROP & STANDARDIZATION)
@@ -72,10 +68,17 @@ function formatPhone(phone) {
 }
 
 function formatShipperBadge(shipperRaw, orderOrSubId, orderCode, address, isSub) {
+    if (shipperRaw === '🏪 Phục vụ tại quán' || shipperRaw === '🛍️ Nhận tại quầy') {
+        return `
+            <div class="shipper-badge-wrap">
+                <span class="status-badge" style="background:#F1F5F9; color:#334155; font-weight:700;">${shipperRaw}</span>
+            </div>
+        `;
+    }
     if (!shipperRaw || shipperRaw === 'Chưa phân công') {
         return `
             <div class="shipper-badge-wrap">
-                <span class="shipper-name" style="color:var(--text-muted);"><i class="fa-solid fa-person-circle-question" style="color:#F59E0B;"></i> Chưa phân công</span>
+                <span class="shipper-name" style="color:#D97706;">⏳ Chờ gán Shipper</span>
                 <button class="btn-assign-shipper" onclick="openAssignShipperModal(${orderOrSubId}, '${orderCode}', '${address}', ${isSub}, '')" title="Chỉ định Shipper">
                     <i class="fa-solid fa-plus"></i> Chỉ định
                 </button>
@@ -140,7 +143,6 @@ function initLogoutButton() {
 function handleAdminLogout(e) {
     if (e && e.preventDefault) e.preventDefault();
 
-    // Xóa toàn bộ token và thông tin phiên đăng nhập của Admin
     localStorage.removeItem('nutribite_token');
     localStorage.removeItem('nutribite_user');
     localStorage.removeItem('admin_session');
@@ -150,12 +152,8 @@ function handleAdminLogout(e) {
     localStorage.removeItem('nutribite_user_name');
     localStorage.removeItem('nutribite_user_email');
     sessionStorage.clear();
-
-    // Xóa cookie xác thực (nếu có dùng cookie)
     document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
     document.cookie = "gw_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-
-    // Điều hướng về trang Đăng nhập hoặc Trang chủ
     window.location.replace('/login.html');
 }
 
@@ -179,11 +177,40 @@ function initHeaderDate() {
     }
 }
 
-function initAdminAuth() {
+function getAdminInitials(fullName) {
+    const parts = String(fullName || '').trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return 'AD';
+    if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+}
+
+function applyAdminSidebarProfile(fullName, email, role) {
+    const isManager = String(role || '').toLowerCase() === 'manager';
+    const badgeEl = document.getElementById('admin-brand-badge');
+    const avatarEl = document.getElementById('admin-avatar-initials');
+    const nameEl = document.getElementById('admin-name');
+    const descEl = document.getElementById('admin-role-desc');
+
+    const displayName = fullName || (isManager ? 'Quản lý NutriBite' : 'Quản trị viên NutriBite');
+    const displayEmail = email || (isManager ? 'manager@nutribite.vn' : 'admin@nutribite.vn');
+    const roleTitle = isManager ? 'Quản lý vận hành' : 'Quản trị viên hệ thống';
+
+    if (badgeEl) badgeEl.innerText = isManager ? 'MANAGER' : 'ADMIN';
+    if (avatarEl) avatarEl.innerText = getAdminInitials(displayName);
+    if (nameEl) {
+        nameEl.innerText = displayName;
+        nameEl.title = `${displayName} (${displayEmail})`;
+    }
+    if (descEl) {
+        descEl.innerText = `${displayEmail} • ${roleTitle}`;
+        descEl.title = `${displayEmail} • ${roleTitle}`;
+    }
+}
+
+async function initAdminAuth() {
     const token = typeof getToken === 'function' ? getToken() : (localStorage.getItem('gw_token') || localStorage.getItem('token'));
     if (!token) {
-        document.getElementById('admin-name').innerText = 'admin@nutribite.vn';
-        document.getElementById('admin-role-desc').innerText = 'Quản trị viên cấp cao • NutriBite Da Nang';
+        window.location.replace('/login.html');
         return;
     }
 
@@ -193,23 +220,44 @@ function initAdminAuth() {
         window.userRole = role;
 
         if (role !== 'Admin' && role !== 'Manager') {
-            alert('Bạn không có quyền truy cập trang quản trị NutriBite!');
+            if (typeof showToast === 'function') showToast('Bạn không có quyền truy cập trang quản trị NutriBite!', 'error');
             window.location.href = '../index.html';
             return;
         }
 
-        const email = payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'] || 'admin@nutribite.vn';
-        document.getElementById('admin-name').innerText = email;
-        document.getElementById('admin-role-desc').innerText = role === 'Manager'
-            ? 'Quản lý vận hành • NutriBite Da Nang'
-            : 'Quản trị viên cấp cao • NutriBite Da Nang';
+        let fullName = payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'] || '';
+        let email = payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'] || '';
 
+        // Ưu tiên lấy từ localStorage nutribite_user nếu có
+        try {
+            const storedUser = JSON.parse(localStorage.getItem('nutribite_user') || 'null');
+            if (storedUser) {
+                if (storedUser.fullName) fullName = storedUser.fullName;
+                if (storedUser.email) email = storedUser.email;
+            }
+        } catch (e) {}
+
+        applyAdminSidebarProfile(fullName, email, role);
+
+        // Đồng bộ lại thông tin mới nhất từ API /api/Profile/me
+        try {
+            const me = await apiFetch('/Profile/me');
+            if (me) {
+                applyAdminSidebarProfile(me.fullName || fullName, me.email || email, role);
+            }
+        } catch (e) {}
+
+        const posItem = document.getElementById('nav-pos-item');
+        const usersTab = document.querySelector('.nav-links a[data-tab="users"]');
         if (role === 'Manager') {
-            const usersTab = document.querySelector('.nav-links a[data-tab="users"]');
+            if (posItem) posItem.style.display = '';
             if (usersTab && usersTab.parentElement) usersTab.parentElement.style.display = 'none';
+        } else {
+            if (posItem) posItem.style.display = 'none';
+            if (usersTab && usersTab.parentElement) usersTab.parentElement.style.display = '';
         }
     } catch (e) {
-        document.getElementById('admin-name').innerText = 'admin@nutribite.vn';
+        applyAdminSidebarProfile('Quản trị viên NutriBite', 'admin@nutribite.vn', 'Admin');
     }
 }
 
@@ -237,6 +285,10 @@ function switchAdminTab(tabId) {
     if (activeTabContent) activeTabContent.classList.add('active');
 
     const headers = {
+        'pos': {
+            title: '<i class="fa-solid fa-cash-register" style="color:var(--primary); font-size:1.3rem;"></i> Quầy POS & Sơ đồ Bàn',
+            sub: 'Quản lý phục vụ tại bàn, đặt bàn trước, ghép bàn / tách bàn và tính tiền tại quầy'
+        },
         'dashboard': {
             title: '<i class="fa-solid fa-chart-line" style="color:var(--primary); font-size:1.3rem;"></i> Tổng quan & Phân tích Doanh Thu',
             sub: 'Báo cáo điều hành chỉ số kinh doanh, hiệu suất giao hàng và khẩu phần ăn'
@@ -272,6 +324,7 @@ function switchAdminTab(tabId) {
         timeframeGroup.style.display = (tabId === 'dashboard') ? 'flex' : 'none';
     }
 
+    if (tabId === 'pos' && typeof loadPosTables === 'function') loadPosTables();
     if (tabId === 'dashboard') loadExecutiveDashboard();
     if (tabId === 'orders') loadOrders();
     if (tabId === 'subscriptions') loadSubscriptions();
@@ -284,99 +337,137 @@ async function switchTimeframe(tf, btn) {
     currentTimeframe = tf;
     document.querySelectorAll('.timeframe-btn').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
-    await loadExecutiveDashboard();
+    await fetchDashboardStats(tf);
 }
 
 // ============================================================================
 // 1. EXECUTIVE ANALYTICS DASHBOARD & CHART.JS
 // ============================================================================
 async function loadExecutiveDashboard() {
-    let stats = null;
-    try {
-        stats = await apiFetch(`/Stats/executive-dashboard?timeframe=${currentTimeframe}`);
-    } catch (e) {
-        console.warn('API /Stats/executive-dashboard not reachable, using fallback baseline data.', e);
+    return fetchDashboardStats(currentTimeframe);
+}
+
+async function fetchDashboardStats(selectedRange = currentTimeframe) {
+    currentTimeframe = selectedRange || 'today';
+    const kpiGrid = document.querySelector('.kpi-bento-grid');
+    if (kpiGrid) {
+        kpiGrid.style.opacity = '0.55';
+        kpiGrid.style.transition = 'opacity 0.15s ease';
     }
 
-    const defaultData = {
-        totalRevenue: currentTimeframe === 'today' ? 29800000 : (currentTimeframe === 'month' ? 485000000 : 145680000),
-        singleOrderRevenue: currentTimeframe === 'today' ? 18476000 : 90321600,
-        subscriptionRevenue: currentTimeframe === 'today' ? 11324000 : 55358400,
-        revenueGrowth: '+24.5%',
-        totalOrders: currentTimeframe === 'today' ? 145 : (currentTimeframe === 'month' ? 3240 : 842),
-        completedOrdersRate: '94.2%',
-        completedPercent: 94.2,
-        processingPercent: 4.3,
-        cancelledPercent: 1.5,
-        activeSubscriptions: 48,
-        retentionRate: '+18.0%',
-        averageOrderValue: '1.250.000 đ',
-        totalCustomers: 512,
-        customerSatisfaction: '4.9/5.0',
-        customerSatisfactionPercent: '98%',
-        repeatCustomerRate: '76.4%',
-        chart7Days: {
-            labels: ["T2 (01/11)", "T3 (02/11)", "T4 (03/11)", "T5 (04/11)", "T6 (05/11)", "T7 (06/11)", "Hôm nay (07/11)"],
-            revenues: [16400000, 19200000, 18500000, 21800000, 20600000, 27400000, 29800000],
-            orderCounts: [72, 88, 81, 102, 94, 128, 145]
-        },
-        goalDistribution: {
+    // Cập nhật động tiêu đề biểu đồ theo khoảng thời gian đang chọn
+    const titleEl = document.getElementById('revenue-chart-title');
+    if (titleEl) {
+        const rangeTitleMap = {
+            today: 'Biến Động Doanh Thu & Số Lượng Đơn (Hôm Nay)',
+            '7days': 'Biến Động Doanh Thu & Số Lượng Đơn (7 Ngày Qua)',
+            month: 'Biến Động Doanh Thu & Số Lượng Đơn (Tháng Này)'
+        };
+        const label = rangeTitleMap[currentTimeframe] || rangeTitleMap['7days'];
+        titleEl.innerHTML = `<i class="fa-solid fa-chart-column" style="color:var(--primary);"></i> ${label}`;
+    }
+
+    let stats = null;
+    try {
+        stats = await apiFetch(`/Admin/dashboard-stats?range=${encodeURIComponent(currentTimeframe)}`);
+    } catch (e) {
+        console.warn('API /Admin/dashboard-stats not reachable, trying fallback endpoint.', e);
+        try {
+            stats = await apiFetch(`/Stats/executive-dashboard?timeframe=${encodeURIComponent(currentTimeframe)}`);
+        } catch (e2) {
+            console.warn('API /Stats/executive-dashboard not reachable.', e2);
+        }
+    } finally {
+        if (kpiGrid) kpiGrid.style.opacity = '1';
+    }
+
+    const emptyFallback = {
+        totalRevenue: 0,
+        singleOrderRevenue: 0,
+        subscriptionRevenue: 0,
+        revenueGrowth: 'Chưa có dữ liệu',
+        totalOrders: 0,
+        completedOrdersRate: '0.0%',
+        completedPercent: 0,
+        processingPercent: 0,
+        cancelledPercent: 0,
+        activeSubscriptions: 0,
+        retentionRate: '0.0%',
+        averageOrderValue: '0 đ',
+        totalCustomers: 0,
+        customerSatisfaction: '5.0/5.0',
+        customerSatisfactionPercent: '100%',
+        repeatCustomerRate: '0.0%',
+        chartSeries: { labels: [], revenues: [], orderCounts: [] },
+        goalBreakdown: {
             labels: ["🥗 Giảm mỡ - EatClean", "💪 Tăng cơ - High Protein", "⚖️ Duy trì vóc dáng", "🌿 Detox & Thuần chay"],
-            data: [45, 30, 15, 10],
+            data: [0, 0, 0, 0],
             colors: ["#10B981", "#3B82F6", "#F59E0B", "#8B5CF6"]
         },
-        topSellers: [
-            { name: "Beef Nutrition Bowl", category: "Tăng cơ - High Protein", imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=120&q=80", quantitySold: 186, totalRevenue: 17670000, contribPct: 22.5 },
-            { name: "Salmon Quinoa Clean Box", category: "Giảm mỡ - EatClean", imageUrl: "https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=120&q=80", quantitySold: 154, totalRevenue: 18480000, contribPct: 19.8 },
-            { name: "Grilled Herb Chicken Breast", category: "EatClean Chuẩn Macro", imageUrl: "https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=format&fit=crop&w=120&q=80", quantitySold: 132, totalRevenue: 11220000, contribPct: 16.2 },
-            { name: "Gói Dinh Dưỡng Tuần 7 Ngày", category: "Gói ăn định kỳ", imageUrl: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=120&q=80", quantitySold: 42, totalRevenue: 37800000, contribPct: 14.5 },
-            { name: "Tofu Avocado Sesame Salad", category: "Detox & Thuần chay", imageUrl: "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=120&q=80", quantitySold: 98, totalRevenue: 6860000, contribPct: 11.0 }
-        ],
-        funnel: {
-            pendingShipper: 4,
-            kitchenCooking: 7,
-            delivering: 5,
-            onTimeSla: "96.8%"
-        }
+        topSellers: [],
+        funnel: { pendingShipper: 0, kitchenCooking: 0, delivering: 0, totalAllOrders: 0, onTimeSla: "100%" }
     };
 
-    const d = stats || defaultData;
+    const d = stats || emptyFallback;
     renderKpiCards(d);
-    renderRevenueMixedChart(d.chart7Days || defaultData.chart7Days);
-    renderGoalDoughnutChart(d.goalDistribution || defaultData.goalDistribution);
-    renderTopSellers(d.topSellers && d.topSellers.length > 0 ? d.topSellers : defaultData.topSellers);
-    renderOperationsFunnel(d.funnel || defaultData.funnel);
+    renderRevenueMixedChart(d.chartSeries || d.chart7Days || emptyFallback.chartSeries);
+    renderGoalDoughnutChart(d.goalBreakdown || d.goalDistribution || emptyFallback.goalBreakdown);
+    renderTopSellers(Array.isArray(d.topSellers) ? d.topSellers : []);
+    renderOperationsFunnel(d.funnel || emptyFallback.funnel);
 }
 
 function renderKpiCards(d) {
     const revEl = document.getElementById('kpi-revenue');
     if (revEl) {
-        revEl.innerHTML = `${d.totalRevenue.toLocaleString('vi-VN')}&nbsp;<span class="kpi-unit">đ</span>`;
+        revEl.innerHTML = `${Number(d.totalRevenue ?? 0).toLocaleString('vi-VN')}&nbsp;<span class="kpi-unit">đ</span>`;
     }
     const revBadge = document.getElementById('kpi-revenue-badge');
     if (revBadge) {
-        revBadge.innerHTML = `<i class="fa-solid fa-arrow-trend-up"></i> ${d.revenueGrowth || '+24.5%'}`;
+        revBadge.innerHTML = `<i class="fa-solid fa-arrow-trend-up"></i> ${d.revenueGrowth || 'Dữ liệu thực'}`;
     }
 
     const barSingle = document.getElementById('kpi-bar-single');
     const barSub = document.getElementById('kpi-bar-sub');
-    if (barSingle && barSub && d.totalRevenue > 0) {
-        const singlePct = Math.round((d.singleOrderRevenue / d.totalRevenue) * 100) || 62;
-        const subPct = 100 - singlePct;
+    const pctSingleEl = document.getElementById('kpi-pct-single');
+    const pctSubEl = document.getElementById('kpi-pct-sub');
+    const totalRevNum = Number(d.totalRevenue ?? 0);
+    const singlePct = totalRevNum > 0 ? Math.round((Number(d.singleOrderRevenue ?? 0) / totalRevNum) * 100) : 0;
+    const subPct = totalRevNum > 0 ? (100 - singlePct) : 0;
+    if (barSingle && barSub) {
         barSingle.style.width = singlePct + '%';
         barSingle.title = `Đơn lẻ: ${singlePct}%`;
         barSub.style.width = subPct + '%';
         barSub.title = `Gói định kỳ: ${subPct}%`;
     }
+    if (pctSingleEl) pctSingleEl.innerText = `● Đơn lẻ (${singlePct}%)`;
+    if (pctSubEl) pctSubEl.innerText = `● Gói định kỳ (${subPct}%)`;
 
     const ordersEl = document.getElementById('kpi-orders');
     if (ordersEl) {
-        ordersEl.innerHTML = `${(d.totalOrders || 842).toLocaleString('vi-VN')}&nbsp;<span class="kpi-unit">đơn</span>`;
+        ordersEl.innerHTML = `${Number(d.totalOrders ?? 0).toLocaleString('vi-VN')}&nbsp;<span class="kpi-unit">đơn</span>`;
     }
+    const completedPct = Number(d.completedPercent ?? 0);
+    const processingPct = Number(d.processingPercent ?? 0);
+    const cancelledPct = Number(d.cancelledPercent ?? 0);
+
     const ordersBadge = document.getElementById('kpi-orders-badge');
     if (ordersBadge) {
-        ordersBadge.innerHTML = `<i class="fa-solid fa-circle-check"></i> ✓ ${d.completedOrdersRate || '94.2%'} Hoàn tất`;
+        ordersBadge.innerHTML = `<i class="fa-solid fa-circle-check"></i> ✓ ${d.completedOrdersRate ?? (completedPct.toFixed(1) + '%')} Hoàn tất`;
     }
+
+    const barComp = document.getElementById('kpi-bar-completed');
+    const barProc = document.getElementById('kpi-bar-processing');
+    const barCanc = document.getElementById('kpi-bar-cancelled');
+    if (barComp) { barComp.style.width = completedPct + '%'; barComp.title = `Hoàn tất: ${completedPct}%`; }
+    if (barProc) { barProc.style.width = processingPct + '%'; barProc.title = `Đang xử lý: ${processingPct}%`; }
+    if (barCanc) { barCanc.style.width = cancelledPct + '%'; barCanc.title = `Đã hủy: ${cancelledPct}%`; }
+
+    const pctCompEl = document.getElementById('kpi-pct-completed');
+    const pctProcEl = document.getElementById('kpi-pct-processing');
+    const pctCancEl = document.getElementById('kpi-pct-cancelled');
+    if (pctCompEl) pctCompEl.innerText = `🟢 Hoàn tất: ${completedPct.toFixed(1)}%`;
+    if (pctProcEl) pctProcEl.innerText = `🟡 Xử lý: ${processingPct.toFixed(1)}%`;
+    if (pctCancEl) pctCancEl.innerText = `🔴 Hủy: ${cancelledPct.toFixed(1)}%`;
 
     const subEl = document.getElementById('kpi-subscriptions');
     if (subEl) {
@@ -391,10 +482,17 @@ function renderKpiCards(d) {
 
     const custEl = document.getElementById('kpi-customers');
     if (custEl) {
-        custEl.innerHTML = `${d.totalCustomers || 512} <span class="kpi-unit">khách</span>`;
+        custEl.innerHTML = `${Number(d.totalCustomers ?? 0).toLocaleString('vi-VN')} <span class="kpi-unit">khách</span>`;
     }
+    const satBadge = document.getElementById('kpi-satisfaction-badge');
+    if (satBadge) {
+        const revCountText = d.totalReviews !== undefined ? `${d.totalReviews} đánh giá` : (d.customerSatisfactionPercent || '100%');
+        satBadge.innerHTML = `<i class="fa-solid fa-star" style="color:#F59E0B;"></i> ${d.customerSatisfaction || '5.0/5.0'} (${revCountText})`;
+    }
+    const periodCustEl = document.getElementById('kpi-period-customers');
+    if (periodCustEl) periodCustEl.innerText = Number(d.periodCustomers ?? 0).toLocaleString('vi-VN');
     const repeatEl = document.getElementById('kpi-repeat-rate');
-    if (repeatEl) repeatEl.innerText = d.repeatCustomerRate || '76.4%';
+    if (repeatEl) repeatEl.innerText = d.repeatCustomerRate ?? '0.0%';
 }
 
 function renderRevenueMixedChart(chartData) {
@@ -472,22 +570,32 @@ function renderRevenueMixedChart(chartData) {
                     type: 'linear',
                     display: true,
                     position: 'left',
+                    beginAtZero: true,
                     grid: { color: '#F1F5F9' },
                     ticks: {
                         font: { family: 'Plus Jakarta Sans', size: 11 },
                         color: '#64748B',
-                        callback: function (val) { return (val / 1000000).toFixed(0) + ' Tr'; }
+                        callback: function (val) {
+                            if (val === 0) return '0 đ';
+                            if (val >= 1000000) return (val / 1000000).toFixed(1).replace(/\.0$/, '') + ' Tr';
+                            if (val >= 1000) return Math.round(val / 1000) + 'k';
+                            return val + ' đ';
+                        }
                     }
                 },
                 y1: {
                     type: 'linear',
                     display: true,
                     position: 'right',
+                    beginAtZero: true,
+                    suggestedMax: Math.max(5, ...(chartData.orderCounts || [0])),
                     grid: { drawOnChartArea: false },
                     ticks: {
+                        stepSize: 1,
+                        precision: 0,
                         font: { family: 'Plus Jakarta Sans', size: 11 },
                         color: '#D97706',
-                        callback: function (val) { return val + ' đơn'; }
+                        callback: function (val) { return Number.isInteger(val) ? val + ' đơn' : ''; }
                     }
                 }
             }
@@ -503,17 +611,35 @@ function renderGoalDoughnutChart(goalData) {
         goalChartInstance.destroy();
     }
 
+    const labels = goalData.labels || ["🥗 Giảm mỡ - EatClean", "💪 Tăng cơ - High Protein", "⚖️ Duy trì vóc dáng", "🌿 Detox & Thuần chay"];
+    const dataVals = goalData.data || [0, 0, 0, 0];
+    const colors = goalData.colors || ["#10B981", "#3B82F6", "#F59E0B", "#8B5CF6"];
+    const hasAnyData = dataVals.some(v => v > 0);
+
+    const breakdownEl = document.getElementById('doughnut-breakdown');
+    if (breakdownEl) {
+        breakdownEl.innerHTML = labels.map((lbl, idx) => `
+            <div class="doughnut-item">
+                <div class="doughnut-item-left">
+                    <span class="legend-dot" style="background:${colors[idx] || '#10B981'};"></span>
+                    <span>${lbl}</span>
+                </div>
+                <span class="doughnut-item-pct">${dataVals[idx] || 0}%</span>
+            </div>
+        `).join('');
+    }
+
     const ctx = canvas.getContext('2d');
     goalChartInstance = new Chart(ctx, {
         type: 'doughnut',
         data: {
-            labels: goalData.labels,
+            labels: hasAnyData ? labels : ['Chưa có dữ liệu'],
             datasets: [{
-                data: goalData.data,
-                backgroundColor: goalData.colors || ["#10B981", "#3B82F6", "#F59E0B", "#8B5CF6"],
+                data: hasAnyData ? dataVals : [100],
+                backgroundColor: hasAnyData ? colors : ['#E2E8F0'],
                 borderWidth: 3,
                 borderColor: '#FFFFFF',
-                hoverOffset: 6
+                hoverOffset: hasAnyData ? 6 : 0
             }]
         },
         options: {
@@ -530,7 +656,8 @@ function renderGoalDoughnutChart(goalData) {
                     cornerRadius: 10,
                     callbacks: {
                         label: function (context) {
-                            return ` ${context.label}: ${context.parsed}% tổng doanh thu`;
+                            if (!hasAnyData) return ' Chưa có đơn hàng trong khoảng thời gian này';
+                            return ` ${context.label}: ${context.parsed}%`;
                         }
                     }
                 }
@@ -543,10 +670,19 @@ function renderTopSellers(sellers) {
     const container = document.getElementById('best-sellers-list');
     if (!container) return;
 
+    if (!sellers || sellers.length === 0) {
+        container.innerHTML = `
+            <div style="text-align:center; padding:2rem 1rem; color:#94A3B8; font-size:0.9rem;">
+                Chưa có món ăn nào được đặt trong khoảng thời gian này.
+            </div>
+        `;
+        return;
+    }
+
     container.innerHTML = sellers.map((item, idx) => {
         const rankClass = idx === 0 ? 'top-1' : (idx === 1 ? 'top-2' : (idx === 2 ? 'top-3' : ''));
         const img = item.imageUrl || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=120&q=80';
-        const contrib = item.contribPct || (25 - idx * 3.5).toFixed(1);
+        const contrib = item.contribPct !== undefined ? Number(item.contribPct).toFixed(1) : '0.0';
 
         return `
             <div class="best-seller-row">
@@ -557,13 +693,13 @@ function renderTopSellers(sellers) {
                     <div class="seller-meta">
                         <span style="color:#059669; font-weight:700;">${item.category || 'EatClean'}</span>
                         <span>•</span>
-                        <span>Đã bán: <strong>${item.quantitySold || 100}</strong> phần</span>
+                        <span>Đã bán: <strong>${item.quantitySold ?? 0}</strong> phần</span>
                     </div>
                 </div>
                 <div class="seller-progress-wrap">
                     <div style="font-size:0.82rem; font-weight:800; color:var(--dark);">${contrib}% tổng đơn</div>
                     <div class="seller-contrib-bar">
-                        <div class="seller-contrib-fill" style="width: ${Math.min(contrib * 3.5, 100)}%;"></div>
+                        <div class="seller-contrib-fill" style="width: ${Math.min(Number(contrib) * 3.5, 100)}%;"></div>
                     </div>
                 </div>
             </div>
@@ -572,25 +708,34 @@ function renderTopSellers(sellers) {
 }
 
 function renderOperationsFunnel(funnel) {
+    const pendingCount = Number(funnel.pendingShipper ?? 0);
+    const cookingCount = Number(funnel.kitchenCooking ?? 0);
+    const deliveringCount = Number(funnel.delivering ?? 0);
+    const totalAll = Math.max(1, Number(funnel.totalAllOrders ?? (pendingCount + cookingCount + deliveringCount)));
+
+    const pendingPct = Math.round((pendingCount / totalAll) * 1000) / 10;
+    const cookingPct = Math.round((cookingCount / totalAll) * 1000) / 10;
+    const deliveringPct = Math.round((deliveringCount / totalAll) * 1000) / 10;
+
     const pendingVal = document.getElementById('funnel-pending-val');
     const pendingBar = document.getElementById('funnel-pending-bar');
     if (pendingVal && pendingBar) {
-        pendingVal.innerText = `${funnel.pendingShipper || 4} đơn (3.8%)`;
-        pendingBar.style.width = '18%';
+        pendingVal.innerText = `${pendingCount} đơn (${pendingPct}%)`;
+        pendingBar.style.width = Math.min(100, pendingPct) + '%';
     }
 
     const cookingVal = document.getElementById('funnel-cooking-val');
     const cookingBar = document.getElementById('funnel-cooking-bar');
     if (cookingVal && cookingBar) {
-        cookingVal.innerText = `${funnel.kitchenCooking || 7} đơn (6.7%)`;
-        cookingBar.style.width = '32%';
+        cookingVal.innerText = `${cookingCount} đơn (${cookingPct}%)`;
+        cookingBar.style.width = Math.min(100, cookingPct) + '%';
     }
 
     const deliveringVal = document.getElementById('funnel-delivering-val');
     const deliveringBar = document.getElementById('funnel-delivering-bar');
     if (deliveringVal && deliveringBar) {
-        deliveringVal.innerText = `${funnel.delivering || 5} đơn (4.8%)`;
-        deliveringBar.style.width = '24%';
+        deliveringVal.innerText = `${deliveringCount} đơn (${deliveringPct}%)`;
+        deliveringBar.style.width = Math.min(100, deliveringPct) + '%';
     }
 }
 
@@ -641,7 +786,7 @@ function filterOrdersTable() {
 
 function applyOrderFilters() {
     const keyword = (document.getElementById('order-search-input')?.value || '').toLowerCase().trim();
-    
+
     filteredAdminOrders = allAdminOrders.filter(o => {
         const matchStatus = (currentOrderFilter === 'all') || (o.orderStatus === currentOrderFilter);
         const matchKeyword = !keyword ||
@@ -680,21 +825,25 @@ function renderOrdersTable(orders) {
         }
 
         const totalKcal = o.totalKcal || 540;
-        const cleanAddr = formatCleanAddress(o.address);
+        const isPosOrder = o.orderType === 'DineIn' || o.orderType === 'Takeaway';
+        const cleanAddr = isPosOrder ? (o.address || 'Tại quán') : formatCleanAddress(o.address);
         const orderCode = `#DH${String(o.id).padStart(5, '0')}`;
-        const shipperRaw = o.shipperName || 'Nguyễn Văn Hải (43-C1 882.19)';
-        const cleanPhone = formatPhone(o.customerPhone);
+        const shipperRaw = o.shipperName || '';
+        const cleanPhone = (o.customerPhone === 'Tại quán' || o.customerPhone === 'Tại quầy')
+            ? o.customerPhone
+            : formatPhone(o.customerPhone);
+        const isUnpaid = o.paymentStatus === 'Unpaid';
 
         return `
             <tr>
                 <td style="font-weight:800; color:var(--dark); white-space:nowrap;">${orderCode}</td>
                 <td class="col-customer">
                     <div class="customer-name">${o.customerName || 'Khách vãng lai'}</div>
-                    <div class="customer-phone"><i class="fa-solid fa-phone" style="color:#10B981;"></i> ${cleanPhone}</div>
+                    <div class="customer-phone">${(o.customerPhone === 'Tại quán' || o.customerPhone === 'Tại quầy') ? `<span style="color:#64748B;">${cleanPhone}</span>` : `<i class="fa-solid fa-phone" style="color:#10B981;"></i> ${cleanPhone}`}</div>
                 </td>
                 <td class="col-address">
                     <div class="address-text" title="${cleanAddr}">
-                        <i class="fa-solid fa-location-dot" style="color:#EF4444; margin-right:3px;"></i>${cleanAddr}
+                        ${isPosOrder ? cleanAddr : `<i class="fa-solid fa-location-dot" style="color:#EF4444; margin-right:3px;"></i>${cleanAddr}`}
                     </div>
                 </td>
                 <td class="col-items">
@@ -707,9 +856,9 @@ function renderOrdersTable(orders) {
                     ${formatCurrency(o.totalAmount)}
                 </td>
                 <td style="white-space:nowrap;">
-                    <div style="font-size:0.8rem; font-weight:700; color:#2563EB;">${o.paymentMethod || (o.paymentStatus === 'Paid' ? 'Chuyển khoản QR' : 'Tiền mặt (COD)')}</div>
+                    <div style="font-size:0.8rem; font-weight:700; color:${o.paymentStatus === 'Paid' ? '#059669' : '#D97706'};">${o.paymentMethod || (o.paymentStatus === 'Unpaid' ? '⏳ Chưa thanh toán (Thanh toán sau tại quầy)' : (o.paymentStatus === 'Paid' ? '🏦 Chuyển khoản QR' : '💵 Tiền mặt (COD)'))}</div>
                     <span class="status-badge ${o.paymentStatus === 'Paid' ? 'completed' : 'pending'}" style="font-size:0.72rem; padding:2px 7px; margin-top:3px;">
-                        ${o.paymentStatus === 'Paid' ? '✓ Đã thanh toán' : 'Chưa thu tiền'}
+                        ${o.paymentStatus === 'Paid' ? '✓ Đã thanh toán' : '⏳ Chưa thanh toán'}
                     </span>
                 </td>
                 <td class="col-shipper">
@@ -725,9 +874,16 @@ function renderOrdersTable(orders) {
                     </select>
                 </td>
                 <td style="text-align:center; white-space:nowrap;">
-                    <button class="btn btn-sm btn-outline" onclick="viewOrderDetail(${o.id})">
-                        <i class="fa-regular fa-eye"></i> Xem
-                    </button>
+                    <div style="display:inline-flex; gap:6px; align-items:center;">
+                        ${isUnpaid ? `
+                            <button class="btn btn-sm btn-primary" style="padding:5px 10px; font-size:0.78rem; background:#10B981; border-color:#10B981;" onclick="openOrderCheckoutModal(${o.id}, '${orderCode}', ${Number(o.totalAmount || 0)}, '${(o.customerName || '').replace(/'/g, "\\'")}')">
+                                💳 Thu tiền
+                            </button>
+                        ` : ''}
+                        <button class="btn btn-sm btn-outline" onclick="viewOrderDetail(${o.id})">
+                            <i class="fa-regular fa-eye"></i> Xem
+                        </button>
+                    </div>
                 </td>
             </tr>
         `;
@@ -792,8 +948,8 @@ function viewOrderDetail(id) {
                 <div><span style="color:var(--text-muted);">Khách hàng:</span> <strong style="color:var(--dark);">${o.customerName || 'N/A'}</strong></div>
                 <div><span style="color:var(--text-muted);">Số điện thoại:</span> <strong style="color:var(--dark);">${cleanPhone}</strong></div>
                 <div style="grid-column: span 2;"><span style="color:var(--text-muted);">Địa chỉ nhận:</span> <strong style="color:var(--dark);">${cleanAddr}</strong></div>
-                <div><span style="color:var(--text-muted);">Phương thức TT:</span> <span style="font-weight:700; color:#2563EB;">${o.paymentMethod || 'Chuyển khoản QR'}</span></div>
-                <div><span style="color:var(--text-muted);">Tài xế phụ trách:</span> <strong style="color:#059669;">${o.shipperName || 'Nguyễn Văn Hải (43-C1 882.19)'}</strong></div>
+                <div><span style="color:var(--text-muted);">Phương thức TT:</span> <span style="font-weight:700; color:#2563EB;">${o.paymentMethod || (o.paymentStatus === 'Unpaid' ? '⏳ Chưa thanh toán (Thanh toán sau tại quầy)' : '💵 Tiền mặt')}</span></div>
+                <div><span style="color:var(--text-muted);">Phụ trách giao:</span> <strong style="color:#059669;">${o.shipperName || '⏳ Chờ gán Shipper'}</strong></div>
             </div>
         </div>
 
@@ -824,7 +980,7 @@ function getMockOrdersFallback() {
         { id: 27, customerName: 'Trần Bảo Ngọc', customerPhone: '0905 112 334', address: '45 Lê Duẩn, Phường Thạch Thang, Hải Châu, Đà Nẵng', orderType: 'Delivery', totalAmount: 185000, orderStatus: 'Preparing', paymentStatus: 'Paid', paymentMethod: 'Chuyển khoản QR', totalKcal: 520, shipperName: 'Trương Đình Nam (43-D1 567.89)', orderDate: '2026-11-07T11:45:00Z', items: [{ foodName: 'Beef Nutrition Bowl', quantity: 1, unitPrice: 95000 }, { foodName: 'Salad Quả Bơ Sáp', quantity: 1, unitPrice: 90000 }] },
         { id: 26, customerName: 'Lê Hoàng Nam', customerPhone: '0935 998 877', address: 'Tòa nhà FPT Complex, Ngũ Hành Sơn, Đà Nẵng', orderType: 'Delivery', totalAmount: 125000, orderStatus: 'Pending', paymentStatus: 'Pending', paymentMethod: 'Tiền mặt (COD)', totalKcal: 480, shipperName: 'Nguyễn Văn Hải (43-C1 882.19)', orderDate: '2026-11-07T12:00:00Z', items: [{ foodName: 'Salmon Clean Box', quantity: 1, unitPrice: 125000 }] },
         { id: 25, customerName: 'Phạm Thu Thảo', customerPhone: '0914 223 344', address: '68 Võ Văn Kiệt, Phường An Hải Bắc, Sơn Trà, Đà Nẵng', orderType: 'Subscription', totalAmount: 1450000, orderStatus: 'Completed', paymentStatus: 'Paid', paymentMethod: 'Chuyển khoản QR', totalKcal: 620, shipperName: 'Trần Minh Khang (43-K2 312.45)', orderDate: '2026-11-07T07:15:00Z', note: '[GÓI ĂN: Tăng cơ High Protein 14 ngày] Bữa sáng 07:15' },
-        { id: 24, customerName: 'Võ Minh Trí', customerPhone: '0988 554 433', address: '12 Nguyễn Thị Minh Khai, Hải Châu, Đà Nẵng', orderType: 'Delivery', totalAmount: 95000, orderStatus: 'Completed', paymentStatus: 'Paid', paymentMethod: 'Tiền mặt (COD)', totalKcal: 450, shipperName: 'Nguyễn Văn Hải (43-C1 882.19)', orderDate: '2026-11-06T18:30:00Z', items: [{ foodName: 'Ức gà nướng thảo mộc', quantity: 1, unitPrice: 95000 }] },
+        { id: 24, customerName: 'Võ Minh Trí', customerPhone: '0988 554 433', address: '12 Lê Duẩn, Hải Châu, Đà Nẵng', orderType: 'Delivery', totalAmount: 95000, orderStatus: 'Completed', paymentStatus: 'Paid', paymentMethod: 'Tiền mặt (COD)', totalKcal: 450, shipperName: 'Nguyễn Văn Hải (43-C1 882.19)', orderDate: '2026-11-06T18:30:00Z', items: [{ foodName: 'Ức gà nướng thảo mộc', quantity: 1, unitPrice: 95000 }] },
         { id: 23, customerName: 'Đặng Thùy Dung', customerPhone: '0903 667 788', address: '89 Hùng Vương, Hải Châu, Đà Nẵng', orderType: 'Delivery', totalAmount: 210000, orderStatus: 'Cancelled', paymentStatus: 'Cancelled', paymentMethod: 'Tiền mặt (COD)', totalKcal: 510, shipperName: 'Chưa chỉ định', orderDate: '2026-11-06T12:15:00Z', note: 'Khách bận họp đột xuất hủy đơn' }
     ];
 }
@@ -838,26 +994,66 @@ async function loadSubscriptions() {
 
     try {
         const subs = await apiFetch('/Delivery/subscriptions');
-        allAdminSubscriptions = subs && subs.length > 0 ? subs : getMockSubscriptionsFallback();
+        allAdminSubscriptions = Array.isArray(subs) ? subs : [];
     } catch (e) {
-        allAdminSubscriptions = getMockSubscriptionsFallback();
+        allAdminSubscriptions = [];
     }
     updateSubscriptionBentoCards(allAdminSubscriptions);
     renderSubscriptionsTable(allAdminSubscriptions);
 }
 
 function updateSubscriptionBentoCards(subs) {
-    if (!subs || !subs.length) return;
-    const activeCount = subs.length;
+    const list = Array.isArray(subs) ? subs : [];
+
+    // Thẻ 1: Chỉ đếm gói còn hiệu lực (Active + Upcoming), loại trừ gói đã kết thúc
+    const runningCount = list.filter(s => s.lifecycleState === 'Active').length;
+    const upcomingCount = list.filter(s => s.lifecycleState === 'Upcoming').length;
+    const activeCount = runningCount + upcomingCount;
+
     const activeEl = document.getElementById('sub-active-count');
     if (activeEl) {
         activeEl.innerHTML = `${activeCount} <span style="font-size:0.88rem; font-weight:700; color:var(--text-muted);">gói</span>`;
     }
+    const activeSubEl = document.getElementById('sub-active-subtext');
+    if (activeSubEl) {
+        activeSubEl.innerText = `${runningCount} đang giao • ${upcomingCount} sắp bắt đầu`;
+    }
 
-    const totalRev = subs.reduce((sum, s) => sum + (s.totalAmount || s.price || 1150000), 0);
+    // Thẻ 2: Tỷ lệ chọn lộ trình thật (7 / 14 / 30 ngày)
+    const total = list.length;
+    const c7 = list.filter(s => (s.totalDays || 7) <= 7).length;
+    const c14 = list.filter(s => s.totalDays > 7 && s.totalDays <= 14).length;
+    const c30 = list.filter(s => s.totalDays > 14).length;
+
+    const p7 = total > 0 ? Math.round((c7 * 100) / total) : 0;
+    const p14 = total > 0 ? Math.round((c14 * 100) / total) : 0;
+    const p30 = total > 0 ? Math.max(0, 100 - p7 - p14) : 0;
+
+    const bar7 = document.getElementById('sub-bar-7');
+    const bar14 = document.getElementById('sub-bar-14');
+    const bar30 = document.getElementById('sub-bar-30');
+    if (bar7) { bar7.style.width = `${p7}%`; bar7.title = `7 Ngày: ${p7}%`; }
+    if (bar14) { bar14.style.width = `${p14}%`; bar14.title = `14 Ngày: ${p14}%`; }
+    if (bar30) { bar30.style.width = `${p30}%`; bar30.title = `30 Ngày: ${p30}%`; }
+
+    const pct7El = document.getElementById('sub-pct-7');
+    const pct14El = document.getElementById('sub-pct-14');
+    const pct30El = document.getElementById('sub-pct-30');
+    if (pct7El) pct7El.innerText = `${p7}%`;
+    if (pct14El) pct14El.innerText = `${p14}%`;
+    if (pct30El) pct30El.innerText = `${p30}%`;
+
+    // Thẻ 3: Doanh thu gói định kỳ & Tỷ trọng thật trên tổng doanh thu
+    const totalRev = list.reduce((sum, s) => sum + Number(s.totalAmount || 0), 0);
     const revEl = document.getElementById('sub-revenue-val');
     if (revEl) {
         revEl.innerHTML = `<span style="white-space:nowrap !important; display:inline-block !important;">${totalRev.toLocaleString('vi-VN')}&nbsp;<span style="font-size:0.88rem; font-weight:700; color:var(--text-muted);">đ</span></span>`;
+    }
+    const sysRev = list.length > 0 ? Number(list[0].systemTotalRevenue || 0) : 0;
+    const sharePct = sysRev > 0 ? Math.round((totalRev * 100) / sysRev) : 0;
+    const shareEl = document.getElementById('sub-revenue-share');
+    if (shareEl) {
+        shareEl.innerHTML = `Chiếm <strong>${sharePct}%</strong> tổng doanh thu toàn hệ thống`;
     }
 }
 
@@ -912,13 +1108,29 @@ function renderSubscriptionsTable(subs) {
         let shiftDisplay = `🌅 Sáng: ${morning} • 🍱 Trưa: ${lunch}`;
         if (dinner) shiftDisplay += ` • 🌙 Tối: ${dinner}`;
 
-        const progressDay = s.progressDay || 5;
         const totalDays = s.totalDays || (rawNote.includes('14 ngày') ? 14 : (rawNote.includes('30 ngày') ? 30 : 7));
-        const progressPct = Math.round((progressDay / totalDays) * 100);
+        const completedDays = typeof s.completedDays === 'number' ? s.completedDays : 0;
+        const progressPct = typeof s.progressPercent === 'number' ? s.progressPercent : Math.round((completedDays / totalDays) * 100);
+        const state = s.lifecycleState || 'Active';
+
+        let progressLabelHtml = '';
+        let barColor = '#10B981';
+        let statusBadgeHtml = '<span class="status-badge completed">🟢 Đang kích hoạt</span>';
+        if (state === 'Upcoming') {
+            progressLabelHtml = `<span style="color:#D97706;">⏳ Chờ bắt đầu (Ngày 0/${totalDays} • 0%)</span>`;
+            barColor = '#F59E0B';
+            statusBadgeHtml = '<span class="status-badge pending">⏳ Chờ bắt đầu</span>';
+        } else if (state === 'Completed') {
+            progressLabelHtml = `<span style="color:#059669;">✅ Hoàn tất (${totalDays}/${totalDays} • 100%)</span>`;
+            barColor = '#10B981';
+            statusBadgeHtml = '<span class="status-badge completed">✅ Đã hoàn tất</span>';
+        } else {
+            progressLabelHtml = `Ngày ${completedDays}/${totalDays} (${progressPct}%)`;
+        }
 
         const cleanAddr = formatCleanAddress(s.address);
         const subCode = `#SUB-${String(s.id).padStart(5, '0')}`;
-        const shipperRaw = s.shipperName || 'Nguyễn Văn Hải (43-C1 882.19)';
+        const shipperRaw = s.shipperName || '';
         const cleanPhone = formatPhone(s.phone);
 
         return `
@@ -935,12 +1147,12 @@ function renderSubscriptionsTable(subs) {
                 <td style="width:180px; white-space:nowrap;">
                     <div style="font-size:0.8rem; color:var(--dark); font-weight:650;">${route}</div>
                 </td>
-                <td style="width:130px; white-space:nowrap;">
-                    <div style="font-size:0.8rem; font-weight:800; color:var(--dark); margin-bottom:3px;">
-                        Ngày ${progressDay}/${totalDays} (${progressPct}%)
+                <td style="width:165px; white-space:nowrap;">
+                    <div style="font-size:0.78rem; font-weight:800; color:var(--dark); margin-bottom:3px;">
+                        ${progressLabelHtml}
                     </div>
-                    <div class="seller-contrib-bar" style="width:110px;">
-                        <div class="seller-contrib-fill" style="width: ${progressPct}%;"></div>
+                    <div class="seller-contrib-bar" style="width:120px;">
+                        <div class="seller-contrib-fill" style="width: ${progressPct}%; background:${barColor};"></div>
                     </div>
                 </td>
                 <td style="width:180px; font-size:13px; white-space:nowrap;">
@@ -952,10 +1164,10 @@ function renderSubscriptionsTable(subs) {
                     ${formatShipperBadge(shipperRaw, s.id, subCode, cleanAddr, true)}
                 </td>
                 <td class="col-price">
-                    ${formatCurrency(s.totalAmount || 760000)}
+                    ${formatCurrency(s.totalAmount || 0)}
                 </td>
                 <td style="width:130px; text-align:center; white-space:nowrap;">
-                    <span class="status-badge completed">🟢 Đang kích hoạt</span>
+                    ${statusBadgeHtml}
                 </td>
                 <td style="width:100px; text-align:center; white-space:nowrap;">
                     <button class="btn btn-sm btn-outline" style="padding:4px 8px; font-size:0.78rem; white-space:nowrap;" onclick="viewSubscriptionDetail(${s.id})">
@@ -1260,10 +1472,25 @@ document.getElementById('foodForm')?.addEventListener('submit', async (e) => {
 });
 
 async function deleteFood(id) {
-    if (!confirm('Bạn có chắc muốn xóa món ăn này khỏi menu NutriBite?')) return;
+    const food = (allAdminFoods || []).find(f => Number(f.id) === Number(id));
+    const foodName = food ? food.name : `Món #${id}`;
+    const foodPrice = food && food.price !== undefined ? `${Number(food.price).toLocaleString('vi-VN')} đ` : '';
+
+    const isConfirmed = await window.showAdminConfirm({
+        type: 'danger',
+        icon: '🗑️',
+        title: 'Xác nhận xóa món ăn',
+        badgeText: `#${id}`,
+        targetName: foodName,
+        targetSub: foodPrice ? `Giá bán: ${foodPrice}` : '',
+        description: 'Món ăn này sẽ bị gỡ khỏi thực đơn hiển thị với khách hàng. Bạn có chắc chắn muốn tiếp tục?',
+        confirmText: '🗑️ Xóa món ăn'
+    });
+    if (!isConfirmed) return;
+
     try {
         await apiFetch('/Foods/' + id, 'DELETE');
-        showToast('Đã xóa món ăn thành công', 'success');
+        showToast('✅ Đã xóa món khỏi thực đơn NutriBite!', 'success');
         loadFoods();
     } catch (e) {
         showToast('Lỗi xóa món: ' + e.message, 'error');
@@ -1282,40 +1509,106 @@ function getMockFoodsFallback() {
 // ============================================================================
 // 5. LOGISTICS & DRIVERS & COD (TAB 5)
 // ============================================================================
-function loadLogistics() {
+async function loadLogistics() {
     const list = document.getElementById('driver-fleet-list');
+    const kitchenListEl = document.getElementById('kitchen-staff-list');
+    const headChefEl = document.getElementById('kitchen-head-chef-name');
+    const pendingStatEl = document.getElementById('kitchen-pending-stat');
+    const readyStatEl = document.getElementById('kitchen-ready-stat');
     if (!list) return;
 
-    list.innerHTML = NUTRIBITE_DRIVERS.map(d => {
-        return `
-            <div style="background:#F8FAFC; padding:14px 16px; border-radius:16px; border:1px solid #E2E8F0; display:flex; justify-content:space-between; align-items:center;">
-                <div style="display:flex; align-items:center; gap:12px;">
-                    <div style="width:44px; height:44px; border-radius:12px; background:#E0E7FF; color:#4338CA; display:flex; align-items:center; justify-content:center; font-weight:850; font-size:1.1rem;">
-                        ${d.name.split(' ').pop()[0]}
+    list.innerHTML = '<div style="text-align:center; padding:1.5rem; color:var(--text-muted);">Đang tải dữ liệu đội ngũ thật từ SQL Server...</div>';
+
+    try {
+        const data = await apiFetch('/Admin/staff-overview');
+        const shippers = Array.isArray(data?.shippers) ? data.shippers : [];
+        const kitchen = Array.isArray(data?.kitchen) ? data.kitchen : [];
+        const kStats = data?.kitchenStats || { cookingCount: 0, doneCount: 0 };
+
+        NUTRIBITE_DRIVERS = shippers.map(s => ({
+            id: s.id,
+            name: s.name,
+            plate: s.plate,
+            phone: s.phone,
+            status: s.isOnline ? 'online' : 'offline',
+            activeOrders: s.deliveringCount || 0,
+            todayCompleted: s.completedCount || 0,
+            codInHand: Number(s.codInHand || 0)
+        }));
+
+        if (shippers.length === 0) {
+            list.innerHTML = '<div style="text-align:center; padding:1.5rem; color:var(--text-muted);">Chưa có tài khoản Shipper nào trong hệ thống.</div>';
+        } else {
+            list.innerHTML = shippers.map(d => {
+                const lastInitial = (d.name || 'S').trim().split(' ').pop()[0] || 'S';
+                const codVal = Number(d.codInHand || 0);
+                return `
+                    <div style="background:#F8FAFC; padding:14px 16px; border-radius:16px; border:1px solid #E2E8F0; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <div style="width:44px; height:44px; border-radius:12px; background:#E0E7FF; color:#4338CA; display:flex; align-items:center; justify-content:center; font-weight:850; font-size:1.1rem; flex-shrink:0;">
+                                ${lastInitial}
+                            </div>
+                            <div>
+                                <div style="font-weight:750; color:var(--dark); font-size:0.92rem;">
+                                    ${escapeHtml(d.name)} <span style="font-size:0.75rem; color:var(--text-muted); font-weight:600;">(${escapeHtml(d.plate)})</span>
+                                </div>
+                                <div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">
+                                    ${escapeHtml(d.roleLabel || 'Shipper')} • ${formatPhone(d.phone)} • Đang giao: <strong>${d.deliveringCount || 0}</strong> • Hoàn tất: <strong>${d.completedCount || 0}</strong>
+                                </div>
+                                <div style="font-size:0.75rem; color:#D97706; font-weight:750; margin-top:2px; white-space:nowrap;">
+                                    <i class="fa-solid fa-wallet"></i> COD đang giữ: <span class="price-val" style="color:#D97706;">${codVal.toLocaleString('vi-VN')}</span>&nbsp;<span class="currency-symbol" style="color:#D97706;">đ</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="text-align:right; display:flex; flex-direction:column; align-items:flex-end; gap:6px; flex-shrink:0;">
+                            <span class="status-badge ${d.isOnline ? 'completed' : 'pending'}">
+                                ${d.isOnline ? '🟢 Sẵn sàng nhận đơn' : '⚪ Tạm nghỉ'}
+                            </span>
+                            <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
+                                <button class="btn btn-sm btn-outline" style="padding:4px 8px; font-size:0.75rem;" onclick="openCodModal('${escapeHtml(d.name)}', ${codVal})">
+                                    <i class="fa-solid fa-receipt"></i> Đối soát COD
+                                </button>
+                                <a href="../delivery/index.html?shipperId=${d.id}" target="_blank" class="btn btn-sm" style="padding:4px 10px; font-size:0.75rem; background:#10B981; color:#fff; border-radius:8px; text-decoration:none; font-weight:700; display:inline-flex; align-items:center; gap:4px;">
+                                    ↗ Vào cổng
+                                </a>
+                            </div>
+                        </div>
                     </div>
-                    <div>
-                        <div style="font-weight:750; color:var(--dark); font-size:0.92rem;">
-                            ${d.name} <span style="font-size:0.75rem; color:var(--text-muted); font-weight:600;">(${d.plate})</span>
+                `;
+            }).join('');
+        }
+
+        // Render Kitchen Head Chef + Stats + Assistant Staff
+        const headChef = kitchen.find(k => k.isHeadChef) || kitchen[0];
+        if (headChefEl) {
+            headChefEl.innerText = headChef
+                ? `Trực ban Trạm Bếp: ${headChef.name}`
+                : 'Trực ban Trạm Bếp: Chưa phân công';
+        }
+        if (pendingStatEl) pendingStatEl.innerText = kStats.cookingCount ?? 0;
+        if (readyStatEl) readyStatEl.innerText = kStats.doneCount ?? 0;
+
+        if (kitchenListEl) {
+            const assistants = kitchen.filter(k => !headChef || k.id !== headChef.id);
+            if (assistants.length === 0) {
+                kitchenListEl.innerHTML = '<div style="font-size:0.84rem; color:var(--text-muted);">Chưa có phụ bếp khác trong hệ thống.</div>';
+            } else {
+                kitchenListEl.innerHTML = assistants.map((k, idx) => {
+                    const iconClass = idx === 0 ? 'fa-utensils' : 'fa-box';
+                    const colorHex = idx === 0 ? '#059669' : '#2563EB';
+                    return `
+                        <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.85rem; gap:10px;">
+                            <span style="font-weight:700; color:var(--dark);"><i class="fa-solid ${iconClass}" style="color:${colorHex};"></i> ${escapeHtml(k.position)} (${formatPhone(k.phone)})</span>
+                            <span style="font-weight:800; color:${colorHex};">${escapeHtml(k.name)}</span>
                         </div>
-                        <div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">
-                            ${formatPhone(d.phone)} • SLA Đúng giờ: <strong style="color:#059669;">${d.onTimeRate}</strong> • Đánh giá: <strong>${d.rating}</strong>
-                        </div>
-                        <div style="font-size:0.75rem; color:#D97706; font-weight:750; margin-top:2px; white-space:nowrap;">
-                            <i class="fa-solid fa-wallet"></i> COD đang giữ: <span class="price-val" style="color:#D97706;">${(d.codInHand || 0).toLocaleString('vi-VN')}</span>&nbsp;<span class="currency-symbol" style="color:#D97706;">đ</span>
-                        </div>
-                    </div>
-                </div>
-                <div style="text-align:right; display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
-                    <span class="status-badge ${d.status === 'online' ? 'completed' : 'pending'}">
-                        ${d.status === 'online' ? '🟢 Sẵn sàng nhận đơn' : '⚪ Tạm nghỉ'}
-                    </span>
-                    <button class="btn btn-sm btn-outline" style="padding:4px 8px; font-size:0.75rem;" onclick="openCodModal('${d.name}', ${d.codInHand})">
-                        <i class="fa-solid fa-receipt"></i> Đối soát COD
-                    </button>
-                </div>
-            </div>
-        `;
-    }).join('');
+                    `;
+                }).join('');
+            }
+        }
+    } catch (e) {
+        console.error('Lỗi tải đội ngũ Shipper & Bếp:', e);
+        list.innerHTML = '<div style="text-align:center; padding:1.5rem; color:#EF4444;">Không thể tải dữ liệu nhân sự từ máy chủ.</div>';
+    }
 }
 
 function openCodModal(driverName, amount) {
@@ -1329,6 +1622,44 @@ function openCodModal(driverName, amount) {
 function closeCodModal() {
     document.getElementById('codSettlementModal').classList.remove('show');
 }
+
+async function openSelectShipperPortalModal() {
+    const modal = document.getElementById('selectShipperPortalModal');
+    const listEl = document.getElementById('select-shipper-portal-list');
+    if (!modal || !listEl) return;
+
+    listEl.innerHTML = '<div style="text-align:center; padding:1.2rem; color:var(--text-muted);">Đang tải danh sách tài xế...</div>';
+    modal.classList.add('show');
+
+    try {
+        const data = await apiFetch('/Admin/staff-overview');
+        const shippers = Array.isArray(data?.shippers) ? data.shippers : [];
+        if (shippers.length === 0) {
+            listEl.innerHTML = '<div style="text-align:center; padding:1.2rem; color:var(--text-muted);">Chưa có tài xế nào.</div>';
+            return;
+        }
+        listEl.innerHTML = shippers.map(s => `
+            <a href="../delivery/index.html?shipperId=${s.id}" target="_blank" onclick="closeSelectShipperPortalModal()" style="display:flex; justify-content:space-between; align-items:center; padding:12px 14px; background:#F8FAFC; border:1.5px solid #E2E8F0; border-radius:14px; text-decoration:none; color:var(--dark); transition:all 0.15s;">
+                <div>
+                    <div style="font-weight:800; font-size:0.94rem;">${escapeHtml(s.name)} <span style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">(${escapeHtml(s.plate)})</span></div>
+                    <div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">${escapeHtml(s.roleLabel || 'Shipper')} • ${formatPhone(s.phone)}</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span class="status-badge ${s.isOnline ? 'completed' : 'pending'}" style="font-size:0.72rem;">${s.isOnline ? '🟢 Online' : '⚪ Offline'}</span>
+                    <span style="color:#059669; font-weight:800; font-size:0.85rem;">↗</span>
+                </div>
+            </a>
+        `).join('');
+    } catch (e) {
+        listEl.innerHTML = '<div style="text-align:center; padding:1.2rem; color:#EF4444;">Không thể tải danh sách tài xế.</div>';
+    }
+}
+
+function closeSelectShipperPortalModal() {
+    document.getElementById('selectShipperPortalModal')?.classList.remove('show');
+}
+window.openSelectShipperPortalModal = openSelectShipperPortalModal;
+window.closeSelectShipperPortalModal = closeSelectShipperPortalModal;
 
 function confirmCodSettlement() {
     closeCodModal();
@@ -1462,10 +1793,34 @@ function renderUsersTable(users) {
 }
 
 async function toggleUser(id, isActive) {
-    if (!confirm(isActive ? 'Mở khóa tài khoản người dùng này?' : 'Khóa tài khoản người dùng này?')) return;
+    const u = (allAdminUsers || []).find(x => Number(x.id) === Number(id));
+    const uName = u ? (u.fullName || `Người dùng #${id}`) : `Người dùng #${id}`;
+    const uSub = u ? [u.email, u.phone].filter(Boolean).join(' • ') : '';
+
+    const isConfirmed = await window.showAdminConfirm(isActive ? {
+        type: 'success',
+        icon: '🔓',
+        title: 'Mở khóa tài khoản người dùng',
+        badgeText: `#${id}`,
+        targetName: uName,
+        targetSub: uSub,
+        description: 'Khôi phục quyền đăng nhập và sử dụng dịch vụ bình thường cho người dùng này.',
+        confirmText: '🔓 Mở khóa ngay'
+    } : {
+        type: 'danger',
+        icon: '🔒',
+        title: 'Khóa tài khoản người dùng',
+        badgeText: `#${id}`,
+        targetName: uName,
+        targetSub: uSub,
+        description: 'Tài khoản bị khóa sẽ tạm thời không thể đăng nhập và đặt đơn trên hệ thống.',
+        confirmText: '🔒 Khóa tài khoản'
+    });
+    if (!isConfirmed) return;
+
     try {
         await apiFetch(`/Users/${id}/status`, 'PUT', isActive);
-        showToast(isActive ? 'Đã mở khóa tài khoản' : 'Đã khóa tài khoản thành công', 'success');
+        showToast(isActive ? '✅ Đã mở khóa tài khoản thành công!' : '🔒 Đã khóa tài khoản thành công!', 'success');
         loadUsers();
     } catch (e) {
         showToast('Lỗi thao tác: ' + e.message, 'error');
@@ -1487,7 +1842,7 @@ function getMockUsersFallback() {
 function exportExecutiveReport() {
     const now = new Date();
     const dateStr = now.toISOString().split('T')[0];
-    
+
     let csvContent = "\uFEFF";
     csvContent += "BAO CAO DOANH THU & HOAT DONG NUTRIBITE DA NANG\n";
     csvContent += `Ngay xuat: ${now.toLocaleString('vi-VN')}\n`;
@@ -1523,3 +1878,226 @@ function exportExecutiveReport() {
         showToast('Đã xuất file báo cáo kinh doanh NutriBite (CSV/Excel) thành công!', 'success');
     }
 }
+
+
+// ============================================================================
+// 8. CUSTOM ADMIN CONFIRM MODAL (#nutriAdminConfirmModal)
+// ============================================================================
+function ensureAdminConfirmModal() {
+    if (!document.getElementById('nutri-admin-confirm-style')) {
+        const style = document.createElement('style');
+        style.id = 'nutri-admin-confirm-style';
+        style.textContent = `
+            #nutriAdminConfirmModal {
+                position: fixed;
+                inset: 0;
+                z-index: 99999;
+                display: none;
+                align-items: center;
+                justify-content: center;
+                background: rgba(15, 23, 42, 0.55);
+                backdrop-filter: blur(4px);
+                -webkit-backdrop-filter: blur(4px);
+                padding: 16px;
+            }
+            #nutriAdminConfirmModal.open {
+                display: flex;
+                animation: adminFadeIn 0.2s ease-out;
+            }
+            @keyframes adminFadeIn {
+                from { opacity: 0; }
+                to { opacity: 1; }
+            }
+            .nutri-aconfirm-card {
+                background: #FFFFFF;
+                border-radius: 20px;
+                max-width: 440px;
+                width: 100%;
+                padding: 26px 24px 22px;
+                box-shadow: 0 24px 48px rgba(15, 23, 42, 0.24);
+                border: 1px solid #E2E8F0;
+                animation: adminSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+            @keyframes adminSlideUp {
+                from { opacity: 0; transform: translateY(14px) scale(0.96); }
+                to { opacity: 1; transform: translateY(0) scale(1); }
+            }
+            .nutri-aconfirm-icon {
+                width: 58px;
+                height: 58px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin: 0 auto 14px;
+                font-size: 1.5rem;
+            }
+            .nutri-aconfirm-icon.danger { background: #FEE2E2; color: #EF4444; }
+            .nutri-aconfirm-icon.success { background: #D1FAE5; color: #059669; }
+            .nutri-aconfirm-title {
+                text-align: center;
+                font-size: 19px;
+                font-weight: 800;
+                color: #0F172A;
+                margin: 0 0 14px;
+            }
+            .nutri-aconfirm-target {
+                background: #F8FAFC;
+                border: 1px solid #E2E8F0;
+                border-radius: 12px;
+                padding: 12px 16px;
+                margin-bottom: 14px;
+            }
+            .nutri-aconfirm-target-top {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+            .nutri-aconfirm-badge {
+                background: #E2E8F0;
+                color: #334155;
+                font-size: 0.75rem;
+                font-weight: 800;
+                padding: 2px 8px;
+                border-radius: 6px;
+            }
+            .nutri-aconfirm-name {
+                font-size: 0.96rem;
+                font-weight: 800;
+                color: #0F172A;
+            }
+            .nutri-aconfirm-sub {
+                font-size: 0.82rem;
+                color: #475569;
+                margin-top: 4px;
+            }
+            .nutri-aconfirm-desc {
+                font-size: 0.86rem;
+                color: #64748B;
+                text-align: center;
+                line-height: 1.5;
+                margin: 0 0 20px;
+            }
+            .nutri-aconfirm-actions {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+            }
+            .nutri-aconfirm-cancel {
+                background: #F1F5F9;
+                color: #475569;
+                border: none;
+                border-radius: 12px;
+                padding: 12px 16px;
+                font-size: 0.9rem;
+                font-weight: 700;
+                cursor: pointer;
+                transition: background 0.15s ease;
+            }
+            .nutri-aconfirm-cancel:hover { background: #E2E8F0; }
+            .nutri-aconfirm-ok {
+                color: #FFFFFF;
+                border: none;
+                border-radius: 12px;
+                padding: 12px 16px;
+                font-size: 0.9rem;
+                font-weight: 700;
+                cursor: pointer;
+                transition: background 0.15s ease;
+            }
+            .nutri-aconfirm-ok.danger { background: #EF4444; }
+            .nutri-aconfirm-ok.danger:hover { background: #DC2626; }
+            .nutri-aconfirm-ok.success { background: #10B981; }
+            .nutri-aconfirm-ok.success:hover { background: #059669; }
+        `;
+        document.head.appendChild(style);
+    }
+
+    if (!document.getElementById('nutriAdminConfirmModal')) {
+        const modal = document.createElement('div');
+        modal.id = 'nutriAdminConfirmModal';
+        modal.innerHTML = `
+            <div class="nutri-aconfirm-card">
+                <div class="nutri-aconfirm-icon danger" id="nac-icon">⚠️</div>
+                <h3 class="nutri-aconfirm-title" id="nac-title">Xác nhận thao tác</h3>
+                <div class="nutri-aconfirm-target" id="nac-target-box">
+                    <div class="nutri-aconfirm-target-top">
+                        <span class="nutri-aconfirm-badge" id="nac-badge">#0</span>
+                        <span class="nutri-aconfirm-name" id="nac-name">---</span>
+                    </div>
+                    <div class="nutri-aconfirm-sub" id="nac-sub"></div>
+                </div>
+                <p class="nutri-aconfirm-desc" id="nac-desc"></p>
+                <div class="nutri-aconfirm-actions">
+                    <button type="button" class="nutri-aconfirm-cancel" id="nac-btn-cancel">Hủy bỏ</button>
+                    <button type="button" class="nutri-aconfirm-ok danger" id="nac-btn-ok">Xác nhận</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+    }
+}
+
+window.showAdminConfirm = function(options = {}) {
+    ensureAdminConfirmModal();
+    return new Promise((resolve) => {
+        const modal = document.getElementById('nutriAdminConfirmModal');
+        const type = options.type === 'success' ? 'success' : 'danger';
+
+        const iconEl = document.getElementById('nac-icon');
+        iconEl.className = `nutri-aconfirm-icon ${type}`;
+        iconEl.innerText = options.icon || (type === 'success' ? '✓' : '⚠️');
+
+        document.getElementById('nac-title').innerText = options.title || 'Xác nhận thao tác';
+
+        const badgeEl = document.getElementById('nac-badge');
+        if (options.badgeText) {
+            badgeEl.style.display = 'inline-block';
+            badgeEl.innerText = options.badgeText;
+        } else {
+            badgeEl.style.display = 'none';
+        }
+
+        document.getElementById('nac-name').innerText = options.targetName || '---';
+
+        const subEl = document.getElementById('nac-sub');
+        if (options.targetSub) {
+            subEl.style.display = 'block';
+            subEl.innerText = options.targetSub;
+        } else {
+            subEl.style.display = 'none';
+        }
+
+        document.getElementById('nac-desc').innerText = options.description || '';
+
+        const okBtn = document.getElementById('nac-btn-ok');
+        okBtn.className = `nutri-aconfirm-ok ${type}`;
+        okBtn.innerText = options.confirmText || 'Xác nhận';
+
+        const cancelBtn = document.getElementById('nac-btn-cancel');
+
+        const cleanup = (result) => {
+            modal.classList.remove('open');
+            modal.style.display = 'none';
+            document.removeEventListener('keydown', onKeyDown);
+            modal.removeEventListener('click', onBackdropClick);
+            cancelBtn.removeEventListener('click', onCancel);
+            okBtn.removeEventListener('click', onConfirm);
+            resolve(result);
+        };
+
+        const onCancel = () => cleanup(false);
+        const onConfirm = () => cleanup(true);
+        const onBackdropClick = (e) => { if (e.target === modal) cleanup(false); };
+        const onKeyDown = (e) => { if (e.key === 'Escape') cleanup(false); };
+
+        cancelBtn.addEventListener('click', onCancel);
+        okBtn.addEventListener('click', onConfirm);
+        modal.addEventListener('click', onBackdropClick);
+        document.addEventListener('keydown', onKeyDown);
+
+        modal.style.display = 'flex';
+        modal.classList.add('open');
+    });
+};

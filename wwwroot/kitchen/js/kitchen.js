@@ -389,9 +389,11 @@ function renderKitchenOrders() {
                 </span>
             `;
         } else if (isDineIn) {
-            typeBadgeHtml = `<span class="ticket-type-badge type-dinein">🍽️ Ăn tại quán • Bàn 04</span>`;
+            const tableMatch = (o.note || '').match(/\[BÀN\s+([^\]]+)\]/i) || (o.note || '').match(/(Bàn\s+\d+)/i);
+            const tableLabel = tableMatch ? tableMatch[1] : 'Tại bàn';
+            typeBadgeHtml = `<span class="ticket-type-badge type-dinein">🍽️ Ăn tại quán • ${escapeHtml(tableLabel)}</span>`;
         } else {
-            typeBadgeHtml = `<span class="ticket-type-badge type-takeaway">🛍️ Mang về quầy</span>`;
+            typeBadgeHtml = `<span class="ticket-type-badge type-takeaway">🛍️ Mang về tại quầy</span>`;
         }
 
         // Ghi chú của khách
@@ -469,6 +471,13 @@ function renderKitchenOrders() {
 
                 <div class="ticket-meta-bar">
                     ${typeBadgeHtml}
+                    <span style="font-weight:700; font-size:0.78rem; padding:3px 8px; border-radius:999px; ${o.paymentStatus === 'Paid' ? 'background:#DCFCE7;color:#166534;' : 'background:#FEF3C7;color:#92400E;'}">
+                        ${o.paymentStatus === 'Unpaid' || o.paymentMethod === 'Unpaid'
+                            ? '⏳ Chưa thanh toán (Thanh toán sau tại quầy)'
+                            : ((o.paymentMethod === 'Cash' || (o.paymentMethod || '').toLowerCase().includes('tiền mặt'))
+                                ? '💵 Tiền mặt'
+                                : (o.paymentStatus === 'Paid' ? '🏦 Chuyển khoản QR' : '⏳ Chưa thanh toán'))}
+                    </span>
                     <span style="font-weight:700; color:#64748B; font-size:0.8rem;">
                         ${(o.details || []).length} món
                     </span>
@@ -534,7 +543,7 @@ async function updateOrderStatus(id, newStatus) {
 
         await loadKitchenOrders(true);
     } catch(err) {
-        alert('Lỗi cập nhật: ' + err.message);
+        showKitchenToast('Lỗi cập nhật: ' + (err?.message || 'Vui lòng thử lại.'), 'error');
     }
 }
 
@@ -990,7 +999,7 @@ function submitCreatePo(event) {
     const note = document.getElementById('po_note').value;
 
     if (!ingName || qty <= 0) {
-        alert('Vui lòng chọn nguyên liệu và số lượng hợp lệ!');
+        showKitchenToast('Vui lòng chọn nguyên liệu và số lượng hợp lệ!', 'warning');
         return;
     }
 
@@ -1013,18 +1022,23 @@ function submitCreatePo(event) {
     closeCreatePoModal();
     renderPurchaseOrdersTable();
 
-    if (typeof showToast === 'function') {
-        showToast(`✓ Đã tạo phiếu yêu cầu nhập hàng: ${qty} ${unit} ${ingName}!`, 'success');
-    }
+    showKitchenToast(`✓ Đã tạo phiếu yêu cầu nhập hàng: ${qty} ${unit} ${ingName}!`, 'success');
 }
 
-function confirmPoReceived(poId) {
+async function confirmPoReceived(poId) {
     const po = currentPurchaseOrders.find(p => p.id === poId);
-    if (!po) return;
+    if (!po || po.status === 'completed') return;
 
-    if (!confirm(`Xác nhận đã nhận đủ ${po.qty} ${po.unit} "${po.ingredientName}" từ ${po.supplier} nhập vào kho?`)) {
-        return;
-    }
+    const isConfirmed = await window.showNutriConfirm({
+        title: 'Xác nhận nhập kho nguyên liệu',
+        poCode: po.code || `#PO-${po.id}`,
+        itemName: po.ingredientName,
+        quantity: `+${po.qty} ${po.unit}`,
+        supplier: po.supplier || 'Nhà cung cấp NutriBite',
+        confirmText: '✅ Xác nhận nhập kho'
+    });
+
+    if (!isConfirmed) return;
 
     // Cộng số lượng vào kho thực tế
     const item = currentInventory.find(i => i.name.toLowerCase() === po.ingredientName.toLowerCase());
@@ -1032,15 +1046,14 @@ function confirmPoReceived(poId) {
         item.qty = Math.round((item.qty + po.qty) * 10) / 10;
         saveInventoryData();
         renderInventoryTable();
+        if (typeof updateKitchenKpis === 'function') updateKitchenKpis();
     }
 
     po.status = 'completed';
     savePurchaseOrders();
     renderPurchaseOrdersTable();
 
-    if (typeof showToast === 'function') {
-        showToast(`✓ Đã nhập kho thành công: +${po.qty} ${po.unit} ${po.ingredientName}!`, 'success');
-    }
+    showKitchenToast(`🎉 Đã nhập kho +${po.qty} ${po.unit} ${po.ingredientName} thành công!`, 'success');
 }
 
 // ------------------------------------------
@@ -1370,7 +1383,13 @@ function openMacroLabelModal(orderId) {
     if (timeEl) timeEl.innerText = timeStr;
     if (custEl) custEl.innerText = order.customerName || 'Nguyễn Quang Nhật';
     if (phoneEl) phoneEl.innerText = order.customerPhone || '0705956765';
-    if (typeEl) typeEl.innerText = order.orderType === 'DineIn' ? '🍽️ Ăn tại quán (Bàn 04)' : (order.orderType === 'Takeaway' ? '🥡 Khách mang về' : '🛵 Giao hàng tận nơi (NutriBite Fast)');
+    if (typeEl) {
+        const tableMatch = (order.note || '').match(/\[BÀN\s+([^\]]+)\]/i) || (order.note || '').match(/(Bàn\s+\d+)/i);
+        const tableLabel = tableMatch ? tableMatch[1] : 'Tại bàn';
+        typeEl.innerText = order.orderType === 'DineIn'
+            ? `🍽️ Ăn tại quán (${tableLabel})`
+            : (order.orderType === 'Takeaway' ? '🛍️ Mang về tại quầy' : '🛵 Giao hàng tận nơi (NutriBite Fast)');
+    }
 
     const firstDish = (order.details && order.details[0]) ? order.details[0] : { name: 'Cơm gạo lứt ức gà áp chảo', quantity: 1, calories: 350, protein: 35, carbs: 45, fat: 5 };
     const itemsSummary = (order.details || []).map(d => `${d.name} (x${d.quantity})`).join(' + ');
@@ -1478,11 +1497,7 @@ function saveKitchenSettings(event) {
     // Cập nhật lại phiếu KDS với ngưỡng cảnh báo mới
     renderKitchenOrders();
 
-    if (typeof showToast === 'function') {
-        showToast('✓ Đã lưu cấu hình Trạm Bếp KDS (Tự làm mới mỗi ' + autoRefresh + 's)!', 'success');
-    } else {
-        alert('Đã lưu cài đặt Trạm Bếp thành công!');
-    }
+    showKitchenToast('✓ Đã lưu cấu hình Trạm Bếp KDS (Tự làm mới mỗi ' + autoRefresh + 's)!', 'success');
 }
 
 // Test Audio Chime
@@ -1527,27 +1542,271 @@ if (passwordForm) {
         e.preventDefault();
         const pass = document.getElementById('p_pass').value;
         if (!pass || pass.length < 6) {
-            alert('Mật khẩu mới phải có tối thiểu 6 ký tự!');
+            showKitchenToast('Mật khẩu mới phải có tối thiểu 6 ký tự!', 'warning');
             return;
         }
         try {
             await apiFetch('/Profile/password', 'PUT', pass);
-            if (typeof showToast === 'function') {
-                showToast('✓ Đổi mật khẩu tài khoản thành công!', 'success');
-            } else {
-                alert('Đổi mật khẩu thành công!');
-            }
+            showKitchenToast('✓ Đổi mật khẩu tài khoản thành công!', 'success');
             passwordForm.reset();
         } catch(err) {
-            alert('Lỗi: ' + err.message);
+            showKitchenToast('Lỗi: ' + (err?.message || 'Không thể đổi mật khẩu.'), 'error');
         }
     });
 }
 
-function logoutStaff() {
-    if (confirm('Bạn có chắc chắn muốn đăng xuất khỏi cổng Bếp không?')) {
-        localStorage.removeItem('gw_token');
-        localStorage.removeItem('token');
-        window.location.href = '../login.html';
+// ==========================================
+// 8. CUSTOM NUTRI CONFIRM MODAL & TOP-RIGHT TOAST
+// ==========================================
+function ensureKitchenToastStyles() {
+    if (document.getElementById('nutri-kitchen-toast-style')) return;
+    const style = document.createElement('style');
+    style.id = 'nutri-kitchen-toast-style';
+    style.textContent = `
+        #nutri-kitchen-toast-container {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 100000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+        }
+        .nutri-k-toast {
+            min-width: 280px;
+            max-width: 420px;
+            padding: 14px 18px;
+            border-radius: 14px;
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.9rem;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideInRight 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: auto;
+        }
+        .nutri-k-toast.success { background: #10B981; }
+        .nutri-k-toast.warning { background: #F59E0B; }
+        .nutri-k-toast.error { background: #EF4444; }
+        .nutri-k-toast.info { background: #0F172A; }
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(24px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        #nutriKitchenConfirmModal {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            padding: 16px;
+        }
+        #nutriKitchenConfirmModal.open {
+            display: flex;
+            animation: fadeIn 0.2s ease-out;
+        }
+        .nutri-kconfirm-card {
+            background: #FFFFFF;
+            border-radius: 20px;
+            max-width: 440px;
+            width: 100%;
+            padding: 26px 24px 22px;
+            box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22);
+            border: 1px solid #E2E8F0;
+            animation: slideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .nutri-kconfirm-icon {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: #D1FAE5;
+            color: #059669;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px;
+            font-size: 1.55rem;
+        }
+        .nutri-kconfirm-title {
+            text-align: center;
+            font-size: 19px;
+            font-weight: 800;
+            color: #0F172A;
+            margin: 0 0 16px;
+        }
+        .nutri-kconfirm-summary {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+        .nutri-kconfirm-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .nutri-kconfirm-row span.lbl { color: #64748B; font-weight: 600; font-size: 0.85rem; }
+        .nutri-kconfirm-qty-badge {
+            background: #DCFCE7;
+            color: #15803D;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+        }
+        .nutri-kconfirm-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .nutri-kconfirm-cancel {
+            background: #F1F5F9;
+            color: #475569;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+        .nutri-kconfirm-cancel:hover { background: #E2E8F0; }
+        .nutri-kconfirm-ok {
+            background: #10B981;
+            color: #FFFFFF;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+        .nutri-kconfirm-ok:hover { background: #059669; }
+    `;
+    document.head.appendChild(style);
+}
+
+function showKitchenToast(message, type = 'success') {
+    ensureKitchenToastStyles();
+    let container = document.getElementById('nutri-kitchen-toast-container');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'nutri-kitchen-toast-container';
+        document.body.appendChild(container);
     }
+    while (container.children.length >= 3) {
+        container.removeChild(container.firstChild);
+    }
+    const toast = document.createElement('div');
+    toast.className = `nutri-k-toast ${type}`;
+    toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+    container.appendChild(toast);
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(20px)';
+        toast.style.transition = 'all 0.2s ease';
+        setTimeout(() => toast.remove(), 220);
+    }, 3200);
+}
+
+window.showNutriConfirm = function(options = {}) {
+    ensureKitchenToastStyles();
+    return new Promise((resolve) => {
+        let modal = document.getElementById('nutriKitchenConfirmModal');
+        if (!modal) {
+            modal = document.createElement('div');
+            modal.id = 'nutriKitchenConfirmModal';
+            modal.innerHTML = `
+                <div class="nutri-kconfirm-card">
+                    <div class="nutri-kconfirm-icon">📦</div>
+                    <h3 class="nutri-kconfirm-title" id="nkc-title">Xác nhận nhập kho nguyên liệu</h3>
+                    <div class="nutri-kconfirm-summary">
+                        <div class="nutri-kconfirm-row">
+                            <span class="lbl">Mã phiếu</span>
+                            <strong id="nkc-pocode" style="color:#0F172A;">#PO-000</strong>
+                        </div>
+                        <div class="nutri-kconfirm-row">
+                            <span class="lbl">Nguyên liệu</span>
+                            <strong id="nkc-item" style="color:#0F172A; text-align:right;">---</strong>
+                        </div>
+                        <div class="nutri-kconfirm-row">
+                            <span class="lbl">Số lượng nhập</span>
+                            <span class="nutri-kconfirm-qty-badge" id="nkc-qty">+0</span>
+                        </div>
+                        <div class="nutri-kconfirm-row">
+                            <span class="lbl">Nhà cung cấp</span>
+                            <em id="nkc-supplier" style="color:#334155; text-align:right;">---</em>
+                        </div>
+                    </div>
+                    <div class="nutri-kconfirm-actions">
+                        <button type="button" class="nutri-kconfirm-cancel" id="nkc-btn-cancel">Hủy bỏ</button>
+                        <button type="button" class="nutri-kconfirm-ok" id="nkc-btn-ok">✅ Xác nhận nhập kho</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        document.getElementById('nkc-title').innerText = options.title || 'Xác nhận nhập kho nguyên liệu';
+        document.getElementById('nkc-pocode').innerText = options.poCode || '#PO';
+        document.getElementById('nkc-item').innerText = options.itemName || '---';
+        document.getElementById('nkc-qty').innerText = options.quantity || '+0';
+        document.getElementById('nkc-supplier').innerText = options.supplier || '---';
+        document.getElementById('nkc-btn-ok').innerText = options.confirmText || '✅ Xác nhận nhập kho';
+
+        const cleanup = (result) => {
+            modal.classList.remove('open');
+            modal.style.display = 'none';
+            document.removeEventListener('keydown', onKeyDown);
+            modal.removeEventListener('click', onBackdropClick);
+            cancelBtn.removeEventListener('click', onCancel);
+            okBtn.removeEventListener('click', onConfirm);
+            resolve(result);
+        };
+
+        const onCancel = () => cleanup(false);
+        const onConfirm = () => cleanup(true);
+        const onBackdropClick = (e) => { if (e.target === modal) cleanup(false); };
+        const onKeyDown = (e) => { if (e.key === 'Escape') cleanup(false); };
+
+        const cancelBtn = document.getElementById('nkc-btn-cancel');
+        const okBtn = document.getElementById('nkc-btn-ok');
+        cancelBtn.addEventListener('click', onCancel);
+        okBtn.addEventListener('click', onConfirm);
+        modal.addEventListener('click', onBackdropClick);
+        document.addEventListener('keydown', onKeyDown);
+
+        modal.style.display = 'flex';
+        modal.classList.add('open');
+    });
+};
+
+function logoutStaff(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    localStorage.removeItem('nutribite_token');
+    localStorage.removeItem('nutribite_user');
+    localStorage.removeItem('admin_session');
+    localStorage.removeItem('gw_token');
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    localStorage.removeItem('nutribite_user_name');
+    localStorage.removeItem('nutribite_user_email');
+    sessionStorage.clear();
+    document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+    document.cookie = "gw_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+    window.location.replace('/login.html');
 }

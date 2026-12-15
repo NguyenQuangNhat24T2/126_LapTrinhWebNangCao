@@ -15,6 +15,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     initShipperStatus();
     setupSPATabs();
     setupOrderFilterTabs();
+    setupOrderActionsDelegation();
     await loadProfile();
     await loadDeliverySchedules();
     await loadSubscriptions();
@@ -43,9 +44,12 @@ let currentOrderFilter = 'all';
 let currentShiftFilter = 'all';
 let currentIssueScheduleId = null;
 let currentIssueOrderId = null;
+let isAdminOrManager = false;
+let availableShippers = [];
+let selectedShipperId = null;
 
 // Leaflet Map state
-const KITCHEN_COORDS = [16.0678, 108.2208]; // 36 Bạch Đằng, Hải Châu, Đà Nẵng
+const KITCHEN_COORDS = [16.0604, 108.2155]; // 123 Nguyễn Văn Linh, Quận Hải Châu, TP. Đà Nẵng
 let leafletMap = null;
 let mapMarkersGroup = null;
 let activeRouteLine = null;
@@ -183,10 +187,14 @@ function cleanCustomerNote(rawNote) {
 
 function formatTimeAgo(dateInput) {
     if (!dateInput) return 'Vừa xong';
-    const d = new Date(dateInput);
+    let str = String(dateInput).trim();
+    if (/^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}/.test(str)) {
+        str = str.replace(' ', 'T');
+    }
+    const d = new Date(str);
     if (isNaN(d.getTime())) return 'Hôm nay';
     const now = new Date();
-    const diffMs = now - d;
+    const diffMs = now.getTime() - d.getTime();
     const diffMin = Math.floor(diffMs / 60000);
     if (diffMin < 1) return 'Vừa xong';
     if (diffMin < 60) return `${diffMin} phút trước`;
@@ -195,42 +203,174 @@ function formatTimeAgo(dateInput) {
     return d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' • ' + d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
 }
 
-function estimateDistance(orderId) {
-    if (!orderId) return '2.1';
-    const base = ((orderId * 13) % 35) / 10 + 1.2;
-    return base.toFixed(1);
+const GEOCODE_CACHE_KEY = 'nutribite_geocode_cache';
+const nominatimPendingKeys = new Set();
+
+function loadGeocodeCache() {
+    try {
+        return JSON.parse(localStorage.getItem(GEOCODE_CACHE_KEY) || '{}') || {};
+    } catch (e) {
+        return {};
+    }
+}
+
+function saveGeocodeCache(cache) {
+    try {
+        localStorage.setItem(GEOCODE_CACHE_KEY, JSON.stringify(cache));
+    } catch (e) {}
+}
+
+function hashAddressToDanangCoords(addrKey) {
+    let h = 2166136261;
+    for (let i = 0; i < addrKey.length; i++) {
+        h ^= addrKey.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+    }
+    const u = Math.abs(h);
+    const lat = 16.0480 + ((u % 280) / 10000);
+    const lng = 108.1880 + (((u >> 8) % 380) / 10000);
+    return [Number(lat.toFixed(4)), Number(lng.toFixed(4))];
+}
+
+function resolveAddressCoords(rawAddress) {
+    const cleaned = typeof cleanAddress === 'function' ? cleanAddress(rawAddress) : String(rawAddress || '');
+    const addrKey = cleaned.trim().toLowerCase();
+    if (!addrKey) return [16.0678, 108.2208];
+
+    // Bước 1: Kiểm tra cache localStorage
+    const cache = loadGeocodeCache();
+    if (Array.isArray(cache[addrKey]) && cache[addrKey].length === 2) {
+        return cache[addrKey];
+    }
+
+    // Bước 2: Khớp bảng tọa độ tuyến đường / quận chuẩn tại Đà Nẵng
+    let matched = null;
+    if (addrKey.includes('814 trần cao vân') || (addrKey.includes('trần cao vân') && (addrKey.includes('chính gián') || addrKey.includes('thanh khê')))) {
+        matched = [16.0716, 108.1912];
+    } else if (addrKey.includes('trần cao vân')) {
+        matched = [16.0716, 108.1912];
+    } else if (addrKey.includes('đường số 1') || addrKey.includes('thạch thang')) {
+        matched = [16.0765, 108.2185];
+    } else if (addrKey.includes('điện biên phủ')) {
+        matched = [16.0658, 108.1945];
+    } else if (addrKey.includes('lê duẩn')) {
+        matched = [16.0721, 108.2168];
+    } else if (addrKey.includes('hải châu') || addrKey.includes('bạch đằng') || addrKey.includes('trần phú') || addrKey.includes('hùng vương') || addrKey.includes('nguyễn văn linh')) {
+        matched = [16.0678, 108.2208];
+    } else if (addrKey.includes('thanh khê') || addrKey.includes('nguyễn tri phương')) {
+        matched = [16.0652, 108.1930];
+    } else if (addrKey.includes('sơn trà') || addrKey.includes('võ nguyên giáp') || addrKey.includes('phạm văn đồng') || addrKey.includes('ngô quyền')) {
+        matched = [16.0755, 108.2390];
+    } else if (addrKey.includes('ngũ hành sơn') || addrKey.includes('fpt') || addrKey.includes('lê văn hiến')) {
+        matched = [16.0385, 108.2435];
+    } else if (addrKey.includes('liên chiểu') || addrKey.includes('tôn đức thắng') || addrKey.includes('nguyễn lương bằng')) {
+        matched = [16.0735, 108.1510];
+    } else if (addrKey.includes('cẩm lệ') || addrKey.includes('cách mạng tháng 8')) {
+        matched = [16.0285, 108.2045];
+    }
+
+    if (matched) {
+        cache[addrKey] = matched;
+        saveGeocodeCache(cache);
+        return matched;
+    }
+
+    // Bước 3: Địa chỉ mới -> gọi Nominatim nền & fallback hash cố định theo chuỗi địa chỉ
+    if (!nominatimPendingKeys.has(addrKey)) {
+        nominatimPendingKeys.add(addrKey);
+        const query = encodeURIComponent(cleaned.includes('đà nẵng') || cleaned.includes('Da Nang') ? cleaned : `${cleaned}, Đà Nẵng, Việt Nam`);
+        fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${query}`)
+            .then(r => r.ok ? r.json() : [])
+            .then(results => {
+                if (Array.isArray(results) && results[0] && results[0].lat && results[0].lon) {
+                    const lat = Number(parseFloat(results[0].lat).toFixed(4));
+                    const lng = Number(parseFloat(results[0].lon).toFixed(4));
+                    if (!isNaN(lat) && !isNaN(lng)) {
+                        const c = loadGeocodeCache();
+                        c[addrKey] = [lat, lng];
+                        saveGeocodeCache(c);
+                        const activeTab = document.querySelector('.nav-links a.active');
+                        if (activeTab && activeTab.getAttribute('data-tab') === 'map') {
+                            renderMapStops();
+                        }
+                    }
+                }
+            })
+            .catch(() => {});
+    }
+
+    return hashAddressToDanangCoords(addrKey);
+}
+
+function calculateHaversineKm(targetCoords) {
+    if (!Array.isArray(targetCoords) || targetCoords.length !== 2) return '2.1';
+    const toRad = deg => (deg * Math.PI) / 180;
+    const R = 6371;
+    const dLat = toRad(targetCoords[0] - KITCHEN_COORDS[0]);
+    const dLng = toRad(targetCoords[1] - KITCHEN_COORDS[1]);
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+        + Math.cos(toRad(KITCHEN_COORDS[0])) * Math.cos(toRad(targetCoords[0]))
+        * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    const roadKm = Math.max(0.5, R * c * 1.25);
+    return roadKm.toFixed(1);
+}
+
+function estimateDistance(orderIdOrAddress) {
+    if (typeof orderIdOrAddress === 'string' && orderIdOrAddress.trim()) {
+        return calculateHaversineKm(resolveAddressCoords(orderIdOrAddress));
+    }
+    const found = (typeof allSchedules !== 'undefined' && Array.isArray(allSchedules))
+        ? allSchedules.find(x => x.orderId === orderIdOrAddress || x.id === orderIdOrAddress)
+        : null;
+    if (found && found.address) {
+        return calculateHaversineKm(resolveAddressCoords(found.address));
+    }
+    return '2.5';
+}
+
+function calculateShipperFee(distanceKm, orderDate) {
+    const dist = Math.max(0.1, parseFloat(distanceKm) || 2.0);
+    const distStr = dist.toFixed(1);
+    const baseFee = 12000;
+    const extraFee = dist > 2 ? Math.ceil(((dist - 2) * 4000) / 1000) * 1000 : 0;
+
+    let isPeak = false;
+    if (orderDate) {
+        let str = String(orderDate).trim();
+        if (/^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}/.test(str)) {
+            str = str.replace(' ', 'T');
+        }
+        const d = new Date(str);
+        if (!isNaN(d.getTime())) {
+            const totalMinutes = d.getHours() * 60 + d.getMinutes();
+            // Giờ cao điểm trưa: 11:00 - 13:00 (660 - 780) | tối: 17:30 - 19:30 (1050 - 1170)
+            if ((totalMinutes >= 660 && totalMinutes <= 780) || (totalMinutes >= 1050 && totalMinutes <= 1170)) {
+                isPeak = true;
+            }
+        }
+    }
+
+    const peakBonus = isPeak ? 3000 : 0;
+    const totalFee = baseFee + extraFee + peakBonus;
+    const subtitle = isPeak
+        ? '🔥 Đã gồm +3.000đ thưởng giờ cao điểm'
+        : `Phí theo quãng đường (${distStr} km)`;
+
+    return {
+        distanceKm: distStr,
+        baseFee,
+        extraFee,
+        peakBonus,
+        totalFee,
+        isPeak,
+        subtitle
+    };
 }
 
 // Deterministic realistic coordinates in Da Nang
 function getCustomerCoordinates(s) {
-    const seed = Number(s.orderId || s.id || 1);
-    const addr = (s.address || '').toLowerCase();
-    
-    let lat = 16.0678;
-    let lng = 108.2208;
-    
-    if (addr.includes('hải châu') || addr.includes('bạch đằng') || addr.includes('trần phú') || addr.includes('lê duẩn') || addr.includes('hùng vương')) {
-        lat = 16.0640 + ((seed * 7) % 15) * 0.0011;
-        lng = 108.2170 + ((seed * 11) % 15) * 0.0011;
-    } else if (addr.includes('thanh khê') || addr.includes('điện biên phủ') || addr.includes('nguyễn tri phương')) {
-        lat = 16.0610 + ((seed * 5) % 12) * 0.0013;
-        lng = 108.1920 + ((seed * 13) % 14) * 0.0013;
-    } else if (addr.includes('sơn trà') || addr.includes('võ nguyên giáp') || addr.includes('phạm văn đồng') || addr.includes('ngô quyền')) {
-        lat = 16.0680 + ((seed * 9) % 15) * 0.0012;
-        lng = 108.2380 + ((seed * 7) % 15) * 0.0012;
-    } else if (addr.includes('ngũ hành sơn') || addr.includes('fpt') || addr.includes('lê văn hiến')) {
-        lat = 16.0380 + ((seed * 11) % 14) * 0.0014;
-        lng = 108.2430 + ((seed * 5) % 12) * 0.0014;
-    } else if (addr.includes('cẩm lệ') || addr.includes('cách mạng tháng 8')) {
-        lat = 16.0280 + ((seed * 7) % 13) * 0.0014;
-        lng = 108.2040 + ((seed * 9) % 13) * 0.0014;
-    } else {
-        const angle = ((seed * 47) % 360) * (Math.PI / 180);
-        const r = 0.007 + ((seed * 13) % 15) * 0.0011;
-        lat = 16.0678 + r * Math.sin(angle);
-        lng = 108.2208 + r * Math.cos(angle);
-    }
-    return [lat, lng];
+    return resolveAddressCoords(s?.address || '');
 }
 
 // ==========================================
@@ -248,9 +388,10 @@ function setupOrderFilterTabs() {
     });
 }
 
-async function loadDeliverySchedules(isSilent = false) {
+async function loadDeliverySchedules(isSilent = false, preserveScroll = false) {
     const container = document.getElementById('orders-container');
-    if (!isSilent && container) {
+    const savedScrollY = window.scrollY;
+    if (!isSilent && !preserveScroll && container && container.children.length === 0) {
         container.innerHTML = `
             <div style="grid-column: 1/-1; text-align:center; padding: 4rem; background:#fff; border-radius:20px; border:1px solid #E2E8F0; color:#888;">
                 <h3 style="font-size:1.4rem; margin-bottom:0.8rem; color:#0F172A;">Đang làm mới dữ liệu...</h3>
@@ -260,11 +401,29 @@ async function loadDeliverySchedules(isSilent = false) {
     }
     
     try {
-        const schedules = await apiFetch('/Delivery/schedules');
-        allSchedules = Array.isArray(schedules) ? schedules : [];
+        const scheduleUrl = (isAdminOrManager && selectedShipperId)
+            ? `/Delivery/schedules?shipperId=${encodeURIComponent(selectedShipperId)}`
+            : '/Delivery/schedules';
+        const schedules = await apiFetch(scheduleUrl);
+        const rawList = Array.isArray(schedules) ? schedules : [];
+
+        // Lọc bỏ triệt để đơn "Tự đến lấy tại quán" hoặc "Ăn tại quán" khỏi cổng Shipper
+        allSchedules = rawList.filter(s => {
+            const oType = (s.orderType || '').toLowerCase();
+            if (oType === 'takeaway' || oType === 'dinein') return false;
+            const addr = (s.address || '').trim().toLowerCase();
+            const note = (s.note || '').toLowerCase();
+            if (!addr || addr.includes('tại trạm bếp') || addr.includes('tự đến lấy') || addr.includes('tự nhận tại trạm')) {
+                return false;
+            }
+            if (note.includes('tự đến lấy') || note.includes('[tự đến lấy')) {
+                return false;
+            }
+            return true;
+        });
         
         updateKpisAndBadges();
-        renderOrders();
+        renderOrders(preserveScroll, savedScrollY);
 
         // If map is currently active, refresh markers
         const activeTab = document.querySelector('.nav-links a.active');
@@ -272,7 +431,7 @@ async function loadDeliverySchedules(isSilent = false) {
             renderMapStops();
         }
 
-        if (isSilent && typeof showToast === 'function') {
+        if (isSilent && !preserveScroll && typeof showToast === 'function') {
             showToast('Dữ liệu đơn hàng đã được cập nhật mới nhất.', 'success');
         }
     } catch(e) {
@@ -289,25 +448,44 @@ async function loadDeliverySchedules(isSilent = false) {
     }
 }
 
+function classifyDeliveryOrder(s) {
+    const st = (s.status || '').toLowerCase().trim();
+    const ost = (s.orderStatus || '').toLowerCase().trim();
+    const isAssigned = !s.isUnassigned && !!s.deliveryStaffId;
+
+    const isCancelled = st === 'cancelled' || st === 'failed' || st === 'đã hủy' || st === 'giao thất bại'
+        || ost === 'cancelled' || ost === 'failed';
+    const isCompleted = !isCancelled && (st === 'completed' || st === 'đã giao' || ost === 'completed');
+    const isDelivering = !isCancelled && !isCompleted && (st === 'delivering' || st === 'đang giao' || ost === 'delivering');
+    const isCooking = !isCancelled && !isCompleted && !isDelivering && isAssigned
+        && (st === 'cooking' || st === 'confirmed' || st === 'preparing' || st === 'ready' || st === 'đã nhận' || st === 'đang lấy món'
+            || ost === 'cooking' || ost === 'confirmed' || ost === 'preparing' || ost === 'ready');
+    const isPending = !isCancelled && !isCompleted && !isDelivering && !isCooking;
+
+    return { isCancelled, isCompleted, isDelivering, isCooking, isPending };
+}
+
 function updateKpisAndBadges() {
     let countPending = 0;
     let countCooking = 0;
     let countDelivering = 0;
     let countCompleted = 0;
+    let deliveryEarnings = 0;
 
     allSchedules.forEach(s => {
-        const isUnassigned = s.isUnassigned || !s.deliveryStaffId;
-        const st = (s.status || '').toLowerCase();
-        const ost = (s.orderStatus || '').toLowerCase();
+        const cls = classifyDeliveryOrder(s);
+        if (cls.isCancelled) return;
 
-        if (st === 'completed' || st === 'đã giao' || ost === 'completed') {
+        if (cls.isCompleted) {
             countCompleted++;
-        } else if (st === 'delivering' || st === 'đang giao' || ost === 'delivering') {
+            const feeInfo = calculateShipperFee(estimateDistance(s.orderId), s.deliveryTime);
+            deliveryEarnings += feeInfo.totalFee;
+        } else if (cls.isDelivering) {
             countDelivering++;
-        } else if (isUnassigned || st === 'pending' || ost === 'pending') {
-            countPending++;
-        } else if (st === 'cooking' || st === 'ready' || st === 'đã nhận' || st === 'đang lấy món' || ost === 'cooking' || ost === 'ready') {
+        } else if (cls.isCooking) {
             countCooking++;
+        } else if (cls.isPending) {
+            countPending++;
         }
     });
 
@@ -323,7 +501,7 @@ function updateKpisAndBadges() {
     if (elDelivering) elDelivering.innerText = countDelivering;
     if (elCompleted) elCompleted.innerText = totalCompletedCombined;
     
-    const todayEarnings = totalCompletedCombined * 15000;
+    const todayEarnings = deliveryEarnings + (subShiftsCount * 15000);
     if (elEarnings) elEarnings.innerText = '+' + todayEarnings.toLocaleString('vi-VN') + ' đ';
 
     const badgeAll = document.getElementById('count-all');
@@ -343,39 +521,46 @@ function updateKpisAndBadges() {
     if (walletToday) walletToday.innerText = '+' + todayEarnings.toLocaleString('vi-VN') + ' đ';
 }
 
-function renderOrders() {
+function getDeliverySortPriority(s) {
+    const cls = classifyDeliveryOrder(s);
+    if (cls.isCancelled) return 5;
+    if (cls.isCompleted) return 4;
+    if (cls.isDelivering) return 2;
+    if (cls.isPending) return 1;
+    return 3; // Confirmed / Preparing / Cooking / Ready
+}
+
+function sortDeliveryOrders(list) {
+    return [...list].sort((a, b) => {
+        const pa = getDeliverySortPriority(a);
+        const pb = getDeliverySortPriority(b);
+        if (pa !== pb) return pa - pb;
+
+        const idA = Number(a.orderId || a.id || 0);
+        const idB = Number(b.orderId || b.id || 0);
+        // Nhóm Đã hoàn tất xếp đơn mới giao xong lên đầu; các nhóm chờ/đang giao ưu tiên đơn đặt trước lên trên
+        if (pa === 4) return idB - idA;
+        return idA - idB;
+    });
+}
+
+function renderOrders(preserveScroll = false, overrideScrollY = null) {
     const container = document.getElementById('orders-container');
     if (!container) return;
+    const savedScrollY = overrideScrollY !== null ? overrideScrollY : window.scrollY;
 
     let filtered = allSchedules;
     if (currentOrderFilter === 'pending') {
-        filtered = allSchedules.filter(s => {
-            const isUnassigned = s.isUnassigned || !s.deliveryStaffId;
-            const st = (s.status || '').toLowerCase();
-            const ost = (s.orderStatus || '').toLowerCase();
-            return isUnassigned || st === 'pending' || ost === 'pending';
-        });
+        filtered = allSchedules.filter(s => classifyDeliveryOrder(s).isPending);
     } else if (currentOrderFilter === 'cooking') {
-        filtered = allSchedules.filter(s => {
-            const isAssigned = !s.isUnassigned && s.deliveryStaffId;
-            const st = (s.status || '').toLowerCase();
-            const ost = (s.orderStatus || '').toLowerCase();
-            return isAssigned && (st === 'cooking' || st === 'ready' || st === 'đã nhận' || st === 'đang lấy món' || ost === 'cooking' || ost === 'ready') 
-                && st !== 'completed' && st !== 'đã giao' && ost !== 'completed' && st !== 'delivering' && st !== 'đang giao' && ost !== 'delivering';
-        });
+        filtered = allSchedules.filter(s => classifyDeliveryOrder(s).isCooking);
     } else if (currentOrderFilter === 'delivering') {
-        filtered = allSchedules.filter(s => {
-            const st = (s.status || '').toLowerCase();
-            const ost = (s.orderStatus || '').toLowerCase();
-            return st === 'delivering' || st === 'đang giao' || ost === 'delivering';
-        });
+        filtered = allSchedules.filter(s => classifyDeliveryOrder(s).isDelivering);
     } else if (currentOrderFilter === 'completed') {
-        filtered = allSchedules.filter(s => {
-            const st = (s.status || '').toLowerCase();
-            const ost = (s.orderStatus || '').toLowerCase();
-            return st === 'completed' || st === 'đã giao' || ost === 'completed';
-        });
+        filtered = allSchedules.filter(s => classifyDeliveryOrder(s).isCompleted);
     }
+
+    filtered = sortDeliveryOrders(filtered);
 
     if (filtered.length === 0) {
         const filterNames = {
@@ -392,27 +577,30 @@ function renderOrders() {
                 <p style="font-size:0.92rem;">Các đơn hàng dinh dưỡng mới sẽ xuất hiện ngay khi khách đặt trên NutriBite.</p>
             </div>
         `;
+        if (preserveScroll) {
+            requestAnimationFrame(() => {
+                window.scrollTo({ top: savedScrollY, behavior: 'instant' });
+            });
+        }
         return;
     }
 
     container.innerHTML = filtered.map(s => buildOrderCardHtml(s)).join('');
+    if (preserveScroll) {
+        requestAnimationFrame(() => {
+            window.scrollTo({ top: savedScrollY, behavior: 'instant' });
+        });
+    }
 }
 
 function buildOrderCardHtml(s) {
-    const isUnassigned = s.isUnassigned || !s.deliveryStaffId;
-    const st = (s.status || '').toLowerCase();
-    const ost = (s.orderStatus || '').toLowerCase();
-
-    const isCompleted = st === 'completed' || st === 'đã giao' || ost === 'completed';
-    const isCancelled = st === 'cancelled' || st === 'giao thất bại' || ost === 'cancelled';
-    const isDelivering = !isCompleted && !isCancelled && (st === 'delivering' || st === 'đang giao' || ost === 'delivering');
-    const isCooking = !isCompleted && !isCancelled && !isDelivering && !isUnassigned && (st === 'cooking' || st === 'ready' || st === 'đã nhận' || st === 'đang lấy món' || ost === 'cooking' || ost === 'ready');
+    const { isCancelled, isCompleted, isDelivering, isCooking, isPending } = classifyDeliveryOrder(s);
 
     let statusPillHtml = '';
-    if (isCompleted) {
+    if (isCancelled) {
+        statusPillHtml = `<span class="status-pill pill-cancelled">❌ Đã hủy</span>`;
+    } else if (isCompleted) {
         statusPillHtml = `<span class="status-pill pill-completed">✅ Đã giao thành công</span>`;
-    } else if (isCancelled) {
-        statusPillHtml = `<span class="status-pill pill-cancelled">❌ Giao thất bại / Đã hủy</span>`;
     } else if (isDelivering) {
         statusPillHtml = `<span class="status-pill pill-delivering">🛵 Đang giao hàng</span>`;
     } else if (isCooking) {
@@ -423,6 +611,7 @@ function buildOrderCardHtml(s) {
 
     const timeAgo = formatTimeAgo(s.deliveryTime);
     const distance = estimateDistance(s.orderId);
+    const feeInfo = calculateShipperFee(distance, s.deliveryTime);
     const cleanedAddr = cleanAddress(s.address);
     const noteText = cleanCustomerNote(s.note);
 
@@ -439,43 +628,43 @@ function buildOrderCardHtml(s) {
     `).join('') || '<li><span>🥗 Khẩu phần ăn tiêu chuẩn NutriBite</span><span class="dish-qty">x1</span></li>';
 
     let footerActionsHtml = '';
-    if (isUnassigned) {
+    if (isCancelled) {
         footerActionsHtml = `
-            <button class="btn-shipper-action btn-action-claim" onclick="claimDeliveryOrder(${s.id})">
-                ⚡ Nhận đơn này ngay
-            </button>
+            <div class="state-banner state-banner-cancel">
+                ❌ Đơn hàng giao không thành công hoặc đã hủy
+            </div>
+        `;
+    } else if (isCompleted) {
+        footerActionsHtml = `
+            <div class="state-banner state-banner-success">
+                🎉 Đơn hàng đã giao thành công • Đã cộng ${feeInfo.totalFee.toLocaleString('vi-VN')} đ vào ví
+            </div>
+        `;
+    } else if (isDelivering) {
+        footerActionsHtml = `
+            <div class="split-action-group">
+                <button type="button" class="btn-shipper-action btn-action-complete" data-delivery-action="complete" data-schedule-id="${s.id}" data-order-id="${s.orderId}" data-total="${s.totalAmount || 0}" data-paid="${isPaid ? '1' : '0'}" data-fee="${feeInfo.totalFee}">
+                    ✅ Xác nhận đã giao thành công
+                </button>
+                <button type="button" class="btn-shipper-action btn-action-issue" data-delivery-action="issue" data-schedule-id="${s.id}" data-order-id="${s.orderId}">
+                    ⚠️ Báo sự cố
+                </button>
+            </div>
         `;
     } else if (isCooking) {
         footerActionsHtml = `
             <div style="background:#EFF6FF; border:1px solid #BFDBFE; padding:8px 12px; border-radius:10px; margin-bottom:10px; font-size:0.84rem; color:#1E40AF; display:flex; align-items:center; gap:6px;">
                 <span>🍳</span> Bếp đang hoàn thiện món ăn nóng hổi. Hãy kiểm tra túi món trước khi giao!
             </div>
-            <button class="btn-shipper-action btn-action-pickup" onclick="pickupDeliveryOrder(${s.id})">
-                🛍️ Đã lấy món từ Bếp & Bắt đầu giao
+            <button type="button" class="btn-shipper-action btn-action-pickup" data-delivery-action="pickup" data-schedule-id="${s.id}" data-order-id="${s.orderId}">
+                🛵 Đã lấy hàng & Bắt đầu giao
             </button>
         `;
-    } else if (isDelivering) {
+    } else if (isPending) {
         footerActionsHtml = `
-            <div class="split-action-group">
-                <button class="btn-shipper-action btn-action-complete" onclick="confirmDeliveryComplete(${s.id}, ${s.orderId}, ${s.totalAmount}, ${isPaid})">
-                    ✅ Xác nhận đã giao & Thu tiền
-                </button>
-                <button class="btn-shipper-action btn-action-issue" onclick="openIssueModal(${s.id}, ${s.orderId})">
-                    ⚠️ Báo sự cố
-                </button>
-            </div>
-        `;
-    } else if (isCompleted) {
-        footerActionsHtml = `
-            <div class="state-banner state-banner-success">
-                🎉 Đơn hàng đã giao thành công • Đã cộng 15.000đ vào ví
-            </div>
-        `;
-    } else {
-        footerActionsHtml = `
-            <div class="state-banner state-banner-cancel">
-                ❌ Đơn hàng giao không thành công hoặc đã hủy
-            </div>
+            <button type="button" class="btn-shipper-action btn-action-claim" data-delivery-action="claim" data-schedule-id="${s.id}" data-order-id="${s.orderId}">
+                ⚡ Nhận đơn này ngay
+            </button>
         `;
     }
 
@@ -486,6 +675,7 @@ function buildOrderCardHtml(s) {
                     <span class="order-code">#DH${String(s.orderId).padStart(5, '0')}</span>
                     <span class="order-time-chip">⏰ ${timeAgo}</span>
                     <span class="order-dist-chip">📍 ~${distance} km</span>
+                    ${s.shipperName ? `<span class="order-dist-chip" style="background:#ECFDF5; color:#047857;">🛵 ${escapeHtml(s.shipperName)}</span>` : ''}
                 </div>
                 <div class="order-header-right">
                     ${statusPillHtml}
@@ -500,7 +690,7 @@ function buildOrderCardHtml(s) {
                     <div class="step-body">
                         <div class="step-label">Điểm Lấy Hàng (Trạm Bếp)</div>
                         <div class="step-title">Trạm Bếp NutriBite Central</div>
-                        <div class="step-sub">36 Bạch Đằng, Hải Châu, Đà Nẵng • Bếp Macro & Đóng Gói</div>
+                        <div class="step-sub">123 Nguyễn Văn Linh, Quận Hải Châu, TP. Đà Nẵng • Bếp Macro & Đóng Gói</div>
                     </div>
                 </div>
 
@@ -519,7 +709,7 @@ function buildOrderCardHtml(s) {
                                     📞 Gọi khách
                                 </a>
                             ` : ''}
-                            <button onclick="viewOnMapTab(${s.id})" class="btn-quick-chip chip-nav" style="border:none;">
+                            <button type="button" onclick="viewOnMapTab(${s.id})" class="btn-quick-chip chip-nav" style="border:none;">
                                 🗺️ Xem trên bản đồ
                             </button>
                         </div>
@@ -540,8 +730,8 @@ function buildOrderCardHtml(s) {
                 </div>
                 <div class="fin-col">
                     <div class="fin-caption">TIỀN CÔNG CUỐC XE</div>
-                    <div class="fin-amount fee-amount">+15.000 đ</div>
-                    <div class="fin-desc text-success">Phí ship & thưởng NutriBite</div>
+                    <div class="fin-amount fee-amount">+${feeInfo.totalFee.toLocaleString('vi-VN')} đ</div>
+                    <div class="fin-desc text-success">${feeInfo.subtitle}</div>
                 </div>
             </div>
 
@@ -573,6 +763,157 @@ function viewOnMapTab(scheduleId) {
         selectStopOnMap(scheduleId);
     }, 300);
 }
+
+// ==========================================
+// 4B. ORDER ACTION HANDLERS (EVENT DELEGATION + GLOBAL)
+// ==========================================
+function setupOrderActionsDelegation() {
+    const container = document.getElementById('orders-container');
+    if (!container || container.dataset.delegated === '1') return;
+    container.dataset.delegated = '1';
+
+    container.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-delivery-action]');
+        if (!btn) return;
+        e.preventDefault();
+
+        const action = btn.dataset.deliveryAction;
+        const scheduleId = Number(btn.dataset.scheduleId);
+        const orderId = Number(btn.dataset.orderId) || scheduleId;
+        const totalAmount = Number(btn.dataset.total || 0);
+        const isPaid = btn.dataset.paid === '1';
+        const shipperFee = Number(btn.dataset.fee || 0);
+
+        if (action === 'issue') {
+            window.openIssueModal(scheduleId, orderId);
+            return;
+        }
+
+        await window.handleDeliveryAction(orderId, action, scheduleId, btn, { totalAmount, isPaid, fee: shipperFee });
+    });
+}
+
+window.handleDeliveryAction = async function(orderId, actionOrStatus, scheduleId, triggerBtn = null, meta = {}) {
+    const sid = Number(scheduleId || orderId);
+    const oid = Number(orderId || sid);
+    const orderCode = `#DH${String(oid).padStart(5, '0')}`;
+    const act = String(actionOrStatus || '').toLowerCase();
+
+    const origHtml = triggerBtn ? triggerBtn.innerHTML : '';
+    if (triggerBtn) {
+        triggerBtn.disabled = true;
+        if (act === 'claim' || act === 'cooking' || act === 'confirmed') {
+            triggerBtn.innerHTML = '⏳ Đang nhận đơn...';
+        } else if (act === 'pickup' || act === 'delivering') {
+            triggerBtn.innerHTML = '⏳ Đang cập nhật...';
+        } else {
+            triggerBtn.innerHTML = '⏳ Đang hoàn tất...';
+        }
+    }
+
+    try {
+        if (act === 'claim' || act === 'cooking' || act === 'confirmed') {
+            const claimUrl = (isAdminOrManager && selectedShipperId)
+                ? `/Delivery/schedules/${sid}/claim?shipperId=${encodeURIComponent(selectedShipperId)}`
+                : `/Delivery/schedules/${sid}/claim`;
+            await apiFetch(claimUrl, 'POST');
+            await loadDeliverySchedules(true, true);
+            if (typeof showToast === 'function') {
+                showToast(`✅ Đã nhận đơn ${orderCode}! Thông tin đã chuyển tới Trạm Bếp.`, 'success');
+            }
+        } else if (act === 'pickup' || act === 'delivering') {
+            await apiFetch(`/Delivery/schedules/${sid}/status`, 'PUT', 'Delivering');
+            await loadDeliverySchedules(true, true);
+            if (typeof showToast === 'function') {
+                showToast(`🛵 Đã lấy món đơn ${orderCode}! Bắt đầu giao tới khách hàng.`, 'success');
+            }
+        } else if (act === 'complete' || act === 'completed') {
+            await apiFetch(`/Delivery/schedules/${sid}/status`, 'PUT', 'Completed');
+            await loadDeliverySchedules(true, true);
+            if (typeof renderWalletData === 'function') renderWalletData();
+            if (typeof showToast === 'function') {
+                const foundOrder = allSchedules.find(x => x.id === sid || x.orderId === oid);
+                const feeVal = meta.fee > 0
+                    ? meta.fee
+                    : calculateShipperFee(estimateDistance(oid), foundOrder?.deliveryTime).totalFee;
+                const codNote = meta.isPaid ? '' : (meta.totalAmount > 0 ? ` • Đã thu COD ${Number(meta.totalAmount).toLocaleString('vi-VN')} đ` : '');
+                showToast(`🎉 Giao thành công đơn ${orderCode}! +${feeVal.toLocaleString('vi-VN')} đ vào Thu Nhập Hôm Nay${codNote}.`, 'success');
+            }
+        }
+    } catch (err) {
+        if (triggerBtn) {
+            triggerBtn.disabled = false;
+            triggerBtn.innerHTML = origHtml;
+        }
+        const errMsg = err?.message || 'Không thể cập nhật trạng thái đơn hàng. Vui lòng thử lại!';
+        if (typeof showToast === 'function') {
+            showToast(`❌ ${errMsg}`, 'error');
+        } else {
+            alert(errMsg);
+        }
+    }
+};
+
+window.claimDeliveryOrder = function(scheduleId) {
+    const found = allSchedules.find(x => x.id === scheduleId);
+    const btn = document.querySelector(`[data-delivery-action="claim"][data-schedule-id="${scheduleId}"]`);
+    return window.handleDeliveryAction(found ? found.orderId : scheduleId, 'claim', scheduleId, btn);
+};
+
+window.pickupDeliveryOrder = function(scheduleId) {
+    const found = allSchedules.find(x => x.id === scheduleId);
+    const btn = document.querySelector(`[data-delivery-action="pickup"][data-schedule-id="${scheduleId}"]`);
+    return window.handleDeliveryAction(found ? found.orderId : scheduleId, 'pickup', scheduleId, btn);
+};
+
+window.confirmDeliveryComplete = function(scheduleId, orderId, totalAmount, isPaid) {
+    const btn = document.querySelector(`[data-delivery-action="complete"][data-schedule-id="${scheduleId}"]`);
+    return window.handleDeliveryAction(orderId, 'complete', scheduleId, btn, { totalAmount, isPaid });
+};
+
+window.openIssueModal = function(scheduleId, orderId) {
+    currentIssueScheduleId = scheduleId;
+    currentIssueOrderId = orderId;
+    const codeEl = document.getElementById('issue-order-code');
+    if (codeEl) codeEl.innerText = `#DH${String(orderId || scheduleId).padStart(5, '0')}`;
+    const otherWrap = document.getElementById('issue-other-wrap');
+    if (otherWrap) otherWrap.style.display = 'none';
+    const modal = document.getElementById('issue-modal');
+    if (modal) modal.style.display = 'flex';
+};
+
+window.closeIssueModal = function() {
+    currentIssueScheduleId = null;
+    currentIssueOrderId = null;
+    const modal = document.getElementById('issue-modal');
+    if (modal) modal.style.display = 'none';
+};
+
+window.handleIssueReasonChange = function() {
+    const sel = document.getElementById('issue-reason-select');
+    const otherWrap = document.getElementById('issue-other-wrap');
+    if (otherWrap && sel) {
+        otherWrap.style.display = sel.value === 'Khác' ? 'block' : 'none';
+    }
+};
+
+window.submitDeliveryIssue = async function() {
+    if (!currentIssueScheduleId) return;
+    const sid = currentIssueScheduleId;
+    const oid = currentIssueOrderId || sid;
+    try {
+        await apiFetch(`/Delivery/schedules/${sid}/status`, 'PUT', 'Giao thất bại');
+        window.closeIssueModal();
+        await loadDeliverySchedules(false);
+        if (typeof showToast === 'function') {
+            showToast(`⚠️ Đã báo cáo sự cố đơn #DH${String(oid).padStart(5, '0')}.`, 'warning');
+        }
+    } catch (err) {
+        if (typeof showToast === 'function') {
+            showToast(`❌ ${err?.message || 'Không thể gửi báo cáo sự cố.'}`, 'error');
+        }
+    }
+};
 
 // ==========================================
 // 5. TAB 2: LỊCH GIAO GÓI ĂN ĐỊNH KỲ (SUBSCRIPTIONS)
@@ -1289,7 +1630,7 @@ function renderMapStops() {
         .bindPopup(`
             <div style="font-family:'Inter',sans-serif; padding:4px;">
                 <h4 style="font-size:1.05rem; font-weight:800; color:#0F172A; margin-bottom:4px;">Trạm Bếp NutriBite Central</h4>
-                <p style="font-size:0.85rem; color:#64748B; margin-bottom:6px;">36 Bạch Đằng, Hải Châu, Đà Nẵng</p>
+                <p style="font-size:0.85rem; color:#64748B; margin-bottom:6px;">123 Nguyễn Văn Linh, Quận Hải Châu, TP. Đà Nẵng</p>
                 <span style="background:#ECFDF5; color:#059669; font-weight:700; font-size:0.78rem; padding:2px 8px; border-radius:6px;">🟢 Điểm Xuất Phát & Lấy Món</span>
             </div>
         `);
@@ -1308,52 +1649,88 @@ function renderMapStops() {
     }
 
     let stopsHtml = '';
+    const coordGroups = new Map();
+
+    // Gom nhóm các đơn trùng tọa độ / địa chỉ
+    allSchedules.forEach((s) => {
+        const coords = getCustomerCoordinates(s);
+        const coordKey = `${coords[0].toFixed(4)},${coords[1].toFixed(4)}`;
+        if (!coordGroups.has(coordKey)) {
+            coordGroups.set(coordKey, { coords, orders: [] });
+        }
+        coordGroups.get(coordKey).orders.push(s);
+    });
+
+    let groupIndex = 0;
+    coordGroups.forEach((group) => {
+        groupIndex += 1;
+        const { coords, orders } = group;
+        const dist = calculateHaversineKm(coords);
+        const firstOrder = orders[0];
+        const cleanedAddr = cleanAddress(firstOrder.address);
+        const isGroupSelected = orders.some(o => activeSelectedScheduleId === o.id);
+        const pinLabel = orders.length > 1 ? `${orders.length} đơn` : `${groupIndex}`;
+        const pinWidth = orders.length > 1 ? 52 : 34;
+
+        const customerIcon = L.divIcon({
+            className: 'customer-pin',
+            html: `
+                <div style="background:${isGroupSelected ? '#0F172A' : '#EF4444'}; color:#fff; min-width:${pinWidth}px; height:34px; padding:0 8px; border-radius:999px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:12.5px; box-shadow:0 4px 14px rgba(239,68,68,0.45); border:2.5px solid #fff; white-space:nowrap;">
+                    ${pinLabel}
+                </div>
+            `,
+            iconSize: [pinWidth, 34],
+            iconAnchor: [pinWidth / 2, 17]
+        });
+
+        const popupOrdersHtml = orders.map(s => {
+            const isPaid = (s.paymentStatus || '').toLowerCase() === 'paid';
+            const codText = isPaid ? '0 đ (Đã thanh toán QR)' : Number(s.totalAmount || 0).toLocaleString('vi-VN') + ' đ (Thu COD)';
+            return `
+                <div style="padding:6px 0; border-top:1px dashed #E2E8F0;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <strong style="color:#0F172A; font-size:0.9rem;">#DH${String(s.orderId).padStart(5, '0')}</strong>
+                        <span style="font-size:0.78rem; font-weight:700; color:${isPaid ? '#059669' : '#E11D48'};">${codText}</span>
+                    </div>
+                    <div style="font-size:0.82rem; color:#334155;">👤 ${escapeHtml(s.customerName || 'Khách Hàng')}</div>
+                </div>
+            `;
+        }).join('');
+
+        const marker = L.marker(coords, { icon: customerIcon })
+            .addTo(mapMarkersGroup)
+            .bindPopup(`
+                <div style="font-family:'Inter',sans-serif; min-width:230px; max-height:260px; overflow-y:auto; padding:4px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                        <strong style="color:#0F172A; font-size:0.95rem;">${orders.length > 1 ? `📍 Điểm giao (${orders.length} đơn)` : `#DH${String(firstOrder.orderId).padStart(5, '0')}`}</strong>
+                        <span style="background:#ECFDF5; color:#059669; font-size:0.75rem; font-weight:700; padding:2px 6px; border-radius:4px;">~${dist} km</span>
+                    </div>
+                    <div style="font-size:0.8rem; color:#64748B; margin-bottom:6px; line-height:1.3;">📍 ${escapeHtml(cleanedAddr)}</div>
+                    ${popupOrdersHtml}
+                    <div style="display:flex; gap:6px; margin-top:8px;">
+                        ${firstOrder.phone ? `<a href="tel:${firstOrder.phone}" style="background:#ECFDF5; color:#059669; padding:4px 8px; border-radius:6px; text-decoration:none; font-size:0.78rem; font-weight:700;">📞 Gọi</a>` : ''}
+                        <button type="button" onclick="drawRouteToStop(${firstOrder.id})" style="background:#0F172A; color:#fff; border:none; padding:4px 10px; border-radius:6px; cursor:pointer; font-size:0.78rem; font-weight:700;">🛣️ Lộ Trình</button>
+                    </div>
+                </div>
+            `);
+
+        marker.on('click', () => {
+            selectStopOnMap(firstOrder.id);
+        });
+
+        orders.forEach((s) => {
+            stopMarkersMap.set(s.id, { marker, coords, data: s });
+        });
+    });
 
     allSchedules.forEach((s, idx) => {
         const coords = getCustomerCoordinates(s);
         const cleanedAddr = cleanAddress(s.address);
         const isPaid = (s.paymentStatus || '').toLowerCase() === 'paid';
         const codText = isPaid ? '0 đ (Đã thanh toán QR)' : Number(s.totalAmount || 0).toLocaleString('vi-VN') + ' đ (Thu COD)';
-        const dist = estimateDistance(s.orderId);
+        const dist = calculateHaversineKm(coords);
         const isSelected = activeSelectedScheduleId === s.id;
 
-        // Custom red pin with order index
-        const customerIcon = L.divIcon({
-            className: 'customer-pin',
-            html: `
-                <div style="background:${isSelected ? '#0F172A' : '#EF4444'}; color:#fff; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; box-shadow:0 4px 14px rgba(239,68,68,0.45); border:2.5px solid #fff; transition:0.2s;">
-                    ${idx + 1}
-                </div>
-            `,
-            iconSize: [34, 34],
-            iconAnchor: [17, 17]
-        });
-
-        const marker = L.marker(coords, { icon: customerIcon })
-            .addTo(mapMarkersGroup)
-            .bindPopup(`
-                <div style="font-family:'Inter',sans-serif; min-width:210px; padding:4px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                        <strong style="color:#0F172A; font-size:0.95rem;">#DH${String(s.orderId).padStart(5, '0')}</strong>
-                        <span style="background:#ECFDF5; color:#059669; font-size:0.75rem; font-weight:700; padding:2px 6px; border-radius:4px;">~${dist} km</span>
-                    </div>
-                    <div style="font-size:0.86rem; color:#334155; margin:3px 0;"><strong>Khách:</strong> ${escapeHtml(s.customerName || 'Khách Hàng')}</div>
-                    <div style="font-size:0.8rem; color:#64748B; margin-bottom:6px; line-height:1.3;">📍 ${escapeHtml(cleanedAddr)}</div>
-                    <div style="font-size:0.82rem; font-weight:700; color:${isPaid ? '#059669' : '#E11D48'}; margin-bottom:8px;">${codText}</div>
-                    <div style="display:flex; gap:6px;">
-                        ${s.phone ? `<a href="tel:${s.phone}" style="background:#ECFDF5; color:#059669; padding:4px 8px; border-radius:6px; text-decoration:none; font-size:0.78rem; font-weight:700;">📞 Gọi</a>` : ''}
-                        <button onclick="drawRouteToStop(${s.id})" style="background:#0F172A; color:#fff; border:none; padding:4px 10px; border-radius:6px; cursor:pointer; font-size:0.78rem; font-weight:700;">🛣️ Lộ Trình</button>
-                    </div>
-                </div>
-            `);
-
-        marker.on('click', () => {
-            selectStopOnMap(s.id);
-        });
-
-        stopMarkersMap.set(s.id, { marker, coords, data: s });
-
-        // Add to left stops list
         stopsHtml += `
             <div class="map-stop-item ${isSelected ? 'selected' : ''}" id="map-stop-item-${s.id}" onclick="selectStopOnMap(${s.id})">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
@@ -1461,12 +1838,15 @@ function renderWalletData() {
     const remittedCod = Number(localStorage.getItem('shipper_remitted_cod') || 0);
     const remainingCod = Math.max(0, totalCodCash - remittedCod);
 
-    // 3. Tính số dư ví thu nhập có thể rút
+    // 3. Tính số dư ví thu nhập có thể rút (cộng chính xác tiền công động của từng đơn)
     const baseBalance = 4250000; // Số dư cơ sở từ các ca trước
     const totalWithdrawn = Number(localStorage.getItem('shipper_withdrawn_amount') || 0);
     const subShiftsCount = typeof getCompletedSubShiftsCount === 'function' ? getCompletedSubShiftsCount() : 0;
     const totalCompletedCombined = completedOrders.length + subShiftsCount;
-    const earnedToday = totalCompletedCombined * 15000;
+    const deliveryEarnedToday = completedOrders.reduce((sum, s) => {
+        return sum + calculateShipperFee(estimateDistance(s.orderId), s.deliveryTime).totalFee;
+    }, 0);
+    const earnedToday = deliveryEarnedToday + (subShiftsCount * 15000);
     const bonusEarned = totalCompletedCombined >= 10 ? 50000 : 0;
     const currentBalance = Math.max(0, baseBalance + earnedToday + bonusEarned - totalWithdrawn);
 
@@ -1562,9 +1942,10 @@ function renderWalletHistoryTable(completedOrders) {
 
     tbody.innerHTML = displayOrders.map(s => {
         const isPaid = (s.paymentStatus || '').toLowerCase() === 'paid' || (s.note && (s.note.includes('VietQR') || s.note.includes('VNPay')));
-        const time = s.deliveryTime ? new Date(s.deliveryTime).toLocaleTimeString('vi-VN', { hour:'2-digit', minute:'2-digit' }) : 'Hôm nay';
+        const time = s.deliveryTime ? new Date(String(s.deliveryTime).replace(' ', 'T')).toLocaleTimeString('vi-VN', { hour:'2-digit', minute:'2-digit' }) : 'Hôm nay';
         const cleanedAddr = cleanAddress(s.address);
         const codAmount = Number(s.totalAmount || 0).toLocaleString('vi-VN') + ' đ';
+        const feeInfo = calculateShipperFee(estimateDistance(s.orderId), s.deliveryTime);
 
         return `
             <tr>
@@ -1586,7 +1967,8 @@ function renderWalletHistoryTable(completedOrders) {
                     `}
                 </td>
                 <td>
-                    <strong style="color:#059669; font-size:0.95rem;">+15.000 đ</strong>
+                    <strong style="color:#059669; font-size:0.95rem;">+${feeInfo.totalFee.toLocaleString('vi-VN')} đ</strong>
+                    <div style="font-size:0.74rem; color:#64748B; margin-top:2px;">${feeInfo.subtitle}</div>
                 </td>
                 <td>
                     <span style="background:#ECFDF5; color:#059669; font-weight:800; font-size:0.8rem; padding:4px 9px; border-radius:6px; display:inline-flex; align-items:center; gap:4px;">
@@ -1751,40 +2133,163 @@ function submitCodRemittance() {
 // ==========================================
 // 8. TAB 5: HỒ SƠ & PHƯƠNG TIỆN (SETTINGS)
 // ==========================================
+function getDriverInitials(fullName) {
+    const parts = String(fullName || 'NB').trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return 'NB';
+    if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+function toggleShipperDropdown() {
+    const dd = document.getElementById('shipper-switcher-dropdown');
+    if (dd) dd.style.display = dd.style.display === 'none' ? 'block' : 'none';
+}
+window.toggleShipperDropdown = toggleShipperDropdown;
+
+function applySelectedShipperUI(shipper) {
+    if (!shipper) return;
+    const name = shipper.name || 'Trần Thanh Tâm';
+    const roleLabel = shipper.roleLabel || 'Đối tác Giao hàng NutriBite';
+    const plate = shipper.plate || '43-C1 882.19';
+    const initials = getDriverInitials(name);
+
+    const sidebarName = document.getElementById('sidebar-name');
+    const sidebarRole = document.getElementById('sidebar-role');
+    const sidebarPlate = document.getElementById('sidebar-plate');
+    const sidebarAvatar = document.getElementById('sidebar-avatar');
+
+    if (sidebarName) sidebarName.innerText = name;
+    if (sidebarRole) sidebarRole.innerText = roleLabel;
+    if (sidebarPlate) sidebarPlate.innerText = plate;
+    if (sidebarAvatar) sidebarAvatar.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(initials)}&background=10B981&color=fff&bold=true`;
+
+    const sFullname = document.getElementById('s_fullname');
+    const sPhone = document.getElementById('s_phone');
+    const sEmail = document.getElementById('s_email');
+    const vPlate = document.getElementById('v_plate');
+    if (sFullname) sFullname.value = name;
+    if (sPhone && shipper.phone) sPhone.value = shipper.phone;
+    if (sEmail && shipper.email) sEmail.value = shipper.email;
+    if (vPlate) vPlate.value = plate;
+
+    renderShipperSwitcherList();
+}
+
+function renderShipperSwitcherList() {
+    const dd = document.getElementById('shipper-switcher-dropdown');
+    if (!dd) return;
+    dd.innerHTML = availableShippers.map(s => {
+        const isCurrent = Number(s.id) === Number(selectedShipperId);
+        return `
+            <button type="button" onclick="switchActiveShipper(${s.id})" style="width:100%; text-align:left; background:${isCurrent ? 'rgba(16,185,129,0.2)' : 'transparent'}; color:${isCurrent ? '#34D399' : '#E2E8F0'}; border:none; border-radius:8px; padding:7px 9px; font-size:0.78rem; font-weight:${isCurrent ? '800' : '600'}; cursor:pointer; display:block; margin-bottom:2px;">
+                <div>${isCurrent ? '✓ ' : ''}${escapeHtml(s.name)}</div>
+                <div style="font-size:0.7rem; color:#94A3B8;">${escapeHtml(s.roleLabel || 'Shipper')} • ${escapeHtml(s.plate || '')}</div>
+            </button>
+        `;
+    }).join('');
+}
+
+async function switchActiveShipper(newId) {
+    const numId = Number(newId);
+    const target = availableShippers.find(s => Number(s.id) === numId);
+    if (!target) return;
+
+    selectedShipperId = numId;
+    sessionStorage.setItem('selectedShipperId', String(numId));
+    try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('shipperId', String(numId));
+        window.history.replaceState({}, '', url.toString());
+    } catch (e) {}
+
+    const dd = document.getElementById('shipper-switcher-dropdown');
+    if (dd) dd.style.display = 'none';
+
+    applySelectedShipperUI(target);
+    await loadDeliverySchedules(false);
+    if (typeof renderWalletData === 'function') renderWalletData();
+    if (typeof showToast === 'function') {
+        showToast(`⇄ Đã chuyển sang tài xế ${target.name} (${target.plate})`, 'info');
+    }
+}
+window.switchActiveShipper = switchActiveShipper;
+
 async function loadProfile() {
-    let name = 'Nguyễn Văn Giao';
-    let phone = '0705956765';
-    let email = 'shipper.danang@nutribite.vn';
+    let name = 'Trần Thanh Tâm';
+    let phone = '0901234569';
+    let email = 'giaohang@nutribite.vn';
+    let loggedInRole = '';
+    let loggedInUserId = null;
+
+    const token = typeof getToken === 'function' ? getToken() : null;
+    if (token) {
+        try {
+            const payload = JSON.parse(atob(token.split('.')[1]));
+            loggedInRole = payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] || '';
+            loggedInUserId = Number(payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'] || 0) || null;
+            name = payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'] || name;
+            email = payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'] || email;
+        } catch(err) {}
+    }
+
+    isAdminOrManager = (loggedInRole === 'Admin' || loggedInRole === 'Manager');
+    const switcherWrap = document.getElementById('shipper-switcher-wrap');
+
+    if (isAdminOrManager) {
+        try {
+            const overview = await apiFetch('/Admin/staff-overview');
+            availableShippers = Array.isArray(overview?.shippers) ? overview.shippers : [];
+        } catch (e) {
+            availableShippers = [];
+        }
+
+        if (availableShippers.length > 0) {
+            const urlParams = new URLSearchParams(window.location.search);
+            const urlShipperId = Number(urlParams.get('shipperId') || 0);
+            const sessionShipperId = Number(sessionStorage.getItem('selectedShipperId') || 0);
+
+            let chosen = availableShippers.find(s => Number(s.id) === urlShipperId)
+                || availableShippers.find(s => Number(s.id) === sessionShipperId)
+                || availableShippers[0];
+
+            selectedShipperId = Number(chosen.id);
+            sessionStorage.setItem('selectedShipperId', String(selectedShipperId));
+            if (switcherWrap) switcherWrap.style.display = 'block';
+            applySelectedShipperUI(chosen);
+            return;
+        }
+    }
+
+    // Nếu Shipper tự đăng nhập: Khóa đúng tài khoản đang đăng nhập
+    if (switcherWrap) switcherWrap.style.display = 'none';
+    selectedShipperId = loggedInUserId;
 
     try {
         const profile = await apiFetch('/Profile/me');
         if (profile.fullName) name = profile.fullName;
         if (profile.phone) phone = profile.phone;
         if (profile.email) email = profile.email;
-    } catch(e) {
-        const token = getToken();
-        if (token) {
-            try {
-                const payload = JSON.parse(atob(token.split('.')[1]));
-                name = payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'] || name;
-                email = payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'] || email;
-            } catch(err) {}
-        }
+    } catch(e) {}
+
+    if (!name || /growviet/i.test(name)) {
+        name = 'Trần Thanh Tâm';
     }
 
-    // Cập nhật Sidebar
-    const sidebarName = document.getElementById('sidebar-name');
-    const sidebarAvatar = document.getElementById('sidebar-avatar');
-    if (sidebarName) sidebarName.innerText = name;
-    if (sidebarAvatar) sidebarAvatar.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=10B981&color=fff&bold=true`;
+    const plateMap = {
+        4: '43-C1 882.19',
+        'shipper2@nutribite.vn': '43-D1 567.89',
+        'shipper3@nutribite.vn': '43-K2 312.45'
+    };
+    const plate = plateMap[loggedInUserId] || plateMap[email] || '43-C1 882.19';
 
-    // Cập nhật Form Cài đặt
-    const sFullname = document.getElementById('s_fullname');
-    const sPhone = document.getElementById('s_phone');
-    const sEmail = document.getElementById('s_email');
-    if (sFullname) sFullname.value = name;
-    if (sPhone) sPhone.value = phone;
-    if (sEmail) sEmail.value = email;
+    applySelectedShipperUI({
+        id: loggedInUserId,
+        name: name,
+        phone: phone,
+        email: email,
+        plate: plate,
+        roleLabel: loggedInUserId === 4 ? 'Shipper trưởng' : 'Đối tác Giao hàng NutriBite'
+    });
 
     // Đọc thông tin phương tiện & ngân hàng từ localStorage nếu có
     const savedCustom = localStorage.getItem('nutribite_driver_custom_settings');
@@ -1874,10 +2379,18 @@ if (passwordForm) {
     });
 }
 
-function logoutStaff() {
-    if (confirm('Bạn có chắc chắn muốn đăng xuất khỏi cổng giao hàng không?')) {
-        localStorage.removeItem('gw_token');
-        localStorage.removeItem('token');
-        window.location.href = '../login.html';
-    }
+function logoutStaff(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    localStorage.removeItem('nutribite_token');
+    localStorage.removeItem('nutribite_user');
+    localStorage.removeItem('admin_session');
+    localStorage.removeItem('gw_token');
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    localStorage.removeItem('nutribite_user_name');
+    localStorage.removeItem('nutribite_user_email');
+    sessionStorage.clear();
+    document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+    document.cookie = "gw_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+    window.location.replace('/login.html');
 }

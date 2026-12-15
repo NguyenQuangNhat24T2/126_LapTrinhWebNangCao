@@ -133,7 +133,7 @@
                             <i class="fa-solid fa-store"></i>
                             <div>
                                 <h5>Trạm Bếp Trung Tâm NutriBite Central:</h5>
-                                <p>Số 123 Nguyễn Thị Minh Khai, Phường Bến Thành, Quận 1, TP. Hồ Chí Minh.<br>
+                                <p>123 Nguyễn Văn Linh, Quận Hải Châu, TP. Đà Nẵng.<br>
                                 <strong>Giờ mở cửa phục vụ:</strong> 07:00 - 21:00 hàng ngày (Hotline: 1900 6868).</p>
                             </div>
                         </div>
@@ -295,6 +295,7 @@
                                     <div><strong>Ngân hàng:</strong> TMCP Ngoại Thương Việt Nam (VCB)</div>
                                     <div><strong>Số tài khoản:</strong> <span style="font-family: monospace; font-size: 1rem; font-weight: 750; color: #047857;">9988 7766 5544</span></div>
                                     <div><strong>Chủ tài khoản:</strong> CTY CP DINH DUONG NUTRIBITE</div>
+                                    <div><strong>Số tiền chuyển:</strong> <span id="qr-transfer-amount" style="color: #047857; font-weight: 800;">0 đ</span></div>
                                     <div><strong>Nội dung:</strong> <span id="qr-transfer-memo" style="color: #EA580C; font-weight: 700;">NUTRIBITE [SĐT CỦA BẠN]</span></div>
                                     <div style="font-size: 0.74rem; color: #64748B; margin-top: 4px;">* Đơn hàng sẽ được chuyển vào bếp ngay khi hệ thống ghi nhận giao dịch thành công.</div>
                                 </div>
@@ -437,6 +438,10 @@
                     <span>Phương thức:</span>
                     <strong id="modal-payment-method">Tiền mặt khi nhận hàng</strong>
                 </div>
+                <div class="nb-sdb-row" id="modal-discount-row" style="display: none; color: #EA580C;">
+                    <span id="modal-discount-label">Giảm giá:</span>
+                    <strong id="modal-discount-amount" style="color: #EA580C;">-0 đ</strong>
+                </div>
                 <div class="nb-sdb-row">
                     <span>Tổng thanh toán:</span>
                     <strong id="modal-total-amount" style="color: #047857; font-size: 1.1rem;">0 đ</strong>
@@ -552,6 +557,9 @@
         let currentPaymentMethod = 'COD';    // 'COD', 'VietQR', or 'VNPay'
         let appliedVoucherCode = '';
         let appliedVoucherRate = 0;
+        let currentSubtotal = 0;
+        let currentDiscountAmount = 0;
+        let currentGrandTotal = 0;
         let cachedCartItems = [];
         let allFoodsCache = [];
 
@@ -598,9 +606,11 @@
             // 4. Restore voucher applied in cart
             try {
                 const savedVoucher = JSON.parse(localStorage.getItem('nb_applied_voucher') || 'null');
-                if (savedVoucher && savedVoucher.code && savedVoucher.rate) {
-                    appliedVoucherCode = savedVoucher.code;
-                    appliedVoucherRate = savedVoucher.rate;
+                const vCode = savedVoucher && (savedVoucher.voucherCode || savedVoucher.code);
+                const vPct = savedVoucher && (savedVoucher.discountPercent !== undefined ? Number(savedVoucher.discountPercent) : Math.round((Number(savedVoucher.rate) || 0) * 100));
+                if (savedVoucher && vCode && vPct > 0) {
+                    appliedVoucherCode = String(vCode).trim().toUpperCase();
+                    appliedVoucherRate = vPct / 100;
                 }
             } catch (e) {}
 
@@ -882,6 +892,9 @@
             if (qrPanel) {
                 qrPanel.classList.toggle('show', method === 'VietQR');
             }
+            if (method === 'VietQR') {
+                updateVietQR();
+            }
         }
 
         // Listen for phone input change to update VietQR memo
@@ -894,6 +907,21 @@
             if (memoEl) {
                 const cleanPhone = (phone || '').replace(/\s+/g, '');
                 memoEl.innerText = cleanPhone ? `NUTRIBITE ${cleanPhone}` : 'NUTRIBITE [SĐT CỦA BẠN]';
+            }
+            updateVietQR();
+        }
+
+        function updateVietQR() {
+            const amountEl = document.getElementById('qr-transfer-amount');
+            if (amountEl) {
+                amountEl.innerText = `${currentGrandTotal.toLocaleString('vi-VN')} đ`;
+            }
+            const qrImg = document.getElementById('mock-qr-code-img');
+            if (qrImg) {
+                const phone = (document.getElementById('customer-phone')?.value || '').replace(/\s+/g, '');
+                const memo = phone ? `NUTRIBITE ${phone}` : 'NUTRIBITE ORDER';
+                const qrData = `NUTRIBITE|VCB|998877665544|AMOUNT=${currentGrandTotal}|${memo}`;
+                qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(qrData)}`;
             }
         }
 
@@ -958,17 +986,41 @@
 
             // Discount calculation from voucher
             let discountAmount = 0;
-            if (appliedVoucherRate > 0 && subtotal > 0) {
-                discountAmount = Math.round(subtotal * appliedVoucherRate);
-                if (discountRow) discountRow.style.display = 'flex';
-                if (discountEl) discountEl.innerText = `-${discountAmount.toLocaleString('vi-VN')} đ`;
-                if (voucherLabel) voucherLabel.innerText = appliedVoucherCode ? `Voucher ${appliedVoucherCode}` : 'Voucher';
+            if (appliedVoucherCode && appliedVoucherRate > 0 && subtotal > 0) {
+                if (appliedVoucherCode === 'FREESHIP') {
+                    discountAmount = 0;
+                    if (discountRow) discountRow.style.display = 'flex';
+                    if (discountEl) discountEl.innerText = 'Miễn phí ship';
+                    if (voucherLabel) voucherLabel.innerText = 'Voucher FREESHIP';
+                } else {
+                    discountAmount = Math.round(subtotal * appliedVoucherRate);
+                    if (discountRow) discountRow.style.display = 'flex';
+                    if (discountEl) discountEl.innerText = `-${discountAmount.toLocaleString('vi-VN')} đ`;
+                    if (voucherLabel) voucherLabel.innerText = `Voucher ${appliedVoucherCode}`;
+                }
             } else {
                 if (discountRow) discountRow.style.display = 'none';
             }
 
             const grandTotal = Math.max(0, subtotal - discountAmount);
+            currentSubtotal = subtotal;
+            currentDiscountAmount = discountAmount;
+            currentGrandTotal = grandTotal;
+
             if (grandTotalEl) grandTotalEl.innerText = grandTotal.toLocaleString('vi-VN') + ' đ';
+
+            if (appliedVoucherCode && appliedVoucherRate > 0) {
+                localStorage.setItem('nb_applied_voucher', JSON.stringify({
+                    code: appliedVoucherCode,
+                    voucherCode: appliedVoucherCode,
+                    discountPercent: Math.round(appliedVoucherRate * 100),
+                    rate: appliedVoucherRate,
+                    discountAmount: discountAmount,
+                    finalTotal: grandTotal
+                }));
+            }
+
+            updateVietQR();
 
             // Update Nutrition Widget
             updateNutritionWidget(totalCal, totalP, totalC, totalF);
@@ -1033,7 +1085,7 @@
                 return;
             }
 
-            let fullAddress = 'Tự nhận tại trạm NutriBite Central (123 Nguyễn Thị Minh Khai, Q1)';
+            let fullAddress = 'Tự nhận tại trạm NutriBite Central (123 Nguyễn Văn Linh, Quận Hải Châu, TP. Đà Nẵng)';
             let pickupTime = '';
             const shippingAddressInput = document.getElementById('shipping-address');
             const saveAsDefaultCheckbox = document.getElementById('save-default-address');
@@ -1117,6 +1169,9 @@
                 saveAsDefault: saveAsDefault,
                 orderType: currentDeliveryMode === 'Takeaway' ? 'Takeaway' : 'Delivery',
                 paymentMethod: currentPaymentMethod,
+                voucherCode: appliedVoucherCode ? appliedVoucherCode : null,
+                discountAmount: currentDiscountAmount || 0,
+                totalAmount: currentGrandTotal,
                 note: noteSegments.join(' - '),
                 details: cachedCartItems.map(c => ({
                     foodId: Number(c.id || c.foodId),
@@ -1155,7 +1210,18 @@
                 if (typeof updateCartCount === 'function') updateCartCount();
 
                 // Open Success Modal
-                showOrderSuccessModal(res.orderId, name, payload.orderType, currentPaymentMethod, res.totalAmount);
+                const usedVoucherCode = res.voucherCode || appliedVoucherCode || '';
+                const usedDiscountAmount = (res.discountAmount !== undefined && res.discountAmount !== null)
+                    ? Number(res.discountAmount)
+                    : currentDiscountAmount;
+                const finalServerTotal = (res.totalAmount !== undefined && res.totalAmount !== null)
+                    ? Number(res.totalAmount)
+                    : currentGrandTotal;
+
+                appliedVoucherCode = '';
+                appliedVoucherRate = 0;
+
+                showOrderSuccessModal(res.orderId, name, payload.orderType, currentPaymentMethod, finalServerTotal, usedVoucherCode, usedDiscountAmount);
             } catch (err) {
                 alert('Có lỗi xảy ra khi tạo đơn hàng: ' + (err.message || 'Vui lòng thử lại sau!'));
                 if (submitBtn) {
@@ -1166,7 +1232,7 @@
         }
 
         // Show Success Modal
-        function showOrderSuccessModal(orderId, customerName, orderType, paymentMethod, totalAmount) {
+        function showOrderSuccessModal(orderId, customerName, orderType, paymentMethod, totalAmount, voucherCode, discountAmount) {
             const modal = document.getElementById('order-success-modal');
             if (!modal) return;
 
@@ -1179,7 +1245,26 @@
             if (paymentMethod === 'VNPay') payText = 'Thẻ ngân hàng / VNPay';
             document.getElementById('modal-payment-method').innerText = payText;
 
-            const finalAmt = totalAmount ? `${Number(totalAmount).toLocaleString('vi-VN')} đ` : document.getElementById('chk-grand-total')?.innerText || '0 đ';
+            const discountRow = document.getElementById('modal-discount-row');
+            const discountLabel = document.getElementById('modal-discount-label');
+            const discountAmtEl = document.getElementById('modal-discount-amount');
+            if (discountRow) {
+                if (Number(discountAmount) > 0) {
+                    discountRow.style.display = 'flex';
+                    if (discountLabel) {
+                        discountLabel.innerText = voucherCode ? `Giảm giá (${voucherCode}):` : 'Giảm giá:';
+                    }
+                    if (discountAmtEl) {
+                        discountAmtEl.innerText = `-${Number(discountAmount).toLocaleString('vi-VN')} đ`;
+                    }
+                } else {
+                    discountRow.style.display = 'none';
+                }
+            }
+
+            const finalAmt = (totalAmount !== undefined && totalAmount !== null)
+                ? `${Number(totalAmount).toLocaleString('vi-VN')} đ`
+                : (document.getElementById('chk-grand-total')?.innerText || '0 đ');
             document.getElementById('modal-total-amount').innerText = finalAmt;
 
             modal.classList.add('show');

@@ -112,18 +112,19 @@ namespace GrowViet.Controllers
 
             var noteContent = $"[GÓI ĂN: {dto.PlanName} ({dto.DurationDays} ngày) | Từ {dto.StartDate:dd/MM/yyyy} đến {dto.EndDate:dd/MM/yyyy} | Sáng: {dto.BreakfastTime} | Trưa: {dto.LunchTime} | Tối: {dto.DinnerTime} | Người nhận: {dto.ReceiverName} ({dto.ReceiverPhone}) | ĐC: {cleanDisplayAddr} | PT: {dto.PaymentMethod}] {dto.Note}".Trim();
 
+            var vnNow = TimeHelper.GetVietnamNow();
             var order = new Order
             {
                 UserId = userId,
                 OrderType = "Subscription",
-                OrderDate = DateTime.UtcNow,
+                OrderDate = vnNow,
                 ScheduledTime = dto.StartDate,
                 DeliveryAddressId = deliveryAddressId,
                 TotalAmount = dto.TotalPrice,
                 PaymentStatus = "Pending",
                 OrderStatus = "Cooking", // Bếp chuẩn bị thực đơn gói ăn
                 Note = noteContent,
-                CreatedAt = DateTime.UtcNow
+                CreatedAt = vnNow
             };
 
             _context.Orders.Add(order);

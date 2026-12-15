@@ -2369,6 +2369,16 @@
                     </button>
                 </div>
 
+                <!-- Nhắc nhở đánh giá đơn hàng đã hoàn tất -->
+                <div id="pending-review-banner" style="display:none; background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%); border: 1px solid #A7F3D0; border-radius: 16px; padding: 14px 18px; margin-bottom: 16px; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+                    <div style="display:flex; align-items:center; gap:10px; color:#065F46; font-size:0.92rem; font-weight:700;" id="pending-review-text">
+                        ✨ Bạn có đơn hàng vừa hoàn tất. Hãy chia sẻ cảm nhận để giúp NutriBite phục vụ tốt hơn nhé!
+                    </div>
+                    <button type="button" id="pending-review-cta" style="background:#10B981; color:#fff; border:none; border-radius:10px; padding:8px 14px; font-weight:700; font-size:0.84rem; cursor:pointer;">
+                        ⭐ Đánh giá ngay
+                    </button>
+                </div>
+
                 <!-- Container danh sách thẻ đơn hàng -->
                 <div class="nb-orders-list" id="orders-list-container">
                     <div style="text-align: center; padding: 3rem 1rem; color: #64748B;">
@@ -2783,10 +2793,77 @@
                         <i class="fa-solid fa-xmark"></i>
                         <span>Hủy đơn hàng</span>
                     </button>
+                    <button type="button" id="modal-btn-review" style="display: none; background: #F59E0B; color: #fff; border: none; border-radius: 12px; padding: 0.72rem 1.2rem; font-weight: 700; font-size: 0.9rem; cursor: pointer; align-items: center; gap: 6px;">
+                        <span>⭐ Đánh giá đơn hàng</span>
+                    </button>
                     <button type="button" class="nb-btn-modal-reorder" id="modal-btn-reorder">
                         <i class="fa-solid fa-rotate-right"></i>
                         <span>Đặt lại đơn này</span>
                     </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         MODAL: ĐÁNH GIÁ ĐƠN HÀNG 5 SAO + QUICK TAGS (#orderReviewModal)
+         ====================================================================== -->
+    <div class="nb-modal-backdrop" id="orderReviewModal" style="backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);" onclick="if(event.target === this) closeOrderReviewModal()">
+        <div class="nb-modal-order-modern" style="max-width: 480px; border-radius: 20px; padding: 0; overflow: hidden; box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.28);">
+            <!-- Header -->
+            <div style="padding: 1.35rem 1.6rem 1.1rem; background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%); border-bottom: 1px solid #FDE68A; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;">
+                <div>
+                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+                        <span style="font-size: 1.25rem;">⭐</span>
+                        <h3 id="rev-modal-title" style="margin: 0; font-size: 1.12rem; font-weight: 850; color: #0F172A;">Đánh giá đơn hàng <span id="rev-order-code" style="color:#D97706;">#DH00000</span></h3>
+                    </div>
+                    <div id="rev-order-dishes" style="font-size: 0.84rem; color: #334155; font-weight: 600; line-height: 1.4;">---</div>
+                    <div id="rev-order-time" style="font-size: 0.78rem; color: #64748B; margin-top: 3px;">---</div>
+                </div>
+                <button type="button" onclick="closeOrderReviewModal()" style="background:none; border:none; font-size:1.5rem; color:#64748B; cursor:pointer; line-height:1;">&times;</button>
+            </div>
+
+            <!-- Body -->
+            <div style="padding: 1.4rem 1.6rem;">
+                <!-- 5 Stars -->
+                <div style="text-align:center; margin-bottom: 1rem;">
+                    <div id="rev-stars-bar" style="display:inline-flex; gap: 8px; cursor: pointer; user-select: none;">
+                        <span class="rev-star" data-star="1" style="font-size:36px; line-height:1; color:#CBD5E1; transition: transform 0.12s ease, color 0.12s ease;">★</span>
+                        <span class="rev-star" data-star="2" style="font-size:36px; line-height:1; color:#CBD5E1; transition: transform 0.12s ease, color 0.12s ease;">★</span>
+                        <span class="rev-star" data-star="3" style="font-size:36px; line-height:1; color:#CBD5E1; transition: transform 0.12s ease, color 0.12s ease;">★</span>
+                        <span class="rev-star" data-star="4" style="font-size:36px; line-height:1; color:#CBD5E1; transition: transform 0.12s ease, color 0.12s ease;">★</span>
+                        <span class="rev-star" data-star="5" style="font-size:36px; line-height:1; color:#CBD5E1; transition: transform 0.12s ease, color 0.12s ease;">★</span>
+                    </div>
+                    <div id="rev-emotion-label" style="margin-top: 8px; font-size: 0.88rem; font-weight: 700; color: #D97706;">
+                        Tuyệt vời! Chuẩn vị EatClean & Giao siêu nhanh
+                    </div>
+                </div>
+
+                <!-- Quick Tags -->
+                <div style="margin-bottom: 1rem;">
+                    <div style="font-size: 0.82rem; font-weight: 700; color: #475569; margin-bottom: 8px;">Điểm bạn hài lòng (chọn nhiều):</div>
+                    <div id="rev-tags-wrap" style="display:flex; flex-wrap:wrap; gap: 7px;">
+                        <button type="button" class="rev-tag-pill" data-tag="🥗 Nguyên liệu tươi ngon" onclick="toggleReviewTag(this)" style="border:1.5px solid #CBD5E1; background:#F8FAFC; color:#334155; border-radius:999px; padding:6px 12px; font-size:0.78rem; font-weight:700; cursor:pointer; transition:all 0.15s;">🥗 Nguyên liệu tươi ngon</button>
+                        <button type="button" class="rev-tag-pill" data-tag="⚖️ Chuẩn định lượng Macro" onclick="toggleReviewTag(this)" style="border:1.5px solid #CBD5E1; background:#F8FAFC; color:#334155; border-radius:999px; padding:6px 12px; font-size:0.78rem; font-weight:700; cursor:pointer; transition:all 0.15s;">⚖️ Chuẩn định lượng Macro</button>
+                        <button type="button" class="rev-tag-pill" data-tag="🔥 Giao hàng nóng hổi" onclick="toggleReviewTag(this)" style="border:1.5px solid #CBD5E1; background:#F8FAFC; color:#334155; border-radius:999px; padding:6px 12px; font-size:0.78rem; font-weight:700; cursor:pointer; transition:all 0.15s;">🔥 Giao hàng nóng hổi</button>
+                        <button type="button" class="rev-tag-pill" data-tag="📦 Đóng gói sạch sẽ" onclick="toggleReviewTag(this)" style="border:1.5px solid #CBD5E1; background:#F8FAFC; color:#334155; border-radius:999px; padding:6px 12px; font-size:0.78rem; font-weight:700; cursor:pointer; transition:all 0.15s;">📦 Đóng gói sạch sẽ</button>
+                        <button type="button" class="rev-tag-pill" data-tag="🛵 Shipper thân thiện" onclick="toggleReviewTag(this)" style="border:1.5px solid #CBD5E1; background:#F8FAFC; color:#334155; border-radius:999px; padding:6px 12px; font-size:0.78rem; font-weight:700; cursor:pointer; transition:all 0.15s;">🛵 Shipper thân thiện</button>
+                    </div>
+                </div>
+
+                <!-- Comment -->
+                <div style="margin-bottom: 1.1rem;">
+                    <textarea id="rev-comment-input" rows="3" maxlength="500" placeholder="Chia sẻ thêm cảm nhận của bạn về hương vị món ăn, khẩu phần dinh dưỡng hoặc thái độ phục vụ..." style="width:100%; border:1.5px solid #CBD5E1; border-radius:12px; padding:11px 13px; font-size:0.88rem; font-family:inherit; resize:vertical; box-sizing:border-box; outline:none;"></textarea>
+                    <div id="rev-char-counter" style="text-align:right; font-size:0.76rem; color:#64748B; margin-top:4px;">0/500 ký tự</div>
+                </div>
+
+                <!-- View-only submitted info -->
+                <div id="rev-readonly-box" style="display:none; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:12px 14px; font-size:0.86rem; color:#334155; line-height:1.5; margin-bottom:1rem;"></div>
+
+                <!-- Footer buttons -->
+                <div style="display:flex; justify-content:flex-end; gap:10px;">
+                    <button type="button" onclick="closeOrderReviewModal()" style="background:#F1F5F9; color:#475569; border:none; border-radius:12px; padding:11px 18px; font-weight:700; font-size:0.9rem; cursor:pointer;">Đóng</button>
+                    <button type="button" id="btn-submit-review" onclick="submitOrderReview()" style="background:#10B981; color:#fff; border:none; border-radius:12px; padding:11px 22px; font-weight:800; font-size:0.9rem; cursor:pointer;">Gửi đánh giá</button>
                 </div>
             </div>
         </div>
@@ -3239,6 +3316,7 @@
         let currentUserProfile = null;
         let currentNutriPoints = 1250;
         let rawOrders = [];
+        let myReviewsMap = {};
         let currentFilter = 'all';
         let selectedTdeeGoal = 'lose';
         let currentTdeeMetrics = null;
@@ -3661,8 +3739,17 @@
         async function fetchOrders() {
             const container = document.getElementById('orders-list-container');
             try {
-                const res = await apiFetch('/Orders/my-orders');
+                const [res, myReviewsRes] = await Promise.all([
+                    apiFetch('/Orders/my-orders'),
+                    apiFetch('/Reviews/my-reviews').catch(() => [])
+                ]);
                 const list = Array.isArray(res) ? res : [];
+                myReviewsMap = {};
+                if (Array.isArray(myReviewsRes)) {
+                    myReviewsRes.forEach(r => {
+                        if (r.orderId) myReviewsMap[r.orderId] = r;
+                    });
+                }
                 // Loại trừ triệt để đơn hàng rỗng (TotalAmount <= 0 hoặc items rỗng như #DH00025)
                 // Đồng thời chuẩn hóa chuỗi địa chỉ để triệt tiêu lỗi lặp phường/quận
                 rawOrders = list
@@ -3690,6 +3777,7 @@
                 if (mp) mp.innerText = `${currentNutriPoints.toLocaleString('vi-VN')} PTS`;
 
                 updateFilterCounts();
+                updatePendingReviewBanner();
                 renderOrders();
             } catch (err) {
                 console.error("Lỗi lấy danh sách đơn:", err);
@@ -3841,6 +3929,22 @@
                         </button>
                     `;
                 } else if (canReorder) {
+                    const existingRev = myReviewsMap[order.id];
+                    if (statusKey === 'completed') {
+                        if (existingRev) {
+                            actionButtonsHtml += `
+                                <button type="button" onclick="openOrderReviewModal(${order.id})" style="background:#ECFDF5; color:#047857; border:1px solid #A7F3D0; border-radius:12px; padding:0.68rem 1rem; font-weight:700; font-size:0.86rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+                                    <span>✅ Đã đánh giá (${existingRev.rating}★)</span>
+                                </button>
+                            `;
+                        } else {
+                            actionButtonsHtml += `
+                                <button type="button" onclick="openOrderReviewModal(${order.id})" style="background:#F59E0B; color:#fff; border:none; border-radius:12px; padding:0.68rem 1rem; font-weight:700; font-size:0.86rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+                                    <span>⭐ Đánh giá đơn hàng</span>
+                                </button>
+                            `;
+                        }
+                    }
                     actionButtonsHtml += `
                         <button type="button" class="nb-btn-reorder" onclick="reorderItems(${order.id})">
                             <i class="fa-solid fa-rotate-right"></i> Đặt lại đơn này
@@ -3974,8 +4078,232 @@
                 };
             }
 
+            const btnReviewModal = document.getElementById('modal-btn-review');
+            if (btnReviewModal) {
+                if (statusKey === 'completed') {
+                    const existingRev = myReviewsMap[order.id];
+                    btnReviewModal.style.display = 'inline-flex';
+                    if (existingRev) {
+                        btnReviewModal.style.background = '#ECFDF5';
+                        btnReviewModal.style.color = '#047857';
+                        btnReviewModal.style.border = '1px solid #A7F3D0';
+                        btnReviewModal.innerHTML = `<span>✅ Đã đánh giá (${existingRev.rating}★)</span>`;
+                    } else {
+                        btnReviewModal.style.background = '#F59E0B';
+                        btnReviewModal.style.color = '#fff';
+                        btnReviewModal.style.border = 'none';
+                        btnReviewModal.innerHTML = `<span>⭐ Đánh giá đơn hàng</span>`;
+                    }
+                    btnReviewModal.onclick = () => {
+                        closeOrderDetailModal();
+                        openOrderReviewModal(order.id);
+                    };
+                } else {
+                    btnReviewModal.style.display = 'none';
+                }
+            }
+
             document.getElementById('order-detail-modal').classList.add('open');
         }
+
+        // ======================================================================
+        // HỆ THỐNG ĐÁNH GIÁ ĐƠN HÀNG 5 SAO + QUICK TAGS
+        // ======================================================================
+        let currentReviewOrderId = null;
+        let currentReviewRating = 5;
+        let selectedReviewTags = new Set();
+
+        const REVIEW_EMOTIONS = {
+            1: 'Rất không hài lòng — Cần cải thiện gấp',
+            2: 'Chưa hài lòng — Món ăn hoặc giao hàng chưa như kỳ vọng',
+            3: 'Bình thường — Tạm ổn',
+            4: 'Hài lòng — Món ngon, đóng gói tốt',
+            5: 'Tuyệt vời! Chuẩn vị EatClean & Giao siêu nhanh'
+        };
+
+        function updatePendingReviewBanner() {
+            const banner = document.getElementById('pending-review-banner');
+            const textEl = document.getElementById('pending-review-text');
+            const ctaBtn = document.getElementById('pending-review-cta');
+            if (!banner) return;
+
+            const unreviewed = rawOrders.filter(o => mapStatusKey(o.orderStatus) === 'completed' && !myReviewsMap[o.id]);
+            if (unreviewed.length > 0) {
+                banner.style.display = 'flex';
+                if (textEl) {
+                    textEl.innerText = `✨ Bạn có ${unreviewed.length} đơn hàng vừa hoàn tất. Hãy chia sẻ cảm nhận để giúp NutriBite phục vụ tốt hơn nhé!`;
+                }
+                if (ctaBtn) {
+                    ctaBtn.onclick = () => openOrderReviewModal(unreviewed[0].id);
+                }
+            } else {
+                banner.style.display = 'none';
+            }
+        }
+
+        function paintReviewStars(ratingVal) {
+            document.querySelectorAll('#rev-stars-bar .rev-star').forEach(el => {
+                const s = Number(el.dataset.star);
+                el.style.color = s <= ratingVal ? '#F59E0B' : '#CBD5E1';
+            });
+            const emoEl = document.getElementById('rev-emotion-label');
+            if (emoEl) emoEl.innerText = REVIEW_EMOTIONS[ratingVal] || REVIEW_EMOTIONS[5];
+        }
+
+        function initReviewModalControls() {
+            const bar = document.getElementById('rev-stars-bar');
+            if (bar && bar.dataset.bound !== '1') {
+                bar.dataset.bound = '1';
+                bar.querySelectorAll('.rev-star').forEach(star => {
+                    star.addEventListener('mouseenter', () => {
+                        if (myReviewsMap[currentReviewOrderId]) return;
+                        paintReviewStars(Number(star.dataset.star));
+                    });
+                    star.addEventListener('click', () => {
+                        if (myReviewsMap[currentReviewOrderId]) return;
+                        currentReviewRating = Number(star.dataset.star);
+                        paintReviewStars(currentReviewRating);
+                    });
+                });
+                bar.addEventListener('mouseleave', () => {
+                    paintReviewStars(currentReviewRating);
+                });
+            }
+
+            const textarea = document.getElementById('rev-comment-input');
+            const counter = document.getElementById('rev-char-counter');
+            if (textarea && textarea.dataset.bound !== '1') {
+                textarea.dataset.bound = '1';
+                textarea.addEventListener('input', () => {
+                    if (counter) counter.innerText = `${textarea.value.length}/500 ký tự`;
+                });
+            }
+        }
+
+        function toggleReviewTag(btn) {
+            if (myReviewsMap[currentReviewOrderId]) return;
+            const tag = btn.dataset.tag;
+            if (!tag) return;
+            if (selectedReviewTags.has(tag)) {
+                selectedReviewTags.delete(tag);
+                btn.style.background = '#F8FAFC';
+                btn.style.borderColor = '#CBD5E1';
+                btn.style.color = '#334155';
+            } else {
+                selectedReviewTags.add(tag);
+                btn.style.background = '#ECFDF5';
+                btn.style.borderColor = '#10B981';
+                btn.style.color = '#047857';
+            }
+        }
+
+        function openOrderReviewModal(orderId) {
+            initReviewModalControls();
+            const order = rawOrders.find(o => o.id === orderId);
+            if (!order) return;
+
+            currentReviewOrderId = orderId;
+            const orderCode = order.orderCode || `#DH${String(order.id).padStart(5, '0')}`;
+            const dishes = (order.items || []).map(i => `${i.foodName || 'Món ăn'} (x${i.quantity || 1})`).join(', ');
+            const dateStr = order.orderDate ? new Date(order.orderDate).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
+
+            document.getElementById('rev-order-code').innerText = orderCode;
+            document.getElementById('rev-order-dishes').innerText = dishes || 'Đơn hàng NutriBite';
+            document.getElementById('rev-order-time').innerText = dateStr ? `Hoàn tất: ${dateStr}` : '';
+
+            const existingRev = myReviewsMap[orderId];
+            const tagsWrap = document.getElementById('rev-tags-wrap')?.parentElement;
+            const commentWrap = document.getElementById('rev-comment-input')?.parentElement;
+            const readonlyBox = document.getElementById('rev-readonly-box');
+            const submitBtn = document.getElementById('btn-submit-review');
+
+            if (existingRev) {
+                currentReviewRating = existingRev.rating || 5;
+                paintReviewStars(currentReviewRating);
+                if (tagsWrap) tagsWrap.style.display = 'none';
+                if (commentWrap) commentWrap.style.display = 'none';
+                if (submitBtn) submitBtn.style.display = 'none';
+                if (readonlyBox) {
+                    readonlyBox.style.display = 'block';
+                    const revTime = existingRev.createdAt ? new Date(existingRev.createdAt).toLocaleString('vi-VN') : '';
+                    readonlyBox.innerHTML = `
+                        <div style="font-weight:700; color:#047857; margin-bottom:6px;">✅ Bạn đã gửi đánh giá lúc ${revTime}</div>
+                        <div>${escapeHtml(existingRev.comment || '')}</div>
+                    `;
+                }
+            } else {
+                currentReviewRating = 5;
+                selectedReviewTags.clear();
+                paintReviewStars(5);
+                document.querySelectorAll('.rev-tag-pill').forEach(btn => {
+                    btn.style.background = '#F8FAFC';
+                    btn.style.borderColor = '#CBD5E1';
+                    btn.style.color = '#334155';
+                });
+                const textarea = document.getElementById('rev-comment-input');
+                const counter = document.getElementById('rev-char-counter');
+                if (textarea) textarea.value = '';
+                if (counter) counter.innerText = '0/500 ký tự';
+                if (tagsWrap) tagsWrap.style.display = 'block';
+                if (commentWrap) commentWrap.style.display = 'block';
+                if (readonlyBox) readonlyBox.style.display = 'none';
+                if (submitBtn) {
+                    submitBtn.style.display = 'inline-flex';
+                    submitBtn.disabled = false;
+                    submitBtn.innerText = 'Gửi đánh giá';
+                }
+            }
+
+            document.getElementById('orderReviewModal')?.classList.add('open');
+        }
+
+        function closeOrderReviewModal() {
+            document.getElementById('orderReviewModal')?.classList.remove('open');
+        }
+
+        async function submitOrderReview() {
+            if (!currentReviewOrderId) return;
+            const btn = document.getElementById('btn-submit-review');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerText = '⏳ Đang gửi...';
+            }
+
+            const comment = (document.getElementById('rev-comment-input')?.value || '').trim();
+            const payload = {
+                orderId: currentReviewOrderId,
+                rating: currentReviewRating,
+                tags: Array.from(selectedReviewTags),
+                comment: comment
+            };
+
+            try {
+                const res = await apiFetch('/Reviews', 'POST', payload);
+                if (res && res.review) {
+                    myReviewsMap[currentReviewOrderId] = res.review;
+                }
+                closeOrderReviewModal();
+                updatePendingReviewBanner();
+                renderOrders();
+                if (typeof showToast === 'function') {
+                    showToast('🎉 Cảm ơn bạn đã gửi đánh giá cho NutriBite!', 'success');
+                }
+            } catch (err) {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerText = 'Gửi đánh giá';
+                }
+                if (typeof showToast === 'function') {
+                    showToast(err?.message || 'Không thể gửi đánh giá. Vui lòng thử lại!', 'error');
+                } else {
+                    alert(err?.message || 'Không thể gửi đánh giá.');
+                }
+            }
+        }
+        window.openOrderReviewModal = openOrderReviewModal;
+        window.closeOrderReviewModal = closeOrderReviewModal;
+        window.toggleReviewTag = toggleReviewTag;
+        window.submitOrderReview = submitOrderReview;
 
         let pendingCancelOrderId = null;
 
@@ -4024,6 +4352,7 @@
                 closeCancelConfirmModal();
                 closeOrderDetailModal();
                 updateFilterCounts();
+                updatePendingReviewBanner();
                 renderOrders();
                 showToast('Đã hủy đơn hàng thành công!', 'success');
             } catch (err) {
