@@ -1,18 +1,20 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NutriBite - Executive Analytics & Operations Dashboard</title>
-    
+
     <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
     <!-- FontAwesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    
+
     <!-- Chart.js 4.x CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
@@ -92,6 +94,7 @@
             padding: 0 0.5rem;
             letter-spacing: -0.5px;
         }
+
         .sidebar-brand .brand-badge {
             background: rgba(16, 185, 129, 0.18);
             color: var(--primary);
@@ -104,6 +107,7 @@
             letter-spacing: 0.5px;
             margin-left: auto;
         }
+
         .sidebar-brand span.dot {
             color: var(--primary);
         }
@@ -402,8 +406,15 @@
         }
 
         @keyframes slideUp {
-            from { opacity: 0; transform: translateY(14px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         /* ================= 4 BENTO KPI CARDS ================= */
@@ -459,10 +470,25 @@
             font-size: 1.15rem;
         }
 
-        .kpi-icon-badge.emerald { background: rgba(16, 185, 129, 0.12); color: #059669; }
-        .kpi-icon-badge.blue { background: rgba(59, 130, 246, 0.12); color: #2563EB; }
-        .kpi-icon-badge.amber { background: rgba(245, 158, 11, 0.12); color: #D97706; }
-        .kpi-icon-badge.purple { background: rgba(139, 92, 246, 0.12); color: #7C3AED; }
+        .kpi-icon-badge.emerald {
+            background: rgba(16, 185, 129, 0.12);
+            color: #059669;
+        }
+
+        .kpi-icon-badge.blue {
+            background: rgba(59, 130, 246, 0.12);
+            color: #2563EB;
+        }
+
+        .kpi-icon-badge.amber {
+            background: rgba(245, 158, 11, 0.12);
+            color: #D97706;
+        }
+
+        .kpi-icon-badge.purple {
+            background: rgba(139, 92, 246, 0.12);
+            color: #7C3AED;
+        }
 
         .kpi-main-stat {
             display: flex;
@@ -496,9 +522,23 @@
             font-weight: 800;
         }
 
-        .kpi-badge.badge-green { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
-        .kpi-badge.badge-blue { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
-        .kpi-badge.badge-amber { background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
+        .kpi-badge.badge-green {
+            background: #ECFDF5;
+            color: #047857;
+            border: 1px solid #A7F3D0;
+        }
+
+        .kpi-badge.badge-blue {
+            background: #EFF6FF;
+            color: #1D4ED8;
+            border: 1px solid #BFDBFE;
+        }
+
+        .kpi-badge.badge-amber {
+            background: #FFFBEB;
+            color: #B45309;
+            border: 1px solid #FDE68A;
+        }
 
         .dual-progress {
             display: flex;
@@ -509,8 +549,13 @@
             margin-bottom: 0.65rem;
         }
 
-        .dual-progress .bar-single { background: #10B981; }
-        .dual-progress .bar-sub { background: #3B82F6; }
+        .dual-progress .bar-single {
+            background: #10B981;
+        }
+
+        .dual-progress .bar-sub {
+            background: #3B82F6;
+        }
 
         .kpi-subtext {
             display: flex;
@@ -708,9 +753,23 @@
             flex-shrink: 0;
         }
 
-        .seller-rank-badge.top-1 { background: #FEF3C7; color: #B45309; border-color: #FDE68A; }
-        .seller-rank-badge.top-2 { background: #F1F5F9; color: #475569; border-color: #CBD5E1; }
-        .seller-rank-badge.top-3 { background: #FFEDD5; color: #C2410C; border-color: #FED7AA; }
+        .seller-rank-badge.top-1 {
+            background: #FEF3C7;
+            color: #B45309;
+            border-color: #FDE68A;
+        }
+
+        .seller-rank-badge.top-2 {
+            background: #F1F5F9;
+            color: #475569;
+            border-color: #CBD5E1;
+        }
+
+        .seller-rank-badge.top-3 {
+            background: #FFEDD5;
+            color: #C2410C;
+            border-color: #FED7AA;
+        }
 
         .seller-img {
             width: 44px;
@@ -950,17 +1009,66 @@
             table-layout: auto;
         }
 
-        #tab-orders table { min-width: 1180px; }
-        #tab-subscriptions table { min-width: 1240px; }
-        #tab-subscriptions th:nth-child(1), #tab-subscriptions td:nth-child(1) { width: 110px; min-width: 110px; white-space: nowrap; }
-        #tab-subscriptions th:nth-child(2), #tab-subscriptions td:nth-child(2) { width: 170px; min-width: 170px; }
-        #tab-subscriptions th:nth-child(3), #tab-subscriptions td:nth-child(3) { max-width: 250px; word-break: break-word; }
-        #tab-subscriptions th:nth-child(4), #tab-subscriptions td:nth-child(4) { width: 180px; min-width: 180px; white-space: nowrap; }
-        #tab-subscriptions th:nth-child(5), #tab-subscriptions td:nth-child(5) { width: 130px; min-width: 130px; }
-        #tab-subscriptions th:nth-child(6), #tab-subscriptions td:nth-child(6) { width: 180px; min-width: 180px; font-size: 13px; }
-        #sub-revenue-val, #sub-revenue-val * { white-space: nowrap !important; display: inline-block !important; }
-        #tab-foods table { min-width: 980px; }
-        #tab-users table { min-width: 1060px; }
+        #tab-orders table {
+            min-width: 1180px;
+        }
+
+        #tab-subscriptions table {
+            min-width: 1240px;
+        }
+
+        #tab-subscriptions th:nth-child(1),
+        #tab-subscriptions td:nth-child(1) {
+            width: 110px;
+            min-width: 110px;
+            white-space: nowrap;
+        }
+
+        #tab-subscriptions th:nth-child(2),
+        #tab-subscriptions td:nth-child(2) {
+            width: 170px;
+            min-width: 170px;
+        }
+
+        #tab-subscriptions th:nth-child(3),
+        #tab-subscriptions td:nth-child(3) {
+            max-width: 250px;
+            word-break: break-word;
+        }
+
+        #tab-subscriptions th:nth-child(4),
+        #tab-subscriptions td:nth-child(4) {
+            width: 180px;
+            min-width: 180px;
+            white-space: nowrap;
+        }
+
+        #tab-subscriptions th:nth-child(5),
+        #tab-subscriptions td:nth-child(5) {
+            width: 130px;
+            min-width: 130px;
+        }
+
+        #tab-subscriptions th:nth-child(6),
+        #tab-subscriptions td:nth-child(6) {
+            width: 180px;
+            min-width: 180px;
+            font-size: 13px;
+        }
+
+        #sub-revenue-val,
+        #sub-revenue-val * {
+            white-space: nowrap !important;
+            display: inline-block !important;
+        }
+
+        #tab-foods table {
+            min-width: 980px;
+        }
+
+        #tab-users table {
+            min-width: 1060px;
+        }
 
         th {
             text-align: left;
@@ -994,7 +1102,12 @@
         }
 
         /* Anti-drop Currency & Price formatting */
-        .col-price, .badge-price, td:nth-child(6), .price-tag, td.col-price, th.col-price {
+        .col-price,
+        .badge-price,
+        td:nth-child(6),
+        .price-tag,
+        td.col-price,
+        th.col-price {
             white-space: nowrap !important;
             min-width: 110px !important;
             font-weight: 700 !important;
@@ -1167,11 +1280,35 @@
             font-weight: 800;
         }
 
-        .status-badge.completed { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
-        .status-badge.delivering { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
-        .status-badge.cooking { background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
-        .status-badge.pending { background: #F3F4F6; color: #4B5563; border: 1px solid #E5E7EB; }
-        .status-badge.cancelled { background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; }
+        .status-badge.completed {
+            background: #ECFDF5;
+            color: #047857;
+            border: 1px solid #A7F3D0;
+        }
+
+        .status-badge.delivering {
+            background: #EFF6FF;
+            color: #1D4ED8;
+            border: 1px solid #BFDBFE;
+        }
+
+        .status-badge.cooking {
+            background: #FFFBEB;
+            color: #B45309;
+            border: 1px solid #FDE68A;
+        }
+
+        .status-badge.pending {
+            background: #F3F4F6;
+            color: #4B5563;
+            border: 1px solid #E5E7EB;
+        }
+
+        .status-badge.cancelled {
+            background: #FEF2F2;
+            color: #B91C1C;
+            border: 1px solid #FECACA;
+        }
 
         .tier-badge {
             display: inline-flex;
@@ -1182,9 +1319,24 @@
             font-size: 0.75rem;
             font-weight: 750;
         }
-        .tier-badge.silver { background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; }
-        .tier-badge.gold { background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; }
-        .tier-badge.diamond { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+
+        .tier-badge.silver {
+            background: #F1F5F9;
+            color: #475569;
+            border: 1px solid #CBD5E1;
+        }
+
+        .tier-badge.gold {
+            background: #FEF3C7;
+            color: #B45309;
+            border: 1px solid #FDE68A;
+        }
+
+        .tier-badge.diamond {
+            background: #EFF6FF;
+            color: #1D4ED8;
+            border: 1px solid #BFDBFE;
+        }
 
         /* Macro Multi-color Bar */
         .macro-ratio-bar {
@@ -1196,9 +1348,18 @@
             width: 120px;
             margin-top: 4px;
         }
-        .macro-ratio-bar .bar-p { background: #EF4444; }
-        .macro-ratio-bar .bar-c { background: #3B82F6; }
-        .macro-ratio-bar .bar-f { background: #F59E0B; }
+
+        .macro-ratio-bar .bar-p {
+            background: #EF4444;
+        }
+
+        .macro-ratio-bar .bar-c {
+            background: #3B82F6;
+        }
+
+        .macro-ratio-bar .bar-f {
+            background: #F59E0B;
+        }
 
         /* Buttons */
         .btn {
@@ -1305,8 +1466,15 @@
         }
 
         @keyframes scaleUp {
-            from { transform: scale(0.95); opacity: 0; }
-            to { transform: scale(1); opacity: 1; }
+            from {
+                transform: scale(0.95);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
         }
 
         .modal-header {
@@ -1379,9 +1547,11 @@
             .kpi-bento-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
+
             .charts-bento-grid {
                 grid-template-columns: 1fr;
             }
+
             .bottom-bento-grid {
                 grid-template-columns: 1fr;
             }
@@ -1393,6 +1563,7 @@
                 height: auto;
                 overflow: auto;
             }
+
             .sidebar {
                 position: static;
                 width: 100%;
@@ -1400,13 +1571,16 @@
                 border-right: none;
                 border-bottom: 1px solid var(--dark-border);
             }
+
             .main-wrapper {
                 margin-left: 0;
                 width: 100%;
             }
+
             .content {
                 padding: 1.5rem;
             }
+
             .kpi-bento-grid {
                 grid-template-columns: 1fr;
             }
@@ -1421,6 +1595,7 @@
             gap: 16px;
             margin-bottom: 20px;
         }
+
         .pos-stat-pill {
             background: #ffffff;
             border: 1px solid #e2e8f0;
@@ -1431,17 +1606,20 @@
             gap: 6px;
             box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
         }
+
         .pos-stat-pill span {
             font-size: 13px;
             font-weight: 600;
             color: #64748b;
         }
+
         .pos-stat-pill strong {
             font-size: 24px;
             font-weight: 800;
             line-height: 1.1;
             color: #0f172a;
         }
+
         .pos-area-bar {
             display: flex;
             justify-content: space-between;
@@ -1455,11 +1633,13 @@
             border: 1px solid #e2e8f0;
             box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
         }
+
         .pos-area-tabs {
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
         }
+
         .pos-area-btn {
             border-radius: 999px;
             padding: 8px 16px;
@@ -1471,21 +1651,25 @@
             color: #475569;
             transition: all 0.18s ease;
         }
+
         .pos-area-btn:hover {
             background: #e2e8f0;
             color: #0f172a;
         }
+
         .pos-area-btn.active {
             background: #0f172a;
             color: #ffffff;
             box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
         }
+
         .pos-action-buttons {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             gap: 10px;
         }
+
         .pos-toolbar-btn {
             padding: 9px 16px;
             border-radius: 10px;
@@ -1500,24 +1684,29 @@
             cursor: pointer;
             transition: all 0.15s ease;
         }
+
         .pos-toolbar-btn:hover {
             background: #f8fafc;
             border-color: #94a3b8;
         }
+
         .pos-toolbar-btn.pos-btn-takeaway {
             background: #10b981;
             border-color: #10b981;
             color: #ffffff;
         }
+
         .pos-toolbar-btn.pos-btn-takeaway:hover {
             background: #059669;
             border-color: #059669;
         }
+
         .pos-tables-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
             gap: 20px;
         }
+
         .pos-table-card {
             background: #ffffff;
             border-radius: 16px;
@@ -1528,22 +1717,27 @@
             justify-content: space-between;
             transition: transform 0.18s ease, box-shadow 0.18s ease;
         }
+
         .pos-table-card:hover {
             transform: translateY(-2px);
             box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08);
         }
+
         .pos-table-card.status-available {
             border: 2px solid #10b981;
             background: #ffffff;
         }
+
         .pos-table-card.status-occupied {
             border: 2px solid #ef4444;
             background: #ffffff;
         }
+
         .pos-table-card.status-reserved {
             border: 2px solid #f59e0b;
             background: #ffffff;
         }
+
         .pos-table-header {
             display: flex;
             align-items: center;
@@ -1551,12 +1745,14 @@
             gap: 10px;
             margin-bottom: 12px;
         }
+
         .pos-table-title {
             font-size: 18px;
             font-weight: 800;
             color: #0f172a;
             margin: 0;
         }
+
         .pos-table-area-badge {
             font-size: 11.5px;
             font-weight: 700;
@@ -1566,6 +1762,7 @@
             color: #475569;
             white-space: nowrap;
         }
+
         .pos-status-badge {
             display: inline-flex;
             align-items: center;
@@ -1576,18 +1773,22 @@
             font-weight: 700;
             width: fit-content;
         }
+
         .pos-status-badge.available {
             background: #d1fae5;
             color: #065f46;
         }
+
         .pos-status-badge.occupied {
             background: #fee2e2;
             color: #991b1b;
         }
+
         .pos-status-badge.reserved {
             background: #fef3c7;
             color: #92400e;
         }
+
         .pos-merge-badge {
             display: inline-flex;
             align-items: center;
@@ -1601,6 +1802,7 @@
             margin-top: 8px;
             width: fit-content;
         }
+
         .pos-table-body {
             display: flex;
             flex-direction: column;
@@ -1609,6 +1811,7 @@
             color: #334155;
             min-height: 68px;
         }
+
         .pos-table-meta-row {
             display: flex;
             align-items: center;
@@ -1616,11 +1819,13 @@
             gap: 8px;
             font-size: 13px;
         }
+
         .pos-table-footer {
             display: flex;
             gap: 8px;
             margin-top: 14px;
         }
+
         .pos-btn {
             width: 100%;
             flex: 1;
@@ -1637,10 +1842,26 @@
             white-space: nowrap;
             transition: opacity 0.15s ease;
         }
-        .pos-btn:hover { opacity: 0.92; }
-        .pos-btn-emerald { background: #10b981; color: #ffffff; }
-        .pos-btn-amber { background: #f59e0b; color: #ffffff; }
-        .pos-btn-dark { background: #0f172a; color: #ffffff; }
+
+        .pos-btn:hover {
+            opacity: 0.92;
+        }
+
+        .pos-btn-emerald {
+            background: #10b981;
+            color: #ffffff;
+        }
+
+        .pos-btn-amber {
+            background: #f59e0b;
+            color: #ffffff;
+        }
+
+        .pos-btn-dark {
+            background: #0f172a;
+            color: #ffffff;
+        }
+
         .pos-btn-soft {
             background: #f1f5f9;
             color: #334155;
@@ -1662,12 +1883,14 @@
             justify-content: center;
             padding: 16px;
         }
+
         #reserveTableModal.show,
         #mergeTableModal.show,
         #unmergeTableModal.show,
         #transferTableModal.show {
             display: flex !important;
         }
+
         #reserveTableModal .modal-content,
         #mergeTableModal .modal-content,
         #unmergeTableModal .modal-content,
@@ -1679,6 +1902,7 @@
             box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22);
             animation: modalPopIn 0.2s ease-out;
         }
+
         #reserveTableModal input,
         #reserveTableModal select,
         #mergeTableModal input[type="text"],
@@ -1693,10 +1917,19 @@
             background: #ffffff;
             color: #0f172a;
         }
+
         @keyframes modalPopIn {
-            from { opacity: 0; transform: scale(0.96); }
-            to { opacity: 1; transform: scale(1); }
+            from {
+                opacity: 0;
+                transform: scale(0.96);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
         }
+
         /* POS Ordering Drawer (2 Columns: 65% Menu / 35% Ticket) */
         #posOrderDrawer {
             display: none;
@@ -1709,9 +1942,11 @@
             justify-content: center;
             padding: 18px;
         }
+
         #posOrderDrawer.show {
             display: flex !important;
         }
+
         .pos-drawer-shell {
             width: 100%;
             max-width: 1280px;
@@ -1723,6 +1958,7 @@
             grid-template-columns: 65% 35%;
             box-shadow: 0 28px 60px rgba(15, 23, 42, 0.3);
         }
+
         .pos-menu-pane {
             display: flex;
             flex-direction: column;
@@ -1731,12 +1967,14 @@
             border-right: 1px solid #e2e8f0;
             background: #f8fafc;
         }
+
         .pos-menu-top {
             display: flex;
             flex-direction: column;
             gap: 12px;
             margin-bottom: 16px;
         }
+
         .pos-search-input {
             width: 100%;
             padding: 10px 14px;
@@ -1746,11 +1984,13 @@
             background: #ffffff;
             box-sizing: border-box;
         }
+
         .pos-cat-pills {
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
         }
+
         .pos-cat-btn {
             border-radius: 999px;
             padding: 7px 14px;
@@ -1761,10 +2001,12 @@
             color: #475569;
             cursor: pointer;
         }
+
         .pos-cat-btn.active {
             background: #0f172a;
             color: #ffffff;
         }
+
         .pos-food-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
@@ -1772,6 +2014,7 @@
             overflow-y: auto;
             padding-right: 4px;
         }
+
         .pos-food-card {
             background: #ffffff;
             border: 1px solid #e2e8f0;
@@ -1783,11 +2026,13 @@
             gap: 8px;
             transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
         }
+
         .pos-food-card:hover {
             transform: translateY(-2px);
             border-color: #10b981;
             box-shadow: 0 8px 18px rgba(16, 185, 129, 0.12);
         }
+
         .pos-food-card img {
             width: 100%;
             height: 110px;
@@ -1795,22 +2040,26 @@
             border-radius: 10px;
             background: #f1f5f9;
         }
+
         .pos-food-name {
             font-size: 13.5px;
             font-weight: 700;
             color: #0f172a;
             line-height: 1.3;
         }
+
         .pos-food-macro {
             font-size: 11.5px;
             color: #64748b;
             font-weight: 600;
         }
+
         .pos-food-price {
             font-size: 14px;
             font-weight: 800;
             color: #059669;
         }
+
         .pos-ticket-pane {
             display: flex;
             flex-direction: column;
@@ -1818,6 +2067,7 @@
             padding: 20px;
             overflow: hidden;
         }
+
         .pos-ticket-header {
             display: flex;
             align-items: center;
@@ -1826,6 +2076,7 @@
             padding-bottom: 12px;
             border-bottom: 1px solid #e2e8f0;
         }
+
         .pos-cart-list {
             flex: 1;
             overflow-y: auto;
@@ -1834,6 +2085,7 @@
             gap: 10px;
             margin: 12px 0;
         }
+
         .pos-cart-item {
             display: flex;
             align-items: center;
@@ -1844,11 +2096,13 @@
             border: 1px solid #e2e8f0;
             border-radius: 12px;
         }
+
         .pos-qty-ctrl {
             display: inline-flex;
             align-items: center;
             gap: 6px;
         }
+
         .pos-qty-btn {
             width: 26px;
             height: 26px;
@@ -1858,6 +2112,7 @@
             font-weight: 800;
             cursor: pointer;
         }
+
         .pos-nutrition-bar {
             background: #f0fdf4;
             border: 1px solid #bbf7d0;
@@ -1865,6 +2120,7 @@
             padding: 10px 12px;
             margin-bottom: 12px;
         }
+
         .pos-nutrition-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -1872,6 +2128,7 @@
             margin-top: 6px;
             text-align: center;
         }
+
         .pos-nutrition-cell {
             background: #ffffff;
             border-radius: 8px;
@@ -1880,11 +2137,13 @@
             color: #475569;
             font-weight: 600;
         }
+
         .pos-nutrition-cell strong {
             display: block;
             font-size: 13px;
             color: #059669;
         }
+
         #posCheckoutMethodModal {
             display: none;
             position: fixed;
@@ -1896,9 +2155,11 @@
             justify-content: center;
             padding: 16px;
         }
+
         #posCheckoutMethodModal.show {
             display: flex !important;
         }
+
         #posCheckoutMethodModal .modal-content {
             background: #ffffff;
             border-radius: 20px;
@@ -1907,10 +2168,12 @@
             max-width: 440px;
             box-shadow: 0 24px 48px rgba(15, 23, 42, 0.25);
         }
+
         @media (max-width: 960px) {
             .pos-stat-pills {
                 grid-template-columns: repeat(2, 1fr);
             }
+
             .pos-drawer-shell {
                 grid-template-columns: 1fr;
                 height: 95vh;
@@ -1918,6 +2181,7 @@
         }
     </style>
 </head>
+
 <body>
 
     <!-- ==============================================================
@@ -1935,7 +2199,8 @@
                 <a class="tab-link" data-tab="pos">
                     <i class="fa-solid fa-cash-register"></i>
                     <span>🍽️ Quầy POS & Sơ đồ bàn</span>
-                    <span class="nav-badge" style="background:rgba(16,185,129,0.2);color:#34d399;border:1px solid rgba(16,185,129,0.4);">POS</span>
+                    <span class="nav-badge"
+                        style="background:rgba(16,185,129,0.2);color:#34d399;border:1px solid rgba(16,185,129,0.4);">POS</span>
                 </a>
             </li>
             <li>
@@ -2005,13 +2270,16 @@
                 </h1>
                 <p id="page-subtitle">Báo cáo điều hành chỉ số kinh doanh, hiệu suất giao hàng và khẩu phần ăn</p>
             </div>
-            
+
             <div class="topbar-actions">
                 <!-- Timeframe Filter Group -->
                 <div class="timeframe-group" id="timeframe-group">
-                    <button type="button" class="timeframe-btn active" data-timeframe="today" onclick="switchTimeframe('today', this)">Hôm nay</button>
-                    <button type="button" class="timeframe-btn" data-timeframe="7days" onclick="switchTimeframe('7days', this)">7 ngày qua</button>
-                    <button type="button" class="timeframe-btn" data-timeframe="month" onclick="switchTimeframe('month', this)">Tháng này</button>
+                    <button type="button" class="timeframe-btn active" data-timeframe="today"
+                        onclick="switchTimeframe('today', this)">Hôm nay</button>
+                    <button type="button" class="timeframe-btn" data-timeframe="7days"
+                        onclick="switchTimeframe('7days', this)">7 ngày qua</button>
+                    <button type="button" class="timeframe-btn" data-timeframe="month"
+                        onclick="switchTimeframe('month', this)">Tháng này</button>
                 </div>
 
                 <!-- Export Report Action -->
@@ -2056,10 +2324,14 @@
 
                 <div class="pos-area-bar">
                     <div class="pos-area-tabs">
-                        <button type="button" class="pos-area-btn active" onclick="filterPosArea('ALL', this)">Tất cả khu vực</button>
-                        <button type="button" class="pos-area-btn" onclick="filterPosArea('Khu Tầng 1', this)">Khu Tầng 1</button>
-                        <button type="button" class="pos-area-btn" onclick="filterPosArea('Khu Sân vườn', this)">Khu Sân vườn</button>
-                        <button type="button" class="pos-area-btn" onclick="filterPosArea('Khu VIP', this)">Khu VIP</button>
+                        <button type="button" class="pos-area-btn active" onclick="filterPosArea('ALL', this)">Tất cả
+                            khu vực</button>
+                        <button type="button" class="pos-area-btn" onclick="filterPosArea('Khu Tầng 1', this)">Khu Tầng
+                            1</button>
+                        <button type="button" class="pos-area-btn" onclick="filterPosArea('Khu Sân vườn', this)">Khu Sân
+                            vườn</button>
+                        <button type="button" class="pos-area-btn" onclick="filterPosArea('Khu VIP', this)">Khu
+                            VIP</button>
                     </div>
                     <div class="pos-action-buttons">
                         <button type="button" class="pos-toolbar-btn" onclick="openReserveTableModal()">
@@ -2084,13 +2356,20 @@
                 </div>
 
                 <!-- Khu vực Đơn mang về tại quầy đang xử lý / chờ thu tiền -->
-                <div id="pos-takeaway-orders-section" style="margin-top:26px;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:18px 20px;box-shadow:0 2px 8px rgba(15,23,42,0.03);">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
-                        <h3 style="margin:0;font-size:15.5px;font-weight:800;color:#0f172a;">🛍️ Đơn mang về tại quầy đang xử lý / chờ thu tiền</h3>
-                        <span id="pos-takeaway-count-badge" style="font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#f1f5f9;color:#475569;">0 đơn</span>
+                <div id="pos-takeaway-orders-section"
+                    style="margin-top:26px;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:18px 20px;box-shadow:0 2px 8px rgba(15,23,42,0.03);">
+                    <div
+                        style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
+                        <h3 style="margin:0;font-size:15.5px;font-weight:800;color:#0f172a;">🛍️ Đơn mang về tại quầy
+                            đang xử lý / chờ thu tiền</h3>
+                        <span id="pos-takeaway-count-badge"
+                            style="font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#f1f5f9;color:#475569;">0
+                            đơn</span>
                     </div>
-                    <div id="pos-takeaway-orders-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;">
-                        <div style="grid-column:1/-1;color:#94a3b8;font-size:13px;">Chưa có đơn mang về nào đang chờ xử lý.</div>
+                    <div id="pos-takeaway-orders-list"
+                        style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;">
+                        <div style="grid-column:1/-1;color:#94a3b8;font-size:13px;">Chưa có đơn mang về nào đang chờ xử
+                            lý.</div>
                     </div>
                 </div>
             </div>
@@ -2112,7 +2391,8 @@
                                 </div>
                             </div>
                             <div class="kpi-main-stat">
-                                <div class="kpi-value" id="kpi-revenue">145.680.000 <span class="kpi-unit">đ</span></div>
+                                <div class="kpi-value" id="kpi-revenue">145.680.000 <span class="kpi-unit">đ</span>
+                                </div>
                                 <span class="kpi-badge badge-green" id="kpi-revenue-badge">
                                     <i class="fa-solid fa-arrow-trend-up"></i> +24.5%
                                 </span>
@@ -2120,8 +2400,10 @@
                         </div>
                         <div>
                             <div class="dual-progress">
-                                <div class="bar-single" id="kpi-bar-single" style="width: 62%;" title="Đơn lẻ: 62%"></div>
-                                <div class="bar-sub" id="kpi-bar-sub" style="width: 38%;" title="Gói định kỳ: 38%"></div>
+                                <div class="bar-single" id="kpi-bar-single" style="width: 62%;" title="Đơn lẻ: 62%">
+                                </div>
+                                <div class="bar-sub" id="kpi-bar-sub" style="width: 38%;" title="Gói định kỳ: 38%">
+                                </div>
                             </div>
                             <div class="kpi-subtext">
                                 <span id="kpi-pct-single" style="color:#059669;">● Đơn lẻ (0%)</span>
@@ -2148,9 +2430,12 @@
                         </div>
                         <div>
                             <div class="dual-progress">
-                                <div id="kpi-bar-completed" style="width: 0%; background: #10B981;" title="Hoàn tất"></div>
-                                <div id="kpi-bar-processing" style="width: 0%; background: #F59E0B;" title="Đang xử lý"></div>
-                                <div id="kpi-bar-cancelled" style="width: 0%; background: #EF4444;" title="Đã hủy"></div>
+                                <div id="kpi-bar-completed" style="width: 0%; background: #10B981;" title="Hoàn tất">
+                                </div>
+                                <div id="kpi-bar-processing" style="width: 0%; background: #F59E0B;" title="Đang xử lý">
+                                </div>
+                                <div id="kpi-bar-cancelled" style="width: 0%; background: #EF4444;" title="Đã hủy">
+                                </div>
                             </div>
                             <div class="kpi-subtext">
                                 <span id="kpi-pct-completed">🟢 Hoàn tất: 0.0%</span>
@@ -2179,7 +2464,8 @@
                         <div>
                             <div class="kpi-subtext-simple">
                                 <i class="fa-solid fa-receipt" style="color:#D97706;"></i>
-                                <span>Giá trị TB/khách (AOV): <strong id="kpi-aov" style="white-space:nowrap;">1.250.000&nbsp;đ</strong></span>
+                                <span>Giá trị TB/khách (AOV): <strong id="kpi-aov"
+                                        style="white-space:nowrap;">1.250.000&nbsp;đ</strong></span>
                             </div>
                         </div>
                     </div>
@@ -2203,7 +2489,8 @@
                         <div>
                             <div class="kpi-subtext-simple">
                                 <i class="fa-solid fa-rotate-right" style="color:#7C3AED;"></i>
-                                <span>Trong kỳ: <strong id="kpi-period-customers">0</strong> khách • Quay lại lần 2+: <strong id="kpi-repeat-rate">0.0%</strong></span>
+                                <span>Trong kỳ: <strong id="kpi-period-customers">0</strong> khách • Quay lại lần 2+:
+                                    <strong id="kpi-repeat-rate">0.0%</strong></span>
                             </div>
                         </div>
                     </div>
@@ -2219,7 +2506,8 @@
                                     <i class="fa-solid fa-chart-column" style="color:var(--primary);"></i>
                                     Biến Động Doanh Thu & Số Lượng Đơn (Hôm Nay)
                                 </h3>
-                                <p id="revenue-chart-sub">Cột xanh: Doanh thu thực tế (VNĐ) • Đường cam: Số lượng đơn hàng</p>
+                                <p id="revenue-chart-sub">Cột xanh: Doanh thu thực tế (VNĐ) • Đường cam: Số lượng đơn
+                                    hàng</p>
                             </div>
                             <div class="chart-legend-pills">
                                 <span class="legend-pill">
@@ -2291,7 +2579,8 @@
                                 <i class="fa-solid fa-trophy" style="color:#F59E0B;"></i>
                                 Top 5 Món Ăn & Gói Ăn Bán Chạy Nhất
                             </h3>
-                            <button type="button" class="btn btn-sm btn-outline" onclick="switchAdminTab('foods')">Xem toàn bộ menu</button>
+                            <button type="button" class="btn btn-sm btn-outline" onclick="switchAdminTab('foods')">Xem
+                                toàn bộ menu</button>
                         </div>
                         <div class="best-sellers-list" id="best-sellers-list">
                             <!-- Injected dynamically by JS -->
@@ -2317,7 +2606,8 @@
                                     <span class="funnel-step-value" id="funnel-pending-val">4 đơn (3.8%)</span>
                                 </div>
                                 <div class="funnel-progress-track">
-                                    <div class="funnel-progress-fill" id="funnel-pending-bar" style="width: 15%; background: #F59E0B;"></div>
+                                    <div class="funnel-progress-fill" id="funnel-pending-bar"
+                                        style="width: 15%; background: #F59E0B;"></div>
                                 </div>
                             </div>
 
@@ -2330,7 +2620,8 @@
                                     <span class="funnel-step-value" id="funnel-cooking-val">7 đơn (6.7%)</span>
                                 </div>
                                 <div class="funnel-progress-track">
-                                    <div class="funnel-progress-fill" id="funnel-cooking-bar" style="width: 25%; background: #3B82F6;"></div>
+                                    <div class="funnel-progress-fill" id="funnel-cooking-bar"
+                                        style="width: 25%; background: #3B82F6;"></div>
                                 </div>
                             </div>
 
@@ -2343,7 +2634,8 @@
                                     <span class="funnel-step-value" id="funnel-delivering-val">5 đơn (4.8%)</span>
                                 </div>
                                 <div class="funnel-progress-track">
-                                    <div class="funnel-progress-fill" id="funnel-delivering-bar" style="width: 20%; background: #8B5CF6;"></div>
+                                    <div class="funnel-progress-fill" id="funnel-delivering-bar"
+                                        style="width: 20%; background: #8B5CF6;"></div>
                                 </div>
                             </div>
 
@@ -2373,10 +2665,12 @@
                     <div class="table-header">
                         <div>
                             <h2>Danh Sách Đơn Hàng NutriBite</h2>
-                            <p style="font-size:0.84rem; color:var(--text-muted); margin-top:2px;">Quản lý toàn bộ đơn lẻ và đơn giao trong ca</p>
+                            <p style="font-size:0.84rem; color:var(--text-muted); margin-top:2px;">Quản lý toàn bộ đơn
+                                lẻ và đơn giao trong ca</p>
                         </div>
                         <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-                            <input type="text" class="table-search-input" id="order-search-input" placeholder="🔍 Tìm mã đơn (#DH...), tên khách, SĐT..." oninput="filterOrdersTable()">
+                            <input type="text" class="table-search-input" id="order-search-input"
+                                placeholder="🔍 Tìm mã đơn (#DH...), tên khách, SĐT..." oninput="filterOrdersTable()">
                             <button class="btn btn-primary btn-sm" onclick="loadOrders()">
                                 <i class="fa-solid fa-rotate-right"></i> Làm mới
                             </button>
@@ -2385,12 +2679,23 @@
 
                     <!-- Filter Bar -->
                     <div class="table-filter-bar" style="margin-bottom: 1.25rem;">
-                        <button class="filter-pill-btn active" data-filter="all" onclick="filterOrderStatus('all', this)">Tất cả (<span id="count-all">0</span>)</button>
-                        <button class="filter-pill-btn" data-filter="Pending" onclick="filterOrderStatus('Pending', this)">Chờ xác nhận (<span id="count-pending">0</span>)</button>
-                        <button class="filter-pill-btn" data-filter="Preparing" onclick="filterOrderStatus('Preparing', this)">Đang nấu (<span id="count-preparing">0</span>)</button>
-                        <button class="filter-pill-btn" data-filter="Delivering" onclick="filterOrderStatus('Delivering', this)">Đang giao (<span id="count-delivering">0</span>)</button>
-                        <button class="filter-pill-btn" data-filter="Completed" onclick="filterOrderStatus('Completed', this)">Hoàn tất (<span id="count-completed">0</span>)</button>
-                        <button class="filter-pill-btn" data-filter="Cancelled" onclick="filterOrderStatus('Cancelled', this)">Đã hủy (<span id="count-cancelled">0</span>)</button>
+                        <button class="filter-pill-btn active" data-filter="all"
+                            onclick="filterOrderStatus('all', this)">Tất cả (<span id="count-all">0</span>)</button>
+                        <button class="filter-pill-btn" data-filter="Pending"
+                            onclick="filterOrderStatus('Pending', this)">Chờ xác nhận (<span
+                                id="count-pending">0</span>)</button>
+                        <button class="filter-pill-btn" data-filter="Preparing"
+                            onclick="filterOrderStatus('Preparing', this)">Đang nấu (<span
+                                id="count-preparing">0</span>)</button>
+                        <button class="filter-pill-btn" data-filter="Delivering"
+                            onclick="filterOrderStatus('Delivering', this)">Đang giao (<span
+                                id="count-delivering">0</span>)</button>
+                        <button class="filter-pill-btn" data-filter="Completed"
+                            onclick="filterOrderStatus('Completed', this)">Hoàn tất (<span
+                                id="count-completed">0</span>)</button>
+                        <button class="filter-pill-btn" data-filter="Cancelled"
+                            onclick="filterOrderStatus('Cancelled', this)">Đã hủy (<span
+                                id="count-cancelled">0</span>)</button>
                     </div>
 
                     <div class="table-responsive">
@@ -2409,7 +2714,10 @@
                                 </tr>
                             </thead>
                             <tbody id="orders-tbody">
-                                <tr><td colspan="9" style="text-align:center; padding:2rem; color:var(--text-muted);">Đang tải danh sách đơn hàng...</td></tr>
+                                <tr>
+                                    <td colspan="9" style="text-align:center; padding:2rem; color:var(--text-muted);">
+                                        Đang tải danh sách đơn hàng...</td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
@@ -2423,22 +2731,34 @@
                 <!-- 3 Thẻ Bento Thống Kê Nhanh Gói Ăn -->
                 <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:1.25rem; margin-bottom:1.5rem;">
                     <!-- Thẻ 1: Tổng Gói Đang Hoạt Động -->
-                    <div style="background:var(--white); padding:1.25rem 1.5rem; border-radius:18px; border:1px solid var(--border); box-shadow:var(--shadow-sm);">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                            <span style="font-size:0.8rem; font-weight:750; color:var(--text-muted); text-transform:uppercase;">Gói Ăn Đang Chạy</span>
-                            <div class="kpi-icon-badge amber" style="width:36px; height:36px; font-size:1rem;"><i class="fa-solid fa-calendar-check"></i></div>
+                    <div
+                        style="background:var(--white); padding:1.25rem 1.5rem; border-radius:18px; border:1px solid var(--border); box-shadow:var(--shadow-sm);">
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <span
+                                style="font-size:0.8rem; font-weight:750; color:var(--text-muted); text-transform:uppercase;">Gói
+                                Ăn Đang Chạy</span>
+                            <div class="kpi-icon-badge amber" style="width:36px; height:36px; font-size:1rem;"><i
+                                    class="fa-solid fa-calendar-check"></i></div>
                         </div>
-                        <div style="font-size:1.85rem; font-weight:850; color:var(--dark);" id="sub-active-count">0 <span style="font-size:0.88rem; font-weight:700; color:var(--text-muted);">gói</span></div>
-                        <div style="font-size:0.78rem; color:#059669; font-weight:700; margin-top:4px;" id="sub-active-subtext">
+                        <div style="font-size:1.85rem; font-weight:850; color:var(--dark);" id="sub-active-count">0
+                            <span style="font-size:0.88rem; font-weight:700; color:var(--text-muted);">gói</span></div>
+                        <div style="font-size:0.78rem; color:#059669; font-weight:700; margin-top:4px;"
+                            id="sub-active-subtext">
                             0 đang giao • 0 sắp bắt đầu
                         </div>
                     </div>
 
                     <!-- Thẻ 2: Cơ Cấu Thời Hạn Gói (7 / 14 / 30 Ngày) -->
-                    <div style="background:var(--white); padding:1.25rem 1.5rem; border-radius:18px; border:1px solid var(--border); box-shadow:var(--shadow-sm);">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                            <span style="font-size:0.8rem; font-weight:750; color:var(--text-muted); text-transform:uppercase;">Tỷ Lệ Chọn Lộ Trình</span>
-                            <div class="kpi-icon-badge blue" style="width:36px; height:36px; font-size:1rem;"><i class="fa-solid fa-chart-simple"></i></div>
+                    <div
+                        style="background:var(--white); padding:1.25rem 1.5rem; border-radius:18px; border:1px solid var(--border); box-shadow:var(--shadow-sm);">
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <span
+                                style="font-size:0.8rem; font-weight:750; color:var(--text-muted); text-transform:uppercase;">Tỷ
+                                Lệ Chọn Lộ Trình</span>
+                            <div class="kpi-icon-badge blue" style="width:36px; height:36px; font-size:1rem;"><i
+                                    class="fa-solid fa-chart-simple"></i></div>
                         </div>
                         <div class="dual-progress" style="height:10px; margin: 10px 0 8px 0;">
                             <div id="sub-bar-7" style="width: 0%; background: #10B981;" title="7 Ngày: 0%"></div>
@@ -2453,15 +2773,23 @@
                     </div>
 
                     <!-- Thẻ 3: Doanh Thu Từ Gói Định Kỳ -->
-                    <div style="background:var(--white); padding:1.25rem 1.5rem; border-radius:18px; border:1px solid var(--border); box-shadow:var(--shadow-sm);">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                            <span style="font-size:0.8rem; font-weight:750; color:var(--text-muted); text-transform:uppercase;">Doanh Thu Gói Định Kỳ</span>
-                            <div class="kpi-icon-badge emerald" style="width:36px; height:36px; font-size:1rem;"><i class="fa-solid fa-coins"></i></div>
+                    <div
+                        style="background:var(--white); padding:1.25rem 1.5rem; border-radius:18px; border:1px solid var(--border); box-shadow:var(--shadow-sm);">
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <span
+                                style="font-size:0.8rem; font-weight:750; color:var(--text-muted); text-transform:uppercase;">Doanh
+                                Thu Gói Định Kỳ</span>
+                            <div class="kpi-icon-badge emerald" style="width:36px; height:36px; font-size:1rem;"><i
+                                    class="fa-solid fa-coins"></i></div>
                         </div>
-                        <div style="font-size:1.85rem; font-weight:850; color:var(--primary); white-space:nowrap !important; display:inline-block !important;" id="sub-revenue-val">
-                            <span style="white-space:nowrap !important; display:inline-block !important;">0&nbsp;<span style="font-size:0.88rem; font-weight:700; color:var(--text-muted);">đ</span></span>
+                        <div style="font-size:1.85rem; font-weight:850; color:var(--primary); white-space:nowrap !important; display:inline-block !important;"
+                            id="sub-revenue-val">
+                            <span style="white-space:nowrap !important; display:inline-block !important;">0&nbsp;<span
+                                    style="font-size:0.88rem; font-weight:700; color:var(--text-muted);">đ</span></span>
                         </div>
-                        <div style="font-size:0.78rem; color:var(--text-muted); font-weight:600; margin-top:4px;" id="sub-revenue-share">
+                        <div style="font-size:0.78rem; color:var(--text-muted); font-weight:600; margin-top:4px;"
+                            id="sub-revenue-share">
                             Chiếm <strong>0%</strong> tổng doanh thu toàn hệ thống
                         </div>
                     </div>
@@ -2471,10 +2799,12 @@
                     <div class="table-header">
                         <div>
                             <h2>Danh Sách Khách Hàng Đăng Ký Gói Ăn</h2>
-                            <p style="font-size:0.84rem; color:var(--text-muted); margin-top:2px;">Theo dõi tiến độ giao từng ngày và phân công Shipper phụ trách</p>
+                            <p style="font-size:0.84rem; color:var(--text-muted); margin-top:2px;">Theo dõi tiến độ giao
+                                từng ngày và phân công Shipper phụ trách</p>
                         </div>
                         <div style="display:flex; gap:10px; align-items:center;">
-                            <input type="text" class="table-search-input" id="sub-search-input" placeholder="🔍 Tìm hội viên, SĐT, tên gói..." oninput="filterSubscriptionsTable()">
+                            <input type="text" class="table-search-input" id="sub-search-input"
+                                placeholder="🔍 Tìm hội viên, SĐT, tên gói..." oninput="filterSubscriptionsTable()">
                             <button class="btn btn-primary btn-sm" onclick="loadSubscriptions()">
                                 <i class="fa-solid fa-rotate-right"></i> Làm mới
                             </button>
@@ -2490,15 +2820,22 @@
                                     <th style="max-width:250px; min-width:200px;">Tên Gói Dinh Dưỡng</th>
                                     <th style="width:180px; min-width:180px; white-space:nowrap;">Lộ Trình</th>
                                     <th style="width:130px; min-width:130px;">Tiến Độ</th>
-                                    <th style="width:180px; min-width:180px; font-size:13px; white-space:nowrap;">Khung Giờ Giao</th>
-                                    <th class="col-shipper" style="min-width:210px; white-space:nowrap;">Shipper Chuyên Trách</th>
+                                    <th style="width:180px; min-width:180px; font-size:13px; white-space:nowrap;">Khung
+                                        Giờ Giao</th>
+                                    <th class="col-shipper" style="min-width:210px; white-space:nowrap;">Shipper Chuyên
+                                        Trách</th>
                                     <th class="col-price" style="min-width:120px;">Tổng Tiền</th>
-                                    <th style="width:130px; min-width:130px; white-space:nowrap; text-align:center;">Trạng Thái</th>
-                                    <th style="width:100px; min-width:100px; text-align:center; white-space:nowrap;">Hành Động</th>
+                                    <th style="width:130px; min-width:130px; white-space:nowrap; text-align:center;">
+                                        Trạng Thái</th>
+                                    <th style="width:100px; min-width:100px; text-align:center; white-space:nowrap;">
+                                        Hành Động</th>
                                 </tr>
                             </thead>
                             <tbody id="subscriptions-tbody">
-                                <tr><td colspan="10" style="text-align:center; padding:2rem; color:var(--text-muted);">Đang tải dữ liệu gói ăn định kỳ...</td></tr>
+                                <tr>
+                                    <td colspan="10" style="text-align:center; padding:2rem; color:var(--text-muted);">
+                                        Đang tải dữ liệu gói ăn định kỳ...</td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
@@ -2513,10 +2850,12 @@
                     <div class="table-header">
                         <div>
                             <h2>Thực Đơn & Dinh Dưỡng Khoa Học NutriBite</h2>
-                            <p style="font-size:0.84rem; color:var(--text-muted); margin-top:2px;">Quản lý danh mục món ăn EatClean, định lượng Calo và tỷ lệ Macro Đạm - Tinh bột - Béo</p>
+                            <p style="font-size:0.84rem; color:var(--text-muted); margin-top:2px;">Quản lý danh mục món
+                                ăn EatClean, định lượng Calo và tỷ lệ Macro Đạm - Tinh bột - Béo</p>
                         </div>
                         <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-                            <input type="text" class="table-search-input" id="food-search-input" placeholder="🔍 Tìm tên món, Kcal..." oninput="filterFoodsTable()">
+                            <input type="text" class="table-search-input" id="food-search-input"
+                                placeholder="🔍 Tìm tên món, Kcal..." oninput="filterFoodsTable()">
                             <button class="btn btn-primary" onclick="openFoodModal()">
                                 <i class="fa-solid fa-plus"></i> + Thêm Món Mới
                             </button>
@@ -2525,11 +2864,16 @@
 
                     <!-- Filter pills for categories -->
                     <div class="table-filter-bar" style="margin-bottom: 1.25rem;">
-                        <button class="filter-pill-btn active" data-cat="all" onclick="filterFoodCategory('all', this)">Tất cả món</button>
-                        <button class="filter-pill-btn" data-cat="EatClean" onclick="filterFoodCategory('EatClean', this)">🥗 EatClean</button>
-                        <button class="filter-pill-btn" data-cat="HighProtein" onclick="filterFoodCategory('HighProtein', this)">💪 Tăng cơ</button>
-                        <button class="filter-pill-btn" data-cat="LowCarb" onclick="filterFoodCategory('LowCarb', this)">⚖️ Giảm mỡ</button>
-                        <button class="filter-pill-btn" data-cat="Detox" onclick="filterFoodCategory('Detox', this)">🌿 Detox & Thuần chay</button>
+                        <button class="filter-pill-btn active" data-cat="all"
+                            onclick="filterFoodCategory('all', this)">Tất cả món</button>
+                        <button class="filter-pill-btn" data-cat="EatClean"
+                            onclick="filterFoodCategory('EatClean', this)">🥗 EatClean</button>
+                        <button class="filter-pill-btn" data-cat="HighProtein"
+                            onclick="filterFoodCategory('HighProtein', this)">💪 Tăng cơ</button>
+                        <button class="filter-pill-btn" data-cat="LowCarb"
+                            onclick="filterFoodCategory('LowCarb', this)">⚖️ Giảm mỡ</button>
+                        <button class="filter-pill-btn" data-cat="Detox" onclick="filterFoodCategory('Detox', this)">🌿
+                            Detox & Thuần chay</button>
                     </div>
 
                     <div class="table-responsive">
@@ -2547,7 +2891,10 @@
                                 </tr>
                             </thead>
                             <tbody id="foods-tbody">
-                                <tr><td colspan="8" style="text-align:center; padding:2rem; color:var(--text-muted);">Đang tải danh sách món ăn...</td></tr>
+                                <tr>
+                                    <td colspan="8" style="text-align:center; padding:2rem; color:var(--text-muted);">
+                                        Đang tải danh sách món ăn...</td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
@@ -2564,9 +2911,11 @@
                         <div class="table-header">
                             <div>
                                 <h2>🛵 Đội Ngũ Shipper NutriBite</h2>
-                                <p style="font-size:0.84rem; color:var(--text-muted);">Tài xế chuyên biệt giao cơm nóng sốt</p>
+                                <p style="font-size:0.84rem; color:var(--text-muted);">Tài xế chuyên biệt giao cơm nóng
+                                    sốt</p>
                             </div>
-                            <button type="button" class="btn btn-sm btn-outline" onclick="openSelectShipperPortalModal()">
+                            <button type="button" class="btn btn-sm btn-outline"
+                                onclick="openSelectShipperPortalModal()">
                                 <i class="fa-solid fa-arrow-up-right-from-square"></i> Cổng Shipper
                             </button>
                         </div>
@@ -2580,43 +2929,61 @@
                         <div class="table-header">
                             <div>
                                 <h2>🍳 Trạm Bếp Trung Tâm Da Nang</h2>
-                                <p style="font-size:0.84rem; color:var(--text-muted);">Hệ thống chế biến KDS EatClean</p>
+                                <p style="font-size:0.84rem; color:var(--text-muted);">Hệ thống chế biến KDS EatClean
+                                </p>
                             </div>
                             <a href="../kitchen/index.html" target="_blank" class="btn btn-sm btn-outline">
                                 <i class="fa-solid fa-arrow-up-right-from-square"></i> Cổng KDS Bếp
                             </a>
                         </div>
                         <div style="display:flex; flex-direction:column; gap:12px;">
-                            <div style="background:#F8FAFC; padding:1.25rem; border-radius:14px; border:1px solid #E2E8F0;">
-                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                                    <h4 id="kitchen-head-chef-name" style="font-size:0.95rem; font-weight:800; color:var(--dark);">Đang tải thông tin Bếp trưởng...</h4>
+                            <div
+                                style="background:#F8FAFC; padding:1.25rem; border-radius:14px; border:1px solid #E2E8F0;">
+                                <div
+                                    style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                                    <h4 id="kitchen-head-chef-name"
+                                        style="font-size:0.95rem; font-weight:800; color:var(--dark);">Đang tải thông
+                                        tin Bếp trưởng...</h4>
                                     <span class="status-badge completed">🟢 Đang hoạt động</span>
                                 </div>
-                                <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; text-align:center;">
-                                    <div style="background:#FFFFFF; padding:10px; border-radius:10px; border:1px solid #E2E8F0;">
-                                        <div style="font-size:1.3rem; font-weight:850; color:#D97706;" id="kitchen-pending-stat">0</div>
-                                        <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">Đang nấu</div>
+                                <div
+                                    style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; text-align:center;">
+                                    <div
+                                        style="background:#FFFFFF; padding:10px; border-radius:10px; border:1px solid #E2E8F0;">
+                                        <div style="font-size:1.3rem; font-weight:850; color:#D97706;"
+                                            id="kitchen-pending-stat">0</div>
+                                        <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">Đang
+                                            nấu</div>
                                     </div>
-                                    <div style="background:#FFFFFF; padding:10px; border-radius:10px; border:1px solid #E2E8F0;">
-                                        <div style="font-size:1.3rem; font-weight:850; color:#10B981;" id="kitchen-ready-stat">0</div>
-                                        <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">Đã ra món</div>
+                                    <div
+                                        style="background:#FFFFFF; padding:10px; border-radius:10px; border:1px solid #E2E8F0;">
+                                        <div style="font-size:1.3rem; font-weight:850; color:#10B981;"
+                                            id="kitchen-ready-stat">0</div>
+                                        <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">Đã ra
+                                            món</div>
                                     </div>
-                                    <div style="background:#FFFFFF; padding:10px; border-radius:10px; border:1px solid #E2E8F0;">
+                                    <div
+                                        style="background:#FFFFFF; padding:10px; border-radius:10px; border:1px solid #E2E8F0;">
                                         <div style="font-size:1.3rem; font-weight:850; color:#2563EB;">14.2p</div>
-                                        <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">TB ra món</div>
+                                        <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">TB ra
+                                            món</div>
                                     </div>
                                 </div>
                             </div>
 
                             <!-- Kitchen Positions & Staff (Rendered dynamically from /api/Admin/staff-overview) -->
-                            <div id="kitchen-staff-list" style="background:#F8FAFC; padding:1.15rem; border-radius:14px; border:1px solid #E2E8F0; display:flex; flex-direction:column; gap:10px;">
-                                <div style="font-size:0.85rem; color:var(--text-muted);">Đang tải danh sách nhân sự bếp...</div>
+                            <div id="kitchen-staff-list"
+                                style="background:#F8FAFC; padding:1.15rem; border-radius:14px; border:1px solid #E2E8F0; display:flex; flex-direction:column; gap:10px;">
+                                <div style="font-size:0.85rem; color:var(--text-muted);">Đang tải danh sách nhân sự
+                                    bếp...</div>
                             </div>
 
-                            <div style="background:#F0FDF4; padding:1rem 1.25rem; border-radius:14px; border:1px solid #BBF7D0; display:flex; align-items:center; gap:12px;">
+                            <div
+                                style="background:#F0FDF4; padding:1rem 1.25rem; border-radius:14px; border:1px solid #BBF7D0; display:flex; align-items:center; gap:12px;">
                                 <i class="fa-solid fa-temperature-half" style="font-size:1.5rem; color:#059669;"></i>
                                 <div style="font-size:0.84rem; color:#166534; font-weight:600;">
-                                    Kiểm soát nhiệt độ bảo quản lạnh nguyên liệu: <strong>3.5°C</strong> (Đạt chuẩn VSATTP)
+                                    Kiểm soát nhiệt độ bảo quản lạnh nguyên liệu: <strong>3.5°C</strong> (Đạt chuẩn
+                                    VSATTP)
                                 </div>
                             </div>
                         </div>
@@ -2632,9 +2999,11 @@
                     <div class="table-header">
                         <div>
                             <h2>Danh Sách Khách Hàng & Hội Viên NutriPoints</h2>
-                            <p style="font-size:0.84rem; color:var(--text-muted); margin-top:2px;">Quản lý điểm thưởng tích lũy, phân hạng thành viên và trạng thái tài khoản</p>
+                            <p style="font-size:0.84rem; color:var(--text-muted); margin-top:2px;">Quản lý điểm thưởng
+                                tích lũy, phân hạng thành viên và trạng thái tài khoản</p>
                         </div>
-                        <input type="text" class="table-search-input" id="user-search-input" placeholder="🔍 Tìm tên, email, SĐT..." oninput="filterUsersTable()">
+                        <input type="text" class="table-search-input" id="user-search-input"
+                            placeholder="🔍 Tìm tên, email, SĐT..." oninput="filterUsersTable()">
                     </div>
 
                     <div class="table-responsive">
@@ -2652,7 +3021,10 @@
                                 </tr>
                             </thead>
                             <tbody id="users-tbody">
-                                <tr><td colspan="8" style="text-align:center; padding:2rem; color:var(--text-muted);">Đang tải danh sách người dùng...</td></tr>
+                                <tr>
+                                    <td colspan="8" style="text-align:center; padding:2rem; color:var(--text-muted);">
+                                        Đang tải danh sách người dùng...</td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
@@ -2667,7 +3039,8 @@
          ============================================================== -->
     <!-- Modal Thêm/Sửa Món Ăn -->
     <!-- Modal Chọn Nhanh Tài Xế Vào Cổng Shipper -->
-    <div id="selectShipperPortalModal" class="modal" onclick="if(event.target === this) closeSelectShipperPortalModal()">
+    <div id="selectShipperPortalModal" class="modal"
+        onclick="if(event.target === this) closeSelectShipperPortalModal()">
         <div class="modal-content" style="max-width:460px;">
             <div class="modal-header">
                 <h3>🛵 Chọn Tài Xế Truy Cập Cổng Shipper</h3>
@@ -2729,7 +3102,8 @@
                 </div>
                 <div class="form-group">
                     <label>Mô tả ngắn thành phần dinh dưỡng</label>
-                    <textarea id="f_desc" class="form-control" rows="2" placeholder="Thịt thăn bò Úc áp chảo, khoai lang mật, quả bơ sáp..."></textarea>
+                    <textarea id="f_desc" class="form-control" rows="2"
+                        placeholder="Thịt thăn bò Úc áp chảo, khoai lang mật, quả bơ sáp..."></textarea>
                 </div>
                 <div class="form-group">
                     <label>Đường dẫn hình ảnh (Image URL)</label>
@@ -2742,7 +3116,8 @@
                         <option value="false">Tạm ngừng bán (Hidden)</option>
                     </select>
                 </div>
-                <button type="submit" class="btn btn-primary" style="width:100%; padding:0.9rem; font-size:1rem; margin-top:0.5rem; justify-content:center;">
+                <button type="submit" class="btn btn-primary"
+                    style="width:100%; padding:0.9rem; font-size:1rem; margin-top:0.5rem; justify-content:center;">
                     <i class="fa-solid fa-floppy-disk"></i> Lưu Dữ Liệu Món
                 </button>
             </form>
@@ -2785,22 +3160,29 @@
             <form id="assignShipperForm" onsubmit="handleAssignShipperSubmit(event)">
                 <input type="hidden" id="assign_order_id">
                 <input type="hidden" id="assign_is_sub">
-                <div style="background:#F8FAFC; padding:12px; border-radius:12px; border:1px solid #E2E8F0; margin-bottom:14px;">
+                <div
+                    style="background:#F8FAFC; padding:12px; border-radius:12px; border:1px solid #E2E8F0; margin-bottom:14px;">
                     <div style="font-size:0.85rem; color:var(--text-muted);">Mã đơn / gói:</div>
-                    <div style="font-size:1.1rem; font-weight:800; color:var(--dark);" id="assign-code-text">#DH00028</div>
-                    <div style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;" id="assign-addr-text">Đà Nẵng</div>
+                    <div style="font-size:1.1rem; font-weight:800; color:var(--dark);" id="assign-code-text">#DH00028
+                    </div>
+                    <div style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;" id="assign-addr-text">Đà
+                        Nẵng</div>
                 </div>
 
                 <div class="form-group">
                     <label>Chọn tài xế giao hàng NutriBite:</label>
                     <select id="assign_driver_select" class="form-control" style="font-weight:700;">
-                        <option value="1|Nguyễn Văn Hải (43-C1 882.19)">🟢 Nguyễn Văn Hải (43-C1 882.19) - Đang Online</option>
-                        <option value="2|Trương Đình Nam (43-D1 567.89)">🟢 Trương Đình Nam (43-D1 567.89) - Đang Online</option>
-                        <option value="3|Trần Minh Khang (43-K2 312.45)">⚪ Trần Minh Khang (43-K2 312.45) - Tạm nghỉ</option>
+                        <option value="1|Nguyễn Văn Hải (43-C1 882.19)">🟢 Nguyễn Văn Hải (43-C1 882.19) - Đang Online
+                        </option>
+                        <option value="2|Trương Đình Nam (43-D1 567.89)">🟢 Trương Đình Nam (43-D1 567.89) - Đang Online
+                        </option>
+                        <option value="3|Trần Minh Khang (43-K2 312.45)">⚪ Trần Minh Khang (43-K2 312.45) - Tạm nghỉ
+                        </option>
                     </select>
                 </div>
 
-                <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:0.9rem;">
+                <button type="submit" class="btn btn-primary"
+                    style="width:100%; justify-content:center; padding:0.9rem;">
                     <i class="fa-solid fa-check"></i> Xác Nhận Chỉ Định Tài Xế
                 </button>
             </form>
@@ -2815,15 +3197,20 @@
                 <button class="close-modal" onclick="closeCodModal()">&times;</button>
             </div>
             <div style="display:flex; flex-direction:column; gap:14px;">
-                <div style="background:#F0FDF4; padding:1.25rem; border-radius:16px; border:1.5px solid #BBF7D0; text-align:center;">
-                    <span style="font-size:0.85rem; color:#166534; font-weight:700;">Tài xế giao nộp về Kế toán Bếp:</span>
-                    <h2 style="font-size:1.8rem; font-weight:900; color:#059669; margin:6px 0; white-space:nowrap;" id="cod-modal-amount">680.000&nbsp;đ</h2>
+                <div
+                    style="background:#F0FDF4; padding:1.25rem; border-radius:16px; border:1.5px solid #BBF7D0; text-align:center;">
+                    <span style="font-size:0.85rem; color:#166534; font-weight:700;">Tài xế giao nộp về Kế toán
+                        Bếp:</span>
+                    <h2 style="font-size:1.8rem; font-weight:900; color:#059669; margin:6px 0; white-space:nowrap;"
+                        id="cod-modal-amount">680.000&nbsp;đ</h2>
                     <span style="font-size:0.82rem; color:#15803D;" id="cod-modal-driver">Tài xế: Nguyễn Văn Hải</span>
                 </div>
                 <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.5;">
-                    Sau khi bấm xác nhận, số dư tiền mặt COD tài xế đang giữ sẽ được ghi nhận đã nộp đủ về két tiền mặt của Bếp trung tâm và reset về 0 đ.
+                    Sau khi bấm xác nhận, số dư tiền mặt COD tài xế đang giữ sẽ được ghi nhận đã nộp đủ về két tiền mặt
+                    của Bếp trung tâm và reset về 0 đ.
                 </p>
-                <button type="button" class="btn btn-primary" onclick="confirmCodSettlement()" style="width:100%; justify-content:center; padding:0.9rem;">
+                <button type="button" class="btn btn-primary" onclick="confirmCodSettlement()"
+                    style="width:100%; justify-content:center; padding:0.9rem;">
                     <i class="fa-solid fa-receipt"></i> Đã Thu Đủ Tiền & Cấp Biên Nhận
                 </button>
             </div>
@@ -2837,15 +3224,22 @@
             <div class="pos-menu-pane">
                 <div class="pos-menu-top">
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
-                        <h3 style="margin:0;font-size:18px;font-weight:800;color:#0f172a;">🥗 Thực Đơn EatClean Tại Quầy</h3>
-                        <input type="text" id="pos-menu-search" class="pos-search-input" style="max-width:300px;" placeholder="🔍 Tìm tên món ăn..." oninput="renderPosMenuGrid()">
+                        <h3 style="margin:0;font-size:18px;font-weight:800;color:#0f172a;">🥗 Thực Đơn EatClean Tại Quầy
+                        </h3>
+                        <input type="text" id="pos-menu-search" class="pos-search-input" style="max-width:300px;"
+                            placeholder="🔍 Tìm tên món ăn..." oninput="renderPosMenuGrid()">
                     </div>
                     <div class="pos-cat-pills">
-                        <button type="button" class="pos-cat-btn active" onclick="filterPosMenuCategory('ALL', this)">Tất cả</button>
-                        <button type="button" class="pos-cat-btn" onclick="filterPosMenuCategory('breakfast', this)">Bữa sáng</button>
-                        <button type="button" class="pos-cat-btn" onclick="filterPosMenuCategory('lunch', this)">Bữa trưa</button>
-                        <button type="button" class="pos-cat-btn" onclick="filterPosMenuCategory('dinner', this)">Bữa tối</button>
-                        <button type="button" class="pos-cat-btn" onclick="filterPosMenuCategory('drink', this)">Đồ uống dinh dưỡng</button>
+                        <button type="button" class="pos-cat-btn active"
+                            onclick="filterPosMenuCategory('ALL', this)">Tất cả</button>
+                        <button type="button" class="pos-cat-btn" onclick="filterPosMenuCategory('breakfast', this)">Bữa
+                            sáng</button>
+                        <button type="button" class="pos-cat-btn" onclick="filterPosMenuCategory('lunch', this)">Bữa
+                            trưa</button>
+                        <button type="button" class="pos-cat-btn" onclick="filterPosMenuCategory('dinner', this)">Bữa
+                            tối</button>
+                        <button type="button" class="pos-cat-btn" onclick="filterPosMenuCategory('drink', this)">Đồ uống
+                            dinh dưỡng</button>
                     </div>
                 </div>
                 <div id="pos-menu-grid" class="pos-food-grid"></div>
@@ -2855,27 +3249,36 @@
             <div class="pos-ticket-pane">
                 <div class="pos-ticket-header">
                     <div>
-                        <div style="font-size:12px;color:#64748b;font-weight:600;" id="pos-ticket-subtitle">Đang phục vụ</div>
-                        <h3 style="margin:2px 0 0 0;font-size:17px;font-weight:800;color:#0f172a;" id="pos-ticket-title">Bàn 01</h3>
+                        <div style="font-size:12px;color:#64748b;font-weight:600;" id="pos-ticket-subtitle">Đang phục vụ
+                        </div>
+                        <h3 style="margin:2px 0 0 0;font-size:17px;font-weight:800;color:#0f172a;"
+                            id="pos-ticket-title">Bàn 01</h3>
                     </div>
                     <div style="display:flex;align-items:center;gap:8px;">
-                        <button type="button" id="pos-drawer-transfer-btn" class="pos-toolbar-btn" style="padding:6px 10px;font-size:12px;" onclick="transferFromPosDrawer()">
+                        <button type="button" id="pos-drawer-transfer-btn" class="pos-toolbar-btn"
+                            style="padding:6px 10px;font-size:12px;" onclick="transferFromPosDrawer()">
                             ⇄ Chuyển bàn
                         </button>
-                        <button type="button" class="close-modal" onclick="closePosOrderingDrawer()" style="font-size:24px;line-height:1;">&times;</button>
+                        <button type="button" class="close-modal" onclick="closePosOrderingDrawer()"
+                            style="font-size:24px;line-height:1;">&times;</button>
                     </div>
                 </div>
 
-                <div id="pos-existing-order-banner" style="display:none;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:8px 12px;margin-top:10px;font-size:12.5px;color:#1e40af;font-weight:600;"></div>
+                <div id="pos-existing-order-banner"
+                    style="display:none;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:8px 12px;margin-top:10px;font-size:12.5px;color:#1e40af;font-weight:600;">
+                </div>
 
                 <div id="pos-takeaway-customer-wrap" style="display:none;margin-top:10px;">
-                    <input type="text" id="pos_takeaway_customer" class="pos-search-input" placeholder="👤 Tên khách mang về (không bắt buộc)">
+                    <input type="text" id="pos_takeaway_customer" class="pos-search-input"
+                        placeholder="👤 Tên khách mang về (không bắt buộc)">
                 </div>
 
                 <div id="pos-cart-list" class="pos-cart-list"></div>
 
                 <div style="margin-bottom:10px;">
-                    <input type="text" id="pos_kitchen_note" class="pos-search-input" style="font-size:13px;padding:8px 12px;" placeholder="📝 Ghi chú Bếp (VD: Ít sốt, không hành...)">
+                    <input type="text" id="pos_kitchen_note" class="pos-search-input"
+                        style="font-size:13px;padding:8px 12px;"
+                        placeholder="📝 Ghi chú Bếp (VD: Ít sốt, không hành...)">
                 </div>
 
                 <div class="pos-nutrition-bar">
@@ -2912,24 +3315,29 @@
                 <h3>💳 Thanh Toán &amp; Trả Bàn</h3>
                 <button type="button" class="close-modal" onclick="closePosCheckoutMethodModal()">&times;</button>
             </div>
-            <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:14px;padding:14px;text-align:center;margin-bottom:16px;">
+            <div
+                style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:14px;padding:14px;text-align:center;margin-bottom:16px;">
                 <div style="font-size:13px;color:#166534;font-weight:700;" id="pos-pay-target-label">Bàn 01</div>
-                <div style="font-size:24px;font-weight:900;color:#059669;margin-top:4px;" id="pos-pay-total-amount">0 đ</div>
+                <div style="font-size:24px;font-weight:900;color:#059669;margin-top:4px;" id="pos-pay-total-amount">0 đ
+                </div>
             </div>
             <div class="form-group">
                 <label style="font-weight:700;margin-bottom:8px;display:block;">Chọn phương thức thanh toán:</label>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-                    <label id="pos-pay-opt-cash" style="border:2px solid #10b981;border-radius:12px;padding:12px;cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;background:#f0fdf4;">
+                    <label id="pos-pay-opt-cash"
+                        style="border:2px solid #10b981;border-radius:12px;padding:12px;cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;background:#f0fdf4;">
                         <input type="radio" name="posPayMethod" value="Cash" checked onchange="syncPosPayMethodUI()">
                         <span>💵 Tiền mặt</span>
                     </label>
-                    <label id="pos-pay-opt-qr" style="border:1px solid #cbd5e1;border-radius:12px;padding:12px;cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;background:#ffffff;">
+                    <label id="pos-pay-opt-qr"
+                        style="border:1px solid #cbd5e1;border-radius:12px;padding:12px;cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;background:#ffffff;">
                         <input type="radio" name="posPayMethod" value="QR" onchange="syncPosPayMethodUI()">
                         <span>🏦 Chuyển khoản QR</span>
                     </label>
                 </div>
             </div>
-            <button type="button" class="pos-btn pos-btn-emerald" style="padding:12px;font-size:14px;" onclick="confirmPosCheckout()">
+            <button type="button" class="pos-btn pos-btn-emerald" style="padding:12px;font-size:14px;"
+                onclick="confirmPosCheckout()">
                 ✅ Xác Nhận Thu Tiền &amp; Hoàn Tất
             </button>
         </div>
@@ -2950,17 +3358,20 @@
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
                     <div class="form-group">
                         <label>Tên khách hàng:</label>
-                        <input type="text" id="reserve_customer_name" class="form-control" placeholder="VD: Anh Minh" required>
+                        <input type="text" id="reserve_customer_name" class="form-control" placeholder="VD: Anh Minh"
+                            required>
                     </div>
                     <div class="form-group">
                         <label>Số điện thoại:</label>
-                        <input type="text" id="reserve_customer_phone" class="form-control" placeholder="0905xxxxxx" required>
+                        <input type="text" id="reserve_customer_phone" class="form-control" placeholder="0905xxxxxx"
+                            required>
                     </div>
                 </div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
                     <div class="form-group">
                         <label>Số lượng khách:</label>
-                        <input type="number" id="reserve_guest_count" class="form-control" min="1" max="30" value="4" required>
+                        <input type="number" id="reserve_guest_count" class="form-control" min="1" max="30" value="4"
+                            required>
                     </div>
                     <div class="form-group">
                         <label>Khung giờ đến:</label>
@@ -2969,9 +3380,11 @@
                 </div>
                 <div class="form-group">
                     <label>Ghi chú thêm (nếu có):</label>
-                    <input type="text" id="reserve_note" class="form-control" placeholder="VD: Ghế trẻ em, gần cửa sổ...">
+                    <input type="text" id="reserve_note" class="form-control"
+                        placeholder="VD: Ghế trẻ em, gần cửa sổ...">
                 </div>
-                <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:0.85rem;">
+                <button type="submit" class="btn btn-primary"
+                    style="width:100%;justify-content:center;padding:0.85rem;">
                     ✅ Xác Nhận Đặt Bàn
                 </button>
             </form>
@@ -2988,17 +3401,20 @@
             <form id="mergeTableForm" onsubmit="submitMergeTables(event)">
                 <div class="form-group">
                     <label>1. Chọn Bàn chính:</label>
-                    <select id="merge_main_table_id" class="form-control" onchange="renderMergeSubChecklist()" required></select>
+                    <select id="merge_main_table_id" class="form-control" onchange="renderMergeSubChecklist()"
+                        required></select>
                 </div>
                 <div class="form-group">
                     <label>2. Tick chọn Bàn phụ cần ghép:</label>
                     <div id="merge_sub_tables_list" class="pos-merge-checklist"></div>
                 </div>
-                <div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:12px;padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;">
+                <div
+                    style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:12px;padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;">
                     <span style="font-size:0.84rem;color:#166534;font-weight:700;">Tổng sức chứa sau ghép:</span>
                     <strong id="merge_capacity_preview" style="font-size:0.95rem;color:#059669;">-- ghế</strong>
                 </div>
-                <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:0.85rem;">
+                <button type="submit" class="btn btn-primary"
+                    style="width:100%;justify-content:center;padding:0.85rem;">
                     🔗 Xác nhận ghép bàn
                 </button>
             </form>
@@ -3013,9 +3429,11 @@
                 <button type="button" class="close-modal" onclick="closeUnmergeTableModal()">&times;</button>
             </div>
             <input type="hidden" id="unmerge_main_table_id">
-            <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:12px 14px;margin-bottom:14px;">
+            <div
+                style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:12px 14px;margin-bottom:14px;">
                 <div style="font-size:12.5px;color:#64748B;font-weight:600;">Bàn chính đang quản lý:</div>
-                <div style="font-size:16px;font-weight:800;color:#0F172A;margin-top:2px;" id="unmerge_main_table_label">Bàn 11</div>
+                <div style="font-size:16px;font-weight:800;color:#0F172A;margin-top:2px;" id="unmerge_main_table_label">
+                    Bàn 11</div>
             </div>
             <div class="form-group">
                 <label style="font-weight:700;">Tick chọn các bàn phụ muốn tách ra:</label>
@@ -3048,7 +3466,8 @@
                     <label>Chuyển sang bàn trống:</label>
                     <select id="transfer_to_table_id" class="form-control" required></select>
                 </div>
-                <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:0.85rem;">
+                <button type="submit" class="btn btn-primary"
+                    style="width:100%;justify-content:center;padding:0.85rem;">
                     ⇄ Xác nhận chuyển bàn
                 </button>
             </form>
@@ -3056,13 +3475,16 @@
     </div>
 
     <!-- Hidden toast container -->
-    <div id="toast-container" style="position:fixed; bottom:24px; right:24px; z-index:9999; display:flex; flex-direction:column; gap:10px;"></div>
+    <div id="toast-container"
+        style="position:fixed; bottom:24px; right:24px; z-index:9999; display:flex; flex-direction:column; gap:10px;">
+    </div>
 
     <!-- Shared application script -->
-    <script src="../js/app.js?v=7"></script>
+    <script src="../js/app.js?v=8"></script>
     <!-- Admin executive logic & Chart.js controllers -->
-    <script src="js/admin.js?v=9"></script>
+    <script src="js/admin.js?v=10"></script>
     <!-- Manager POS & Table Floor Map controller -->
     <script src="js/pos.js?v=6"></script>
 </body>
+
 </html>

@@ -452,7 +452,14 @@ async function apiFetch(endpoint, method = 'GET', body = null) {
             const raw = await res.text();
             try {
                 const parsed = JSON.parse(raw);
-                msg = parsed.message || parsed.title || raw;
+                if (parsed.errors && typeof parsed.errors === 'object') {
+                    const details = Object.entries(parsed.errors)
+                        .map(([field, errs]) => `${field}: ${Array.isArray(errs) ? errs.join(', ') : errs}`)
+                        .join(' | ');
+                    msg = details || parsed.message || parsed.title || raw;
+                } else {
+                    msg = parsed.message || parsed.title || raw;
+                }
             } catch {
                 msg = raw || `Lỗi HTTP ${res.status}`;
             }

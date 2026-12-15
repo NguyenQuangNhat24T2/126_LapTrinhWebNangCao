@@ -1448,15 +1448,17 @@ document.getElementById('foodForm')?.addEventListener('submit', async (e) => {
     else if (catVal === 'Detox') targetCatId = 4;
 
     const dto = {
-        categoryId: targetCatId,
-        name: document.getElementById('f_name').value,
-        price: parseFloat(document.getElementById('f_price').value),
-        calories: parseInt(document.getElementById('f_calories').value),
-        protein: parseFloat(document.getElementById('f_protein').value || 0),
-        carbs: parseFloat(document.getElementById('f_carbs').value || 0),
-        fat: parseFloat(document.getElementById('f_fat').value || 0),
-        description: document.getElementById('f_desc').value,
-        imageUrl: document.getElementById('f_img').value,
+        categoryId: parseInt(targetCatId, 10) || 3,
+        name: (document.getElementById('f_name').value || '').trim(),
+        price: Number(document.getElementById('f_price').value || 0),
+        calories: Number(document.getElementById('f_calories').value || 0),
+        protein: Number(document.getElementById('f_protein').value || 0),
+        carbs: Number(document.getElementById('f_carbs').value || 0),
+        fat: Number(document.getElementById('f_fat').value || 0),
+        description: (document.getElementById('f_desc').value || '').trim(),
+        imageUrl: (document.getElementById('f_img').value || '').trim(),
+        ingredients: '',
+        allergens: '',
         isAvailable: document.getElementById('f_status').value === 'true'
     };
 
