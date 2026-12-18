@@ -159,7 +159,18 @@ function initNutritionCalculator() {
         }
 
         // Apply calorie filter if slider exists
-        maxCalories = Math.min(850, Math.max(300, Math.round(targetCalories / 3)));
+        const maxMealCalories = Math.min(850, Math.max(300, Math.round(targetCalories / 3)));
+        maxCalories = maxMealCalories;
+
+        window.lastNutritionCalculation = {
+            calories: targetCalories,
+            protein,
+            carbs,
+            fat,
+            maxMealCalories,
+            goal
+        };
+
         const slider = document.getElementById('cal-range-slider');
         const sliderLabel = document.getElementById('cal-range-label');
         if (slider && sliderLabel) {
@@ -177,12 +188,38 @@ function initNutritionCalculator() {
 
 // Function to handle "Áp dụng vào thực đơn & Chọn món" button
 function applyCalcAndScroll() {
-    const targetSection = document.getElementById('signature-dishes') || document.querySelector('.nb-signature-section');
-    if (targetSection) {
-        targetSection.scrollIntoView({ behavior: 'smooth' });
-    } else {
-        window.location.href = 'menu.html';
+    let calc = window.lastNutritionCalculation;
+    if (!calc) {
+        const gender = document.getElementById('calc-gender')?.value || 'male';
+        const height = parseFloat(document.getElementById('calc-height')?.value) || 170;
+        const weight = parseFloat(document.getElementById('calc-weight')?.value) || 65;
+        const activity = parseFloat(document.getElementById('calc-activity')?.value) || 1.375;
+        const goal = document.getElementById('calc-goal')?.value || 'duy-tri';
+
+        let bmr = 10 * weight + 6.25 * height - 5 * 25;
+        bmr = gender === 'male' ? bmr + 5 : bmr - 161;
+        let targetCalories = Math.round(bmr * activity);
+        if (goal === 'giam-mo') targetCalories -= 450;
+        else if (goal === 'tang-co') targetCalories += 350;
+
+        const protein = Math.round(weight * 2.0);
+        const fat = Math.round((targetCalories * 0.25) / 9);
+        const carbs = Math.round((targetCalories - (protein * 4 + fat * 9)) / 4);
+        const maxMealCalories = Math.min(850, Math.max(300, Math.round(targetCalories / 3)));
+
+        calc = { calories: targetCalories, protein, carbs, fat, maxMealCalories, goal };
+        window.lastNutritionCalculation = calc;
     }
+
+    const params = new URLSearchParams({
+        calories: String(calc.calories),
+        protein: String(calc.protein),
+        carbs: String(calc.carbs),
+        fat: String(calc.fat),
+        maxMealCalories: String(calc.maxMealCalories),
+        goal: String(calc.goal || 'duy-tri')
+    });
+    window.location.href = `recommendations.html?${params.toString()}`;
 }
 
 /* ==========================================================================

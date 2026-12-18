@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thực Đơn Gợi Ý Cá Nhân Hóa - NutriBite</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <link rel="stylesheet" href="css/style.css?v=4.0">
+    <link rel="stylesheet" href="css/nutribite-home.css?v=4.0">
+    <link rel="stylesheet" href="css/chat-widget.css?v=2">
+
+    <style>
+        .rec-hero {
+            padding: 112px 0 36px;
+            background: linear-gradient(135deg, #ECFDF5 0%, #F8FAFC 60%, #FEF3C7 100%);
+            border-bottom: 1px solid #E2E8F0;
+        }
+        .rec-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-top: 24px;
+        }
+        .rec-summary-card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 16px;
+            padding: 18px 20px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+        }
+        .rec-summary-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #64748B;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .rec-summary-value {
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: #0F172A;
+            margin-top: 6px;
+        }
+        .rec-summary-sub {
+            font-size: 0.82rem;
+            color: #059669;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+        .rec-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 28px 0 20px;
+        }
+        .rec-filter-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .rec-pill-btn {
+            padding: 8px 16px;
+            border-radius: 999px;
+            border: 1px solid #CBD5E1;
+            background: #FFFFFF;
+            color: #475569;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+        .rec-pill-btn.active {
+            background: #10B981;
+            border-color: #10B981;
+            color: #FFFFFF;
+        }
+        .rec-foods-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 22px;
+            padding-bottom: 56px;
+        }
+        .rec-food-card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 18px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        .rec-food-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 26px rgba(15, 23, 42, 0.08);
+        }
+        .rec-food-img {
+            width: 100%;
+            height: 185px;
+            object-fit: cover;
+            background: #F1F5F9;
+        }
+        .rec-food-body {
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+        }
+        .rec-food-cat {
+            display: inline-block;
+            width: fit-content;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: #ECFDF5;
+            color: #059669;
+        }
+        .rec-food-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #0F172A;
+            margin: 0;
+        }
+        .rec-macro-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #475569;
+        }
+        .rec-macro-chip {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            padding: 3px 8px;
+            border-radius: 8px;
+        }
+        .rec-food-footer {
+            padding: 12px 18px 16px;
+            border-top: 1px dashed #E2E8F0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .rec-food-price {
+            font-size: 1.08rem;
+            font-weight: 800;
+            color: #059669;
+        }
+        .rec-card-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .rec-btn-detail {
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1px solid #CBD5E1;
+            background: #FFFFFF;
+            color: #0F172A;
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .rec-btn-add {
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: none;
+            background: #10B981;
+            color: #FFFFFF;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .rec-btn-add:hover { background: #059669; }
+        @media (max-width: 960px) {
+            .rec-summary-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 560px) {
+            .rec-summary-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <header class="nb-navbar" id="nb-navbar">
+        <div class="nb-navbar-container">
+            <a href="index.html" class="nb-logo" aria-label="NutriBite Home">
+                <div class="nb-logo-badge"><i class="fa-solid fa-utensils"></i></div>
+                <div class="nb-logo-text"><span class="nutri">Nutri</span><span class="bite">Bite</span><span class="dot">.</span></div>
+            </a>
+
+            <nav class="nb-nav-center">
+                <ul class="nb-nav-menu">
+                    <li><a href="index.html" class="nb-nav-link">Trang chủ</a></li>
+                    <li><a href="menu.html" class="nb-nav-link active">Thực đơn</a></li>
+                    <li><a href="meal-plans.html" class="nb-nav-link">Gói ăn</a></li>
+                    <li><a href="index.html#nutrition-news" class="nb-nav-link">Góc dinh dưỡng</a></li>
+                </ul>
+            </nav>
+
+            <div class="nb-nav-actions">
+                <form class="nb-search-pill search-box" onsubmit="event.preventDefault(); handleRecSearch();">
+                    <i class="fa-solid fa-magnifying-glass fa fa-search"></i>
+                    <input type="text" id="rec-search-input" placeholder="Tìm món gợi ý..." oninput="renderRecommendedFoods()">
+                </form>
+                <div class="nb-auth-group" id="auth-buttons">
+                    <a href="login.html" class="nb-btn-ghost">Đăng nhập</a>
+                    <a href="register.html" class="nb-btn-pill-primary">Đăng ký</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero & 4 Summary Cards -->
+    <section class="rec-hero">
+        <div class="nb-container">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+                <div>
+                    <span class="nb-hero-badge" style="margin-bottom:10px;">🎯 Thực đơn cá nhân hóa theo TDEE &amp; Macro</span>
+                    <h1 style="font-size:2rem;font-weight:800;color:#0F172A;margin:4px 0 6px;">Món Ăn Đề Xuất Cho Riêng Bạn</h1>
+                    <p style="color:#475569;margin:0;font-size:0.98rem;">Lọc tự động từ thực đơn NutriBite dựa trên chỉ số Calo mỗi bữa và mục tiêu hình thể của bạn.</p>
+                </div>
+                <a href="index.html#nutrition-calc-form" class="rec-btn-detail" style="padding:10px 16px;">
+                    <i class="fa-solid fa-calculator"></i> Tính lại chỉ số
+                </a>
+            </div>
+
+            <div class="rec-summary-grid">
+                <div class="rec-summary-card">
+                    <div class="rec-summary-label">🔥 Mục tiêu Calo / ngày</div>
+                    <div class="rec-summary-value" id="rec-val-calories">2.000 Kcal</div>
+                    <div class="rec-summary-sub">Tổng năng lượng khuyến nghị</div>
+                </div>
+                <div class="rec-summary-card">
+                    <div class="rec-summary-label">🍱 Giới hạn mỗi bữa</div>
+                    <div class="rec-summary-value" id="rec-val-meal-cal" style="color:#059669;">650 Kcal</div>
+                    <div class="rec-summary-sub">Phân bổ tối ưu 3 bữa chính</div>
+                </div>
+                <div class="rec-summary-card">
+                    <div class="rec-summary-label">⚖️ Khẩu phần Macro / ngày</div>
+                    <div class="rec-summary-value" id="rec-val-macros" style="font-size:1.25rem;">P: 130g • C: 220g • F: 55g</div>
+                    <div class="rec-summary-sub">Đạm • Tinh bột • Chất béo</div>
+                </div>
+                <div class="rec-summary-card">
+                    <div class="rec-summary-label">🎯 Mục tiêu của bạn</div>
+                    <div class="rec-summary-value" id="rec-val-goal" style="font-size:1.3rem;">Duy trì vóc dáng</div>
+                    <div class="rec-summary-sub" id="rec-val-match-count">Đang lọc món phù hợp...</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Toolbar & Recommended Grid -->
+    <main class="nb-container">
+        <div class="rec-toolbar">
+            <div class="rec-filter-pills">
+                <button type="button" class="rec-pill-btn active" data-goal="MATCH" onclick="setRecGoalFilter('MATCH', this)">✨ Phù hợp mục tiêu</button>
+                <button type="button" class="rec-pill-btn" data-goal="ALL" onclick="setRecGoalFilter('ALL', this)">Tất cả món dưới ngưỡng Calo</button>
+                <button type="button" class="rec-pill-btn" data-goal="giam-mo" onclick="setRecGoalFilter('giam-mo', this)">🥗 Giảm mỡ</button>
+                <button type="button" class="rec-pill-btn" data-goal="tang-co" onclick="setRecGoalFilter('tang-co', this)">💪 Tăng cơ</button>
+                <button type="button" class="rec-pill-btn" data-goal="eat-clean" onclick="setRecGoalFilter('eat-clean', this)">🌿 Eat Clean</button>
+            </div>
+            <div style="font-size:0.88rem;font-weight:700;color:#475569;">
+                Ngưỡng lọc: <span id="rec-filter-cal-badge" style="color:#059669;">≤ 650 Kcal / món</span>
+            </div>
+        </div>
+
+        <div id="rec-foods-grid" class="rec-foods-grid">
+            <div style="grid-column:1/-1;text-align:center;padding:48px;color:#64748B;font-weight:600;">
+                Đang tải danh sách món ăn phù hợp...
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer đồng bộ NutriBite -->
+    <footer class="nb-mega-footer">
+        <div class="nb-container">
+            <div class="nb-footer-grid">
+                <div class="nb-footer-col">
+                    <div class="nb-logo-text" style="font-size: 2.1rem; color: #fff;">
+                        <span>Nutri</span><span class="bite" style="color: var(--nb-primary);">Bite</span><span class="dot" style="color: var(--nb-accent);">.</span>
+                    </div>
+                    <p class="nb-footer-brand-desc">
+                        Nền tảng ẩm thực cá nhân hóa theo Macro &amp; Calo số 1 tại Việt Nam. Đồng hành cùng vóc dáng, sức khỏe và sự nghiệp của bạn mỗi ngày.
+                    </p>
+                    <p style="font-size:0.88rem; color:#CBD5E1; margin:0 0 1rem; line-height:1.5;">
+                        <i class="fa-solid fa-phone-volume" style="color:var(--nb-primary); margin-right:6px;"></i>
+                        Đặt bàn dùng tại quán: gọi Hotline cửa hàng <a href="tel:19006868" style="color:var(--nb-primary); font-weight:700; text-decoration:none;">1900 6868</a> để quản lý giữ bàn trực tiếp.
+                    </p>
+                </div>
+                <div class="nb-footer-col">
+                    <h4>Thực đơn Dinh dưỡng</h4>
+                    <ul>
+                        <li><a href="meal-plans.html?goal=giam-can">Gói ăn Giảm mỡ (Deficit)</a></li>
+                        <li><a href="meal-plans.html?goal=tang-co">Gói ăn Tăng cơ (High Protein)</a></li>
+                        <li><a href="menu.html?category=eat-clean">Thực đơn Eat Clean &amp; Vegan</a></li>
+                        <li><a href="menu.html">Tất cả món ăn chuẩn Macro</a></li>
+                    </ul>
+                </div>
+                <div class="nb-footer-col">
+                    <h4>Về NutriBite &amp; Hỗ trợ</h4>
+                    <ul>
+                        <li><a href="policy.html?tab=macro">Quy chuẩn định lượng Macro</a></li>
+                        <li><a href="profile.html?tab=tdee">Công cụ tính TDEE / BMI</a></li>
+                        <li><a href="policy.html?tab=safety">Quy chuẩn An toàn Thực phẩm</a></li>
+                        <li><a href="policy.html?tab=faq">Câu hỏi thường gặp (FAQ)</a></li>
+                    </ul>
+                </div>
+                <div class="nb-footer-col">
+                    <h4>Liên hệ Trạm Bếp Central</h4>
+                    <p style="font-size: 0.9rem; color: #94A3B8; line-height: 1.6;">
+                        123 Nguyễn Văn Linh, Quận Hải Châu, TP. Đà Nẵng<br>
+                        Hotline: <strong style="color:#fff;">1900 6868</strong>
+                    </p>
+                </div>
+            </div>
+            <div class="nb-footer-bottom">
+                <p>&copy; 2026 NutriBite Platform. Tất cả quyền được bảo lưu.</p>
+                <div style="display: flex; gap: 1.5rem;">
+                    <a href="policy.html?tab=terms">Điều khoản sử dụng</a>
+                    <a href="policy.html?tab=privacy">Chính sách bảo mật</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/app.js?v=8"></script>
+    <script src="js/chat-widget.js?v=2"></script>
+    <script>
+        let recAllFoods = [];
+        let recGoalFilter = 'MATCH';
+        const urlParams = new URLSearchParams(window.location.search);
+        const recParams = {
+            calories: Number(urlParams.get('calories')) || 2000,
+            protein: Number(urlParams.get('protein')) || 130,
+            carbs: Number(urlParams.get('carbs')) || 220,
+            fat: Number(urlParams.get('fat')) || 55,
+            maxMealCalories: Number(urlParams.get('maxMealCalories')) || 650,
+            goal: (urlParams.get('goal') || 'duy-tri').toLowerCase()
+        };
+
+        const goalLabels = {
+            'giam-mo': '🥗 Giảm mỡ an toàn',
+            'tang-co': '💪 Tăng cơ (High Protein)',
+            'eat-clean': '🌿 Eat Clean thanh lọc',
+            'duy-tri': '⚖️ Duy trì vóc dáng'
+        };
+
+        function populateRecSummaryCards() {
+            document.getElementById('rec-val-calories').innerText = `${recParams.calories.toLocaleString('vi-VN')} Kcal`;
+            document.getElementById('rec-val-meal-cal').innerText = `${recParams.maxMealCalories.toLocaleString('vi-VN')} Kcal`;
+            document.getElementById('rec-val-macros').innerText = `P: ${recParams.protein}g • C: ${recParams.carbs}g • F: ${recParams.fat}g`;
+            document.getElementById('rec-val-goal').innerText = goalLabels[recParams.goal] || '⚖️ Duy trì vóc dáng';
+            document.getElementById('rec-filter-cal-badge').innerText = `≤ ${recParams.maxMealCalories} Kcal / món`;
+        }
+
+        function setRecGoalFilter(mode, btn) {
+            recGoalFilter = mode;
+            document.querySelectorAll('.rec-pill-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            renderRecommendedFoods();
+        }
+
+        function handleRecSearch() {
+            renderRecommendedFoods();
+        }
+
+        function matchesRecGoal(food, targetGoal) {
+            const text = `${food.categoryName || ''} ${food.name || ''} ${food.description || ''}`.toLowerCase();
+            if (targetGoal === 'giam-mo') return text.includes('giảm') || text.includes('salad') || text.includes('lowcarb') || Number(food.calories || 0) <= 500;
+            if (targetGoal === 'tang-co') return text.includes('tăng cơ') || text.includes('protein') || text.includes('bò') || text.includes('ức gà') || Number(food.protein || 0) >= 25;
+            if (targetGoal === 'eat-clean') return text.includes('eat') || text.includes('clean') || text.includes('detox') || text.includes('quinoa') || text.includes('chay');
+            return true;
+        }
+
+        function renderRecommendedFoods() {
+            const grid = document.getElementById('rec-foods-grid');
+            if (!grid) return;
+
+            const kw = (document.getElementById('rec-search-input')?.value || '').trim().toLowerCase();
+            const activeGoal = recGoalFilter === 'MATCH' ? recParams.goal : recGoalFilter;
+
+            let list = recAllFoods.filter(f => {
+                if (f.isAvailable === false) return false;
+                const matchKw = !kw || (f.name || '').toLowerCase().includes(kw) || (f.description || '').toLowerCase().includes(kw);
+                const matchCal = Number(f.calories || 0) <= recParams.maxMealCalories;
+                const matchGoal = activeGoal === 'ALL' ? true : matchesRecGoal(f, activeGoal);
+                return matchKw && matchCal && matchGoal;
+            });
+
+            if (list.length === 0 && !kw) {
+                // Fallback nhẹ theo ngưỡng calo nếu mục tiêu quá hẹp
+                list = recAllFoods.filter(f => f.isAvailable !== false && Number(f.calories || 0) <= recParams.maxMealCalories);
+            }
+
+            const countEl = document.getElementById('rec-val-match-count');
+            if (countEl) countEl.innerText = `Tìm thấy ${list.length} món phù hợp`;
+
+            if (list.length === 0) {
+                grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:48px;color:#64748B;font-weight:600;">Không có món ăn nào khớp bộ lọc hiện tại.</div>`;
+                return;
+            }
+
+            grid.innerHTML = list.map(f => {
+                const img = f.imageUrl || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80';
+                const safeName = String(f.name || '').replace(/'/g, "\\'");
+                return `
+                    <div class="rec-food-card">
+                        <img class="rec-food-img" src="${img}" alt="${f.name}" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80'">
+                        <div class="rec-food-body">
+                            <span class="rec-food-cat">${f.categoryName || 'EatClean'}</span>
+                            <h3 class="rec-food-title">${f.name}</h3>
+                            <div class="rec-macro-row">
+                                <span class="rec-macro-chip">🔥 ${f.calories || 0} Kcal</span>
+                                <span class="rec-macro-chip">P: ${f.protein || 0}g</span>
+                                <span class="rec-macro-chip">C: ${f.carbs || 0}g</span>
+                                <span class="rec-macro-chip">F: ${f.fat || 0}g</span>
+                            </div>
+                        </div>
+                        <div class="rec-food-footer">
+                            <div class="rec-food-price">${Number(f.price || 0).toLocaleString('vi-VN')} đ</div>
+                            <div class="rec-card-actions">
+                                <a href="food-detail.html?id=${f.id}" class="rec-btn-detail">Chi tiết</a>
+                                <button type="button" class="rec-btn-add" onclick="addToCart(${f.id}, '${safeName}', ${Number(f.price || 0)}, '${img}')">+ Giỏ hàng</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            populateRecSummaryCards();
+            try {
+                const foods = await apiFetch('/Foods');
+                recAllFoods = Array.isArray(foods) ? foods : [];
+            } catch (err) {
+                recAllFoods = [];
+            }
+            renderRecommendedFoods();
+        });
+    </script>
+</body>
+
+</html>
