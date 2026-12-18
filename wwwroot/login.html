@@ -362,8 +362,10 @@
                     const redirectUrl = urlParams.get('redirect');
 
                     setTimeout(() => {
-                        if (role === 'Admin' || role === 'Manager') {
+                        if (role === 'Admin') {
                             window.location.href = 'admin/index.html';
+                        } else if (role === 'Manager') {
+                            window.location.href = 'manager/index.html';
                         } else if (role === 'KitchenStaff') {
                             window.location.href = 'kitchen/index.html';
                         } else if (role === 'DeliveryStaff') {

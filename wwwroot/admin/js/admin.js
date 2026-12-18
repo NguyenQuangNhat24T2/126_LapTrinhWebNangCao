@@ -219,7 +219,11 @@ async function initAdminAuth() {
         const role = payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] || 'Admin';
         window.userRole = role;
 
-        if (role !== 'Admin' && role !== 'Manager') {
+        if (role === 'Manager') {
+            window.location.replace('/manager/index.html');
+            return;
+        }
+        if (role !== 'Admin') {
             if (typeof showToast === 'function') showToast('Bạn không có quyền truy cập trang quản trị NutriBite!', 'error');
             window.location.href = '../index.html';
             return;
@@ -247,15 +251,8 @@ async function initAdminAuth() {
             }
         } catch (e) {}
 
-        const posItem = document.getElementById('nav-pos-item');
         const usersTab = document.querySelector('.nav-links a[data-tab="users"]');
-        if (role === 'Manager') {
-            if (posItem) posItem.style.display = '';
-            if (usersTab && usersTab.parentElement) usersTab.parentElement.style.display = 'none';
-        } else {
-            if (posItem) posItem.style.display = 'none';
-            if (usersTab && usersTab.parentElement) usersTab.parentElement.style.display = '';
-        }
+        if (usersTab && usersTab.parentElement) usersTab.parentElement.style.display = '';
     } catch (e) {
         applyAdminSidebarProfile('Quản trị viên NutriBite', 'admin@nutribite.vn', 'Admin');
     }
@@ -285,10 +282,6 @@ function switchAdminTab(tabId) {
     if (activeTabContent) activeTabContent.classList.add('active');
 
     const headers = {
-        'pos': {
-            title: '<i class="fa-solid fa-cash-register" style="color:var(--primary); font-size:1.3rem;"></i> Quầy POS & Sơ đồ Bàn',
-            sub: 'Quản lý phục vụ tại bàn, đặt bàn trước, ghép bàn / tách bàn và tính tiền tại quầy'
-        },
         'dashboard': {
             title: '<i class="fa-solid fa-chart-line" style="color:var(--primary); font-size:1.3rem;"></i> Tổng quan & Phân tích Doanh Thu',
             sub: 'Báo cáo điều hành chỉ số kinh doanh, hiệu suất giao hàng và khẩu phần ăn'
@@ -324,7 +317,6 @@ function switchAdminTab(tabId) {
         timeframeGroup.style.display = (tabId === 'dashboard') ? 'flex' : 'none';
     }
 
-    if (tabId === 'pos' && typeof loadPosTables === 'function') loadPosTables();
     if (tabId === 'dashboard') loadExecutiveDashboard();
     if (tabId === 'orders') loadOrders();
     if (tabId === 'subscriptions') loadSubscriptions();

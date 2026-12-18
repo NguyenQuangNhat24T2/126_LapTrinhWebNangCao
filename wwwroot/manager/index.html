@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriBite POS - Quầy Thu Ngân &amp; Sơ Đồ Bàn</title>
+
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Dedicated Manager POS Stylesheet -->
+    <link rel="stylesheet" href="css/pos.css?v=1">
+</head>
+<body>
+
+    <!-- Compact Full-Screen POS Header -->
+    <header class="pos-top-header">
+        <div class="pos-brand-wrap">
+            <div class="pos-brand-logo">
+                <i class="fa-solid fa-cash-register"></i>
+            </div>
+            <div>
+                <div class="pos-brand-title">
+                    <span>NutriBite POS</span>
+                    <span class="pos-role-badge" id="manager-role-badge">MANAGER</span>
+                </div>
+                <div class="pos-brand-sub">Quầy Thu Ngân, Điều Phối Bàn &amp; Gọi Món Tại Quán</div>
+            </div>
+        </div>
+
+        <div class="pos-header-right">
+            <div class="pos-user-chip">
+                <div class="pos-user-avatar" id="manager-avatar-initials">QL</div>
+                <div>
+                    <div class="pos-user-name" id="manager-user-name">Quản lý NutriBite</div>
+                    <div class="pos-user-role" id="manager-user-role">Quản lý vận hành</div>
+                </div>
+            </div>
+            <button type="button" class="pos-toolbar-btn" onclick="loadPosTables()" title="Làm mới dữ liệu bàn">
+                <i class="fa-solid fa-rotate"></i> Làm mới
+            </button>
+            <button type="button" class="pos-logout-btn" onclick="managerLogout()">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i> Đăng xuất
+            </button>
+        </div>
+    </header>
+
+    <!-- Main POS Workspace -->
+    <main class="pos-main-shell">
+        <div class="pos-stat-pills">
+            <div class="pos-stat-pill">
+                <span>Tổng số bàn</span>
+                <strong id="pos-count-total">12</strong>
+            </div>
+            <div class="pos-stat-pill">
+                <span>🟢 Bàn trống</span>
+                <strong id="pos-count-available" style="color:#059669;">0</strong>
+            </div>
+            <div class="pos-stat-pill">
+                <span>🔴 Đang có khách</span>
+                <strong id="pos-count-occupied" style="color:#DC2626;">0</strong>
+            </div>
+            <div class="pos-stat-pill">
+                <span>🟡 Đặt trước</span>
+                <strong id="pos-count-reserved" style="color:#D97706;">0</strong>
+            </div>
+        </div>
+
+        <div class="pos-area-bar">
+            <div class="pos-area-tabs">
+                <button type="button" class="pos-area-btn active" onclick="filterPosArea('ALL', this)">Tất cả khu vực</button>
+                <button type="button" class="pos-area-btn" onclick="filterPosArea('Khu Tầng 1', this)">Khu Tầng 1</button>
+                <button type="button" class="pos-area-btn" onclick="filterPosArea('Khu Sân vườn', this)">Khu Sân vườn</button>
+                <button type="button" class="pos-area-btn" onclick="filterPosArea('Khu VIP', this)">Khu VIP</button>
+            </div>
+            <div class="pos-action-buttons">
+                <button type="button" class="pos-toolbar-btn" onclick="openReserveTableModal()">
+                    📅 Đặt bàn trước
+                </button>
+                <button type="button" class="pos-toolbar-btn" onclick="openMergeTableModal()">
+                    🔗 Ghép bàn
+                </button>
+                <button type="button" class="pos-toolbar-btn pos-btn-takeaway" onclick="openTakeawayPosOrder()">
+                    🛍️ Đơn mang về tại quầy
+                </button>
+                <button type="button" class="pos-toolbar-btn" onclick="loadPosTables()">
+                    <i class="fa-solid fa-rotate"></i> Làm mới sơ đồ
+                </button>
+            </div>
+        </div>
+
+        <div id="pos-tables-grid" class="pos-tables-grid">
+            <div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-muted);">
+                Đang tải sơ đồ bàn...
+            </div>
+        </div>
+
+        <!-- Khu vực Đơn mang về tại quầy đang xử lý / chờ thu tiền -->
+        <div id="pos-takeaway-orders-section"
+            style="margin-top:26px;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:18px 20px;box-shadow:0 2px 8px rgba(15,23,42,0.03);">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
+                <h3 style="margin:0;font-size:15.5px;font-weight:800;color:#0f172a;">🛍️ Đơn mang về tại quầy đang xử lý / chờ thu tiền</h3>
+                <span id="pos-takeaway-count-badge"
+                    style="font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#f1f5f9;color:#475569;">0 đơn</span>
+            </div>
+            <div id="pos-takeaway-orders-list"
+                style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;">
+                <div style="grid-column:1/-1;color:#94a3b8;font-size:13px;">Chưa có đơn mang về nào đang chờ xử lý.</div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Gọi Món POS (2 Cột: 65% Thực đơn / 35% Phiếu gọi món) -->
+    <div id="posOrderDrawer">
+        <div class="pos-drawer-shell">
+            <div class="pos-menu-pane">
+                <div class="pos-menu-top">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                        <h3 style="margin:0;font-size:18px;font-weight:800;color:#0f172a;">🥗 Thực Đơn EatClean Tại Quầy</h3>
+                        <input type="text" id="pos-menu-search" class="pos-search-input" style="max-width:300px;" placeholder="🔍 Tìm tên món ăn..." oninput="renderPosMenuGrid()">
+                    </div>
+                    <div class="pos-cat-pills">
+                        <button type="button" class="pos-cat-btn active" onclick="filterPosMenuCategory('ALL', this)">Tất cả</button>
+                        <button type="button" class="pos-cat-btn" onclick="filterPosMenuCategory('breakfast', this)">Bữa sáng</button>
+                        <button type="button" class="pos-cat-btn" onclick="filterPosMenuCategory('lunch', this)">Bữa trưa</button>
+                        <button type="button" class="pos-cat-btn" onclick="filterPosMenuCategory('dinner', this)">Bữa tối</button>
+                        <button type="button" class="pos-cat-btn" onclick="filterPosMenuCategory('drink', this)">Đồ uống dinh dưỡng</button>
+                    </div>
+                </div>
+                <div id="pos-menu-grid" class="pos-food-grid"></div>
+            </div>
+
+            <div class="pos-ticket-pane">
+                <div class="pos-ticket-header">
+                    <div>
+                        <div style="font-size:12px;color:#64748b;font-weight:600;" id="pos-ticket-subtitle">Đang phục vụ</div>
+                        <h3 style="margin:2px 0 0 0;font-size:17px;font-weight:800;color:#0f172a;" id="pos-ticket-title">Bàn 01</h3>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <button type="button" id="pos-drawer-transfer-btn" class="pos-toolbar-btn" style="padding:6px 10px;font-size:12px;" onclick="transferFromPosDrawer()">
+                            ⇄ Chuyển bàn
+                        </button>
+                        <button type="button" class="close-modal" onclick="closePosOrderingDrawer()" style="font-size:24px;line-height:1;">&times;</button>
+                    </div>
+                </div>
+
+                <div id="pos-existing-order-banner" style="display:none;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:8px 12px;margin-top:10px;font-size:12.5px;color:#1e40af;font-weight:600;"></div>
+
+                <div id="pos-takeaway-customer-wrap" style="display:none;margin-top:10px;">
+                    <input type="text" id="pos_takeaway_customer" class="pos-search-input" placeholder="👤 Tên khách mang về (không bắt buộc)">
+                </div>
+
+                <div id="pos-cart-list" class="pos-cart-list"></div>
+
+                <div style="margin-bottom:10px;">
+                    <input type="text" id="pos_kitchen_note" class="pos-search-input" style="font-size:13px;padding:8px 12px;" placeholder="📝 Ghi chú Bếp (VD: Ít sốt, không hành...)">
+                </div>
+
+                <div class="pos-nutrition-bar">
+                    <div style="font-size:12px;font-weight:700;color:#166534;">📊 Tổng Dinh Dưỡng Của Cả Bill</div>
+                    <div class="pos-nutrition-grid">
+                        <div class="pos-nutrition-cell"><strong id="pos-nutri-kcal">0</strong>Kcal</div>
+                        <div class="pos-nutrition-cell"><strong id="pos-nutri-p">0g</strong>Protein</div>
+                        <div class="pos-nutrition-cell"><strong id="pos-nutri-c">0g</strong>Carbs</div>
+                        <div class="pos-nutrition-cell"><strong id="pos-nutri-f">0g</strong>Fat</div>
+                    </div>
+                </div>
+
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                    <span style="font-size:13.5px;font-weight:700;color:#475569;">Tổng tạm tính:</span>
+                    <strong id="pos-ticket-total" style="font-size:20px;font-weight:800;color:#0f172a;">0 đ</strong>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <button type="button" class="pos-btn pos-btn-amber" onclick="submitPosOrderToKitchen()">
+                        👨‍🍳 Gửi xuống Bếp
+                    </button>
+                    <button type="button" class="pos-btn pos-btn-emerald" onclick="openPosPaymentFromDrawer()">
+                        💳 Thanh toán &amp; Hoàn tất
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Chọn Phương Thức Thanh Toán POS -->
+    <div id="posCheckoutMethodModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>💳 Thanh Toán &amp; Trả Bàn</h3>
+                <button type="button" class="close-modal" onclick="closePosCheckoutMethodModal()">&times;</button>
+            </div>
+            <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:14px;padding:14px;text-align:center;margin-bottom:16px;">
+                <div style="font-size:13px;color:#166534;font-weight:700;" id="pos-pay-target-label">Bàn 01</div>
+                <div style="font-size:24px;font-weight:900;color:#059669;margin-top:4px;" id="pos-pay-total-amount">0 đ</div>
+            </div>
+            <div class="form-group">
+                <label style="font-weight:700;margin-bottom:8px;display:block;">Chọn phương thức thanh toán:</label>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                    <label id="pos-pay-opt-cash" style="border:2px solid #10b981;border-radius:12px;padding:12px;cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;background:#f0fdf4;">
+                        <input type="radio" name="posPayMethod" value="Cash" checked onchange="syncPosPayMethodUI()">
+                        <span>💵 Tiền mặt</span>
+                    </label>
+                    <label id="pos-pay-opt-qr" style="border:1px solid #cbd5e1;border-radius:12px;padding:12px;cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;background:#ffffff;">
+                        <input type="radio" name="posPayMethod" value="QR" onchange="syncPosPayMethodUI()">
+                        <span>🏦 Chuyển khoản QR</span>
+                    </label>
+                </div>
+            </div>
+            <button type="button" class="pos-btn pos-btn-emerald" style="padding:12px;font-size:14px;" onclick="confirmPosCheckout()">
+                ✅ Xác Nhận Thu Tiền &amp; Hoàn Tất
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Đặt Bàn Trước -->
+    <div id="reserveTableModal" class="modal">
+        <div class="modal-content" style="max-width: 480px;">
+            <div class="modal-header">
+                <h3>📅 Đặt Bàn Trước</h3>
+                <button type="button" class="close-modal" onclick="closeReserveTableModal()">&times;</button>
+            </div>
+            <form id="reserveTableForm" onsubmit="submitReserveTable(event)">
+                <div class="form-group">
+                    <label>Chọn bàn trống:</label>
+                    <select id="reserve_table_id" class="form-control" required></select>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                    <div class="form-group">
+                        <label>Tên khách hàng:</label>
+                        <input type="text" id="reserve_customer_name" class="form-control" placeholder="VD: Anh Minh" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Số điện thoại:</label>
+                        <input type="text" id="reserve_customer_phone" class="form-control" placeholder="0905xxxxxx" required>
+                    </div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                    <div class="form-group">
+                        <label>Số lượng khách:</label>
+                        <input type="number" id="reserve_guest_count" class="form-control" min="1" max="30" value="4" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Khung giờ đến:</label>
+                        <input type="time" id="reserve_time" class="form-control" value="19:00" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Ghi chú thêm (nếu có):</label>
+                    <input type="text" id="reserve_note" class="form-control" placeholder="VD: Ghế trẻ em, gần cửa sổ...">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:0.85rem;">
+                    ✅ Xác Nhận Đặt Bàn
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Ghép Bàn -->
+    <div id="mergeTableModal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3>🔗 Ghép Bàn Phục Vụ Nhóm Đông</h3>
+                <button type="button" class="close-modal" onclick="closeMergeTableModal()">&times;</button>
+            </div>
+            <form id="mergeTableForm" onsubmit="submitMergeTables(event)">
+                <div class="form-group">
+                    <label>1. Chọn Bàn chính:</label>
+                    <select id="merge_main_table_id" class="form-control" onchange="renderMergeSubChecklist()" required></select>
+                </div>
+                <div class="form-group">
+                    <label>2. Tick chọn Bàn phụ cần ghép:</label>
+                    <div id="merge_sub_tables_list" class="pos-merge-checklist"></div>
+                </div>
+                <div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:12px;padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;">
+                    <span style="font-size:0.84rem;color:#166534;font-weight:700;">Tổng sức chứa sau ghép:</span>
+                    <strong id="merge_capacity_preview" style="font-size:0.95rem;color:#059669;">-- ghế</strong>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:0.85rem;">
+                    🔗 Xác nhận ghép bàn
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Tách Bàn (Từ Thẻ Bàn Chính) -->
+    <div id="unmergeTableModal" class="modal">
+        <div class="modal-content" style="max-width: 480px;">
+            <div class="modal-header">
+                <h3>✂️ Tách Bàn Đang Ghép</h3>
+                <button type="button" class="close-modal" onclick="closeUnmergeTableModal()">&times;</button>
+            </div>
+            <input type="hidden" id="unmerge_main_table_id">
+            <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:12px 14px;margin-bottom:14px;">
+                <div style="font-size:12.5px;color:#64748B;font-weight:600;">Bàn chính đang quản lý:</div>
+                <div style="font-size:16px;font-weight:800;color:#0F172A;margin-top:2px;" id="unmerge_main_table_label">Bàn 11</div>
+            </div>
+            <div class="form-group">
+                <label style="font-weight:700;">Tick chọn các bàn phụ muốn tách ra:</label>
+                <div id="unmerge_sub_tables_list" class="pos-merge-checklist"></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;">
+                <button type="button" class="pos-btn pos-btn-soft" onclick="submitUnmergeAll()">
+                    🔓 Tách tất cả bàn phụ
+                </button>
+                <button type="button" class="pos-btn pos-btn-emerald" onclick="submitUnmergeSelected()">
+                    ✂️ Tách các bàn đã chọn
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Chuyển Bàn -->
+    <div id="transferTableModal" class="modal">
+        <div class="modal-content" style="max-width: 440px;">
+            <div class="modal-header">
+                <h3>⇄ Chuyển Bàn Phục Vụ</h3>
+                <button type="button" class="close-modal" onclick="closeTransferTableModal()">&times;</button>
+            </div>
+            <form id="transferTableForm" onsubmit="submitTransferTable(event)">
+                <div class="form-group">
+                    <label>Bàn hiện tại (đang có khách):</label>
+                    <select id="transfer_from_table_id" class="form-control" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Chuyển sang bàn trống:</label>
+                    <select id="transfer_to_table_id" class="form-control" required></select>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:0.85rem;">
+                    ⇄ Xác nhận chuyển bàn
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" style="position:fixed; bottom:24px; right:24px; z-index:99999; display:flex; flex-direction:column; gap:10px;"></div>
+
+    <!-- Shared App Helpers -->
+    <script src="../js/app.js?v=8"></script>
+    <!-- Standalone Manager POS Controller -->
+    <script src="js/pos.js?v=1"></script>
+</body>
+</html>

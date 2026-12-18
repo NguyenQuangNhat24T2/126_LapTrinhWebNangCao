@@ -1,8 +1,89 @@
 // ============================================================================
-// NUTRIBITE MANAGER POS & TABLE FLOOR MAP CONTROLLER
+// NUTRIBITE MANAGER POS & TABLE FLOOR MAP CONTROLLER (STANDALONE)
 // ============================================================================
 let posTablesCache = [];
 let posCurrentArea = 'ALL';
+
+function getManagerInitials(fullName) {
+    const parts = String(fullName || '').trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return 'QL';
+    if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+}
+
+function applyManagerHeaderProfile(fullName, role) {
+    const isAdmin = String(role || '').toLowerCase() === 'admin';
+    const nameEl = document.getElementById('manager-user-name');
+    const roleEl = document.getElementById('manager-user-role');
+    const badgeEl = document.getElementById('manager-role-badge');
+    const avatarEl = document.getElementById('manager-avatar-initials');
+
+    const displayName = fullName || (isAdmin ? 'Quản trị viên NutriBite' : 'Quản lý NutriBite');
+    if (nameEl) nameEl.innerText = displayName;
+    if (roleEl) roleEl.innerText = isAdmin ? 'Quản trị viên (POS)' : 'Quản lý vận hành tại quán';
+    if (badgeEl) badgeEl.innerText = isAdmin ? 'ADMIN' : 'MANAGER';
+    if (avatarEl) avatarEl.innerText = getManagerInitials(displayName);
+}
+
+async function initManagerAuth() {
+    const token = typeof getToken === 'function' ? getToken() : (localStorage.getItem('nutribite_token') || localStorage.getItem('gw_token') || localStorage.getItem('token'));
+    if (!token) {
+        window.location.replace('/login.html');
+        return false;
+    }
+
+    try {
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        const role = payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] || '';
+        if (role !== 'Manager' && role !== 'Admin') {
+            posToast('Bạn không có quyền truy cập Cổng Quản Lý POS!', 'error');
+            setTimeout(() => window.location.replace('/index.html'), 900);
+            return false;
+        }
+
+        let fullName = payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'] || '';
+        try {
+            const storedUser = JSON.parse(localStorage.getItem('nutribite_user') || 'null');
+            if (storedUser && storedUser.fullName) fullName = storedUser.fullName;
+        } catch (e) {}
+
+        applyManagerHeaderProfile(fullName, role);
+
+        try {
+            const me = await apiFetch('/Profile/me');
+            if (me && me.fullName) {
+                applyManagerHeaderProfile(me.fullName, role);
+            }
+        } catch (e) {}
+
+        return true;
+    } catch (err) {
+        window.location.replace('/login.html');
+        return false;
+    }
+}
+
+function managerLogout() {
+    if (typeof window.logout === 'function') {
+        window.logout();
+        return;
+    }
+    localStorage.removeItem('nutribite_token');
+    localStorage.removeItem('nutribite_user');
+    localStorage.removeItem('admin_session');
+    localStorage.removeItem('gw_token');
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    sessionStorage.clear();
+    window.location.replace('/login.html');
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+    const ok = await initManagerAuth();
+    if (ok) {
+        await loadPosTables();
+    }
+});
 
 function posToast(msg, type = 'success') {
     if (typeof showToast === 'function') {
