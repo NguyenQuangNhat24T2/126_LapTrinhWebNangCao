@@ -184,6 +184,74 @@
             cursor: pointer;
         }
         .rec-btn-add:hover { background: #059669; }
+        .rec-ml-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: linear-gradient(90deg, #0F172A 0%, #1E293B 100%);
+            color: #FFFFFF;
+            padding: 14px 20px;
+            border-radius: 16px;
+            margin-top: 22px;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+        }
+        .rec-ml-badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(16, 185, 129, 0.18);
+            border: 1px solid rgba(52, 211, 153, 0.45);
+            color: #6EE7B7;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.84rem;
+            font-weight: 800;
+        }
+        .rec-ml-metrics {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            font-size: 0.84rem;
+            color: #CBD5E1;
+            font-weight: 600;
+        }
+        .rec-ml-metrics strong { color: #FFFFFF; }
+        .rec-card-top-badges {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .rec-ml-score-badge {
+            font-size: 0.76rem;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: #FEF3C7;
+            color: #92400E;
+            white-space: nowrap;
+        }
+        .rec-cluster-pill {
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 8px;
+            background: #EDE9FE;
+            color: #5B21B6;
+            width: fit-content;
+        }
+        .rec-ml-reason {
+            font-size: 0.79rem;
+            color: #475569;
+            line-height: 1.4;
+            background: #F8FAFC;
+            border-left: 3px solid #10B981;
+            padding: 6px 9px;
+            border-radius: 6px;
+        }
         @media (max-width: 960px) {
             .rec-summary-grid { grid-template-columns: repeat(2, 1fr); }
         }
@@ -265,6 +333,18 @@
 
     <!-- Toolbar & Recommended Grid -->
     <main class="nb-container">
+        <div class="rec-ml-banner" id="rec-ml-banner">
+            <div class="rec-ml-badge-pill">
+                <span>🤖</span>
+                <span>Gợi ý thông minh bởi ML.NET (K-Means + Regression)</span>
+            </div>
+            <div class="rec-ml-metrics">
+                <span>Đã phân tích: <strong id="rec-ml-analyzed">0 món</strong></span>
+                <span>Độ phù hợp TB: <strong id="rec-ml-avg-score" style="color:#34D399;">0%</strong></span>
+                <span id="rec-ml-algo-meta">R²: -- • RMSE: --</span>
+            </div>
+        </div>
+
         <div class="rec-toolbar">
             <div class="rec-filter-pills">
                 <button type="button" class="rec-pill-btn active" data-goal="MATCH" onclick="setRecGoalFilter('MATCH', this)">✨ Phù hợp mục tiêu</button>
@@ -342,6 +422,7 @@
     <script>
         let recAllFoods = [];
         let recGoalFilter = 'MATCH';
+        let recUsingMl = false;
         const urlParams = new URLSearchParams(window.location.search);
         const recParams = {
             calories: Number(urlParams.get('calories')) || 2000,
@@ -367,11 +448,61 @@
             document.getElementById('rec-filter-cal-badge').innerText = `≤ ${recParams.maxMealCalories} Kcal / món`;
         }
 
+        async function loadMlRecommendations(goalOverride = null) {
+            const targetGoal = goalOverride || recParams.goal;
+            const qs = new URLSearchParams({
+                calories: String(recParams.calories),
+                protein: String(recParams.protein),
+                carbs: String(recParams.carbs),
+                fat: String(recParams.fat),
+                maxMealCalories: String(recParams.maxMealCalories),
+                goal: targetGoal,
+                top: '18'
+            });
+
+            try {
+                const res = await apiFetch(`/ml/recommend?${qs.toString()}`);
+                if (res && Array.isArray(res.recommendations)) {
+                    recUsingMl = true;
+                    recAllFoods = res.recommendations;
+
+                    const analyzedEl = document.getElementById('rec-ml-analyzed');
+                    const avgEl = document.getElementById('rec-ml-avg-score');
+                    const metaEl = document.getElementById('rec-ml-algo-meta');
+                    if (analyzedEl) analyzedEl.innerText = `${res.totalAnalyzedFoods || recAllFoods.length} món`;
+                    if (avgEl) avgEl.innerText = `${res.averageMatchScore || 0}%`;
+                    if (metaEl && res.modelInfo && res.modelInfo.metrics) {
+                        metaEl.innerText = `R²: ${res.modelInfo.metrics.rSquared} • RMSE: ${res.modelInfo.metrics.rootMeanSquaredError}`;
+                    }
+                    renderRecommendedFoods();
+                    return;
+                }
+            } catch (err) {
+                console.warn('ML.NET API fallback to /Foods:', err);
+            }
+
+            // Fallback an toàn nếu ML API gặp sự cố
+            recUsingMl = false;
+            try {
+                const foods = await apiFetch('/Foods');
+                recAllFoods = Array.isArray(foods) ? foods : [];
+            } catch (e) {
+                recAllFoods = [];
+            }
+            renderRecommendedFoods();
+        }
+
         function setRecGoalFilter(mode, btn) {
             recGoalFilter = mode;
             document.querySelectorAll('.rec-pill-btn').forEach(b => b.classList.remove('active'));
             if (btn) btn.classList.add('active');
-            renderRecommendedFoods();
+            if (mode === 'giam-mo' || mode === 'tang-co' || mode === 'eat-clean') {
+                loadMlRecommendations(mode);
+            } else if (mode === 'MATCH') {
+                loadMlRecommendations(recParams.goal);
+            } else {
+                renderRecommendedFoods();
+            }
         }
 
         function handleRecSearch() {
@@ -391,23 +522,22 @@
             if (!grid) return;
 
             const kw = (document.getElementById('rec-search-input')?.value || '').trim().toLowerCase();
-            const activeGoal = recGoalFilter === 'MATCH' ? recParams.goal : recGoalFilter;
-
             let list = recAllFoods.filter(f => {
                 if (f.isAvailable === false) return false;
                 const matchKw = !kw || (f.name || '').toLowerCase().includes(kw) || (f.description || '').toLowerCase().includes(kw);
+                if (recUsingMl) return matchKw;
+                const activeGoal = recGoalFilter === 'MATCH' ? recParams.goal : recGoalFilter;
                 const matchCal = Number(f.calories || 0) <= recParams.maxMealCalories;
                 const matchGoal = activeGoal === 'ALL' ? true : matchesRecGoal(f, activeGoal);
                 return matchKw && matchCal && matchGoal;
             });
 
-            if (list.length === 0 && !kw) {
-                // Fallback nhẹ theo ngưỡng calo nếu mục tiêu quá hẹp
+            if (!recUsingMl && list.length === 0 && !kw) {
                 list = recAllFoods.filter(f => f.isAvailable !== false && Number(f.calories || 0) <= recParams.maxMealCalories);
             }
 
             const countEl = document.getElementById('rec-val-match-count');
-            if (countEl) countEl.innerText = `Tìm thấy ${list.length} món phù hợp`;
+            if (countEl) countEl.innerText = `Đề xuất ${list.length} món hàng đầu`;
 
             if (list.length === 0) {
                 grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:48px;color:#64748B;font-weight:600;">Không có món ăn nào khớp bộ lọc hiện tại.</div>`;
@@ -417,18 +547,27 @@
             grid.innerHTML = list.map(f => {
                 const img = f.imageUrl || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80';
                 const safeName = String(f.name || '').replace(/'/g, "\\'");
+                const matchScore = typeof f.mlMatchScore === 'number' ? f.mlMatchScore : null;
+                const clusterName = f.clusterName || '';
+                const reason = f.reason || '';
+
                 return `
                     <div class="rec-food-card">
                         <img class="rec-food-img" src="${img}" alt="${f.name}" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80'">
                         <div class="rec-food-body">
-                            <span class="rec-food-cat">${f.categoryName || 'EatClean'}</span>
+                            <div class="rec-card-top-badges">
+                                <span class="rec-food-cat">${f.categoryName || 'EatClean'}</span>
+                                ${matchScore !== null ? `<span class="rec-ml-score-badge">🎯 ${matchScore}% Phù hợp (ML)</span>` : ''}
+                            </div>
                             <h3 class="rec-food-title">${f.name}</h3>
+                            ${clusterName ? `<div class="rec-cluster-pill">🧩 Cụm: ${clusterName}</div>` : ''}
                             <div class="rec-macro-row">
                                 <span class="rec-macro-chip">🔥 ${f.calories || 0} Kcal</span>
                                 <span class="rec-macro-chip">P: ${f.protein || 0}g</span>
                                 <span class="rec-macro-chip">C: ${f.carbs || 0}g</span>
                                 <span class="rec-macro-chip">F: ${f.fat || 0}g</span>
                             </div>
+                            ${reason ? `<div class="rec-ml-reason">💡 ${reason}</div>` : ''}
                         </div>
                         <div class="rec-food-footer">
                             <div class="rec-food-price">${Number(f.price || 0).toLocaleString('vi-VN')} đ</div>
@@ -444,13 +583,7 @@
 
         document.addEventListener('DOMContentLoaded', async () => {
             populateRecSummaryCards();
-            try {
-                const foods = await apiFetch('/Foods');
-                recAllFoods = Array.isArray(foods) ? foods : [];
-            } catch (err) {
-                recAllFoods = [];
-            }
-            renderRecommendedFoods();
+            await loadMlRecommendations();
         });
     </script>
 </body>

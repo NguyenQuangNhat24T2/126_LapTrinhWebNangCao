@@ -46,6 +46,9 @@ builder.Services.AddSwaggerGen(c =>
 builder.Services.AddDbContext<GrowVietDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+// Register ML.NET Recommendation Service
+builder.Services.AddSingleton<GrowViet.Services.FoodRecommendationMlService>();
+
 // Configure JWT Authentication
 var jwtKey = builder.Configuration["Jwt:Key"];
 var jwtIssuer = builder.Configuration["Jwt:Issuer"];
