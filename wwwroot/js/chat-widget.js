@@ -6,6 +6,7 @@
 (function () {
     let isChatOpen = false;
     let isBotTyping = false;
+    let chatHistory = [];
 
     // Khởi tạo Chat Widget khi trang web tải xong
     if (document.readyState === 'loading') {
@@ -135,7 +136,15 @@
         submitNutriBotMessage();
     };
 
-    function submitNutriBotMessage() {
+    function formatSafeAiText(rawText) {
+        let safe = escapeHtml(rawText || '');
+        safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        safe = safe.replace(/`([^`]+)`/g, '<code style="background:rgba(15,23,42,0.06);padding:1px 5px;border-radius:4px;font-size:0.85em;">$1</code>');
+        safe = safe.replace(/\r?\n/g, '<br>');
+        return safe;
+    }
+
+    async function submitNutriBotMessage() {
         if (isBotTyping) return;
         const input = document.getElementById('nb-chat-input');
         const sendBtn = document.getElementById('nb-chat-btn-send');
@@ -150,17 +159,47 @@
         // 1. Thêm tin nhắn của User vào khung chat
         appendUserMessage(content);
 
-        // 2. Hiển thị hiệu ứng gõ tin nhắn của NutriBot
+        // 2. Hiển thị hiệu ứng đang suy nghĩ của NutriBot
         showTypingIndicator();
 
-        // 3. Phản hồi tự động sau 600ms
-        setTimeout(() => {
+        try {
+            const token = typeof getToken === 'function'
+                ? getToken()
+                : (localStorage.getItem('nutribite_token') || localStorage.getItem('gw_token') || localStorage.getItem('token'));
+
+            const headers = { 'Content-Type': 'application/json' };
+            if (token) headers['Authorization'] = `Bearer ${token}`;
+
+            const res = await fetch('/api/ai-chat/ask', {
+                method: 'POST',
+                headers,
+                body: JSON.stringify({
+                    message: content,
+                    history: chatHistory.slice(-6)
+                })
+            });
+
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+
             hideTypingIndicator();
-            const replyHtml = generateBotReply(content);
-            appendBotMessage(replyHtml);
+            const replyText = data && data.reply ? data.reply : 'Xin lỗi, tôi chưa nhận được phản hồi hợp lệ.';
+            chatHistory.push({ role: 'user', text: content });
+            chatHistory.push({ role: 'model', text: replyText });
+            if (chatHistory.length > 6) chatHistory = chatHistory.slice(-6);
+
+            const modeLabel = (data && data.source === 'gemini' && !data.usedFallback)
+                ? '🤖 AI'
+                : '⚡ Chế độ cơ bản';
+            appendBotMessage(formatSafeAiText(replyText), modeLabel);
+        } catch (err) {
+            hideTypingIndicator();
+            const fallbackHtml = generateBotReply(content);
+            appendBotMessage(fallbackHtml, '⚡ Chế độ cơ bản');
+        } finally {
             if (sendBtn) sendBtn.disabled = false;
             if (input) input.focus();
-        }, 600);
+        }
     }
 
     function appendUserMessage(text) {
@@ -192,7 +231,7 @@
                 <div class="nb-typing-dots">
                     <span></span><span></span><span></span>
                 </div>
-                <span class="nb-typing-text">NutriBot đang soạn tin...</span>
+                <span class="nb-typing-text">NutriBot đang suy nghĩ...</span>
             </div>
         `;
         container.appendChild(row);
@@ -205,17 +244,20 @@
         isBotTyping = false;
     }
 
-    function appendBotMessage(htmlContent) {
+    function appendBotMessage(htmlContent, modeLabel = '') {
         const container = document.getElementById('nb-chat-messages');
         if (!container) return;
 
         const timeStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+        const modeHtml = modeLabel
+            ? ` • <span style="font-size:0.72rem; opacity:0.78; font-weight:600;">${escapeHtml(modeLabel)}</span>`
+            : '';
         const row = document.createElement('div');
         row.className = 'nb-msg-row admin';
         row.innerHTML = `
             <div class="nb-msg-sender-name">🤖 NutriBot AI</div>
             <div class="nb-msg-bubble">${htmlContent}</div>
-            <div class="nb-msg-time">${timeStr}</div>
+            <div class="nb-msg-time">${timeStr}${modeHtml}</div>
         `;
         container.appendChild(row);
         container.scrollTop = container.scrollHeight;

@@ -34,6 +34,10 @@ bld/
 init_schema.sql
 scratch/
 
+# Local secrets / dev settings
+appsettings.Development.json
+MlModels/*.zip
+
 # OS generated files
 Thumbs.db
 ehthumbs.db

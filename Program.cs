@@ -46,8 +46,10 @@ builder.Services.AddSwaggerGen(c =>
 builder.Services.AddDbContext<GrowVietDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// Register ML.NET Recommendation Service
+// Register ML.NET Recommendation Service & NutriBot AI Service
 builder.Services.AddSingleton<GrowViet.Services.FoodRecommendationMlService>();
+builder.Services.AddHttpClient();
+builder.Services.AddScoped<GrowViet.Services.NutriBotAiService>();
 
 // Configure JWT Authentication
 var jwtKey = builder.Configuration["Jwt:Key"];
